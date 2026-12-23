@@ -80,51 +80,50 @@ export const userPermissionService = {
     return this.getModulePermissionMatrix(user.id, "N");
   },
 
-  async getModulePermissionMatrix(userId, isPermission = "N") {
-    const user = await this.resolveUser(userId, { id: true, role: true });
-    const roleModules = await userPermissionRepository.findRoleModules(user.role);
+  async getModulePermissionMatrix(userOrId, isPermission = "N", preloadedRoleModules = null) {
+    const user = typeof userOrId === "object" && userOrId !== null
+      ? userOrId
+      : await this.resolveUser(userOrId, { id: true, role: true });
+    const roleModules = preloadedRoleModules ?? await userPermissionRepository.findRoleModules(user.role);
     const roleModuleIds = this.toModuleIdList(roleModules);
 
-    const modules = await userPermissionRepository.findModules({
-      where: {
-        id: roleModuleIds,
-        status: "active",
-        ...(isPermission === "Y" ? { isPermission: "Y" } : {}),
-      },
-      order: [
-        ["seqNo", "ASC"],
-        ["id", "ASC"],
-      ],
-      raw: true,
-    });
+    const [modules, permissions, modulePermissions, userPermissions] = await Promise.all([
+      userPermissionRepository.findModules({
+        where: {
+          id: roleModuleIds,
+          status: "active",
+          ...(isPermission === "Y" ? { isPermission: "Y" } : {}),
+        },
+        order: [
+          ["seqNo", "ASC"],
+          ["id", "ASC"],
+        ],
+        raw: true,
+      }),
+      userPermissionRepository.findPermissions({
+        where: { status: "active" },
+        order: [["id", "ASC"]],
+        raw: true,
+      }),
+      userPermissionRepository.findModulePermissions({ raw: true }),
+      userPermissionRepository.findUserPermissions({
+        where: { userId: user.id },
+        attributes: ["modulePermissionId"],
+        raw: true,
+      }),
+    ]);
 
-    const permissions = await userPermissionRepository.findPermissions({
-      where: { status: "active" },
-      order: [["id", "ASC"]],
-      raw: true,
-    });
-
-    const modulePermissions = await userPermissionRepository.findModulePermissions({ raw: true });
-    const userPermissions = await userPermissionRepository.findUserPermissions({
-      where: { userId: user.id },
-      attributes: ["modulePermissionId"],
-      raw: true,
-    });
-
+    const modulePermissionMap = new Map(
+      modulePermissions.map((mp) => [`${mp.moduleId}:${mp.permissionId}`, mp.id])
+    );
     const userPermissionIds = userPermissions.map((p) => p.modulePermissionId);
 
     const modulesResult = modules.map((m) => {
-      const perms = permissions.map((p) => {
-        const mp = modulePermissions.find(
-          (x) => x.moduleId === m.id && x.permissionId === p.id
-        );
-
-        return {
-          id: p.id,
-          action: p.action,
-          modulePermissionId: mp ? mp.id : null,
-        };
-      });
+      const perms = permissions.map((p) => ({
+        id: p.id,
+        action: p.action,
+        modulePermissionId: modulePermissionMap.get(`${m.id}:${p.id}`) ?? null,
+      }));
 
       return {
         id: m.id,
@@ -214,13 +213,10 @@ export const userPermissionService = {
 
   async buildSidebarMenu(userId) {
     const user = await this.resolveUser(userId, { id: true, role: true });
-
     const roleModules = await userPermissionRepository.findRoleModules(user.role);
-    const roleModuleIds = this.toModuleIdList(roleModules);
-    const matrix = await this.getModulePermissionMatrix(user.id, "N");
-    const modules = matrix.modules.filter((m) => roleModuleIds.includes(m.id));
+    const matrix = await this.getModulePermissionMatrix(user, "N", roleModules);
 
-    return this.applyUserPermissionRules(modules, matrix.userPermissions);
+    return this.applyUserPermissionRules(matrix.modules, matrix.userPermissions);
   },
 
   applyUserPermissionRules(modules, userPermissions) {

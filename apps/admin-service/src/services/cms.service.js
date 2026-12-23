@@ -3,7 +3,7 @@ import db from "../models/index.js";
 import { BaseService } from "./base.service.js";
 import { getPaginationParams, buildPaginationMeta } from "./pagination.service.js";
 
-const { CMS, sequelize } = db;
+const { CMS } = db;
 
 export const cmsService = {
   async listCms(query) {
@@ -60,21 +60,6 @@ export const cmsService = {
       where: { uuid },
       attributes: ["id", "uuid", "title", "content", "status", "createdAt"],
     });
-    if (!cms) BaseService.throwError(404, "error.not_found");
-    return cms;
-  },
-
-  async getCms1(uuid) {
-    const [cms] = await sequelize.query(
-      `SELECT id, uuid, title, content, status, created_at AS "createdAt"
-       FROM cms
-       WHERE uuid = :uuid
-       LIMIT 1`,
-      {
-        replacements: { uuid },
-        type: sequelize.QueryTypes.SELECT,
-      }
-    );
     if (!cms) BaseService.throwError(404, "error.not_found");
     return cms;
   },

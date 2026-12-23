@@ -2,7 +2,7 @@ import { Op } from "sequelize";
 import { BaseService } from "./base.service.js";
 import { getPaginationParams, buildPaginationMeta } from "./pagination.service.js";
 import { userRepository } from "../repositories/user.repository.js";
-import fs from "fs";
+import fs from "fs/promises";
 import path from "path";
 
 const USER_LIST_ATTRIBUTES = ["id", "uuid", "name", "email", "phone", "avatar", "role", "status", "createdAt"];
@@ -28,20 +28,22 @@ const validateUpdateUserPayload = (payload) =>
   hasRequiredFields(payload, ["name", "email", "phone", "role"]);
 const validateStatusPayload = (payload) => Boolean(payload?.status);
 
-const buildAvatarUrl = (req, filename) => {
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
-  return `${baseUrl}/uploads/images/${filename}`;
+const UPLOAD_PATH = process.env.UPLOAD_PATH || "uploads";
+
+const buildAvatarUrl = (filename) => {
+  const relativePath = `/${UPLOAD_PATH}/images/${filename}`;
+  const publicBaseUrl = process.env.PUBLIC_BASE_URL?.replace(/\/+$/, "");
+  return publicBaseUrl ? `${publicBaseUrl}${relativePath}` : relativePath;
 };
 
-const removeAvatarFromDisk = (avatarUrl) => {
+const removeAvatarFromDisk = async (avatarUrl) => {
   if (!avatarUrl) return;
-  // Avatar is stored as full URL; keep only filename for local filesystem delete.
   const safeFilename = path.basename(avatarUrl);
-  const oldFile = path.resolve(process.cwd(), "uploads", safeFilename);
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
-  if (fs.existsSync(oldFile)) {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
-    fs.unlinkSync(oldFile);
+  const oldFile = path.resolve(process.cwd(), UPLOAD_PATH, "images", safeFilename);
+  try {
+    await fs.unlink(oldFile);
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
   }
 };
 
@@ -96,7 +98,7 @@ export const userService = {
       BaseService.throwError(409, "auth.register.user_exists");
     }
 
-    const avatar = file ? buildAvatarUrl(req, file.filename) : "";
+    const avatar = file ? buildAvatarUrl(file.filename) : "";
     return userRepository.create({
       name: body.name,
       email: body.email,
@@ -124,8 +126,8 @@ export const userService = {
 
     if (file) {
       // Replace avatar atomically: delete old file only when a new one arrives.
-      removeAvatarFromDisk(user.avatar);
-      user.avatar = buildAvatarUrl(req, file.filename);
+      await removeAvatarFromDisk(user.avatar);
+      user.avatar = buildAvatarUrl(file.filename);
     }
 
     user.name = body.name;
@@ -146,8 +148,8 @@ export const userService = {
     // Soft-delete strategy:
     // keep row for audit/history, prevent login/listing via suspended status.
     user.status = "suspended";
-    // Prefix email so unique constraint does not block future re-registration.
-    user.email = `deleted_${user.email}`;
+    // Prefix with timestamp so repeated soft-deletes stay unique and fit STRING(150).
+    user.email = `deleted_${Date.now()}_${user.email}`.slice(0, 150);
     await user.save();
   },
 

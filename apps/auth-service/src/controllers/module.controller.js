@@ -8,7 +8,7 @@ import { moduleService } from "../services/module.service.js";
  */
 export const listModule = async (req, res) => {
   try {
-    const result = await moduleService.listModule({ params: req.params, query: req.query });
+    const result = await moduleService.listModule({ params: req.params, query: req.validated || req.query });
     return sendListResponse(res, 200, true, "module.list.success", result.module, result.pagination);
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "List module error:" });
@@ -22,7 +22,7 @@ export const listModule = async (req, res) => {
  */
 export const createModule = async (req, res) => {
   try {
-    const module = await moduleService.createModule(req.body);
+    const module = await moduleService.createModule(req.validated || req.body);
     return sendResponse(res, 201, true, "module.create.success", { module });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Create module error:" });
@@ -36,7 +36,7 @@ export const createModule = async (req, res) => {
  */
 export const updateModule = async (req, res) => {
   try {
-    const module = await moduleService.updateModule(req.params.uuid, req.body);
+    const module = await moduleService.updateModule(req.params.uuid, req.validated || req.body);
     return sendResponse(res, 200, true, "module.update.success", { module });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Update module error:" });
@@ -78,7 +78,8 @@ export const getModule = async (req, res) => {
  */
 export const moduleStatus = async (req, res) => {
   try {
-    const module = await moduleService.moduleStatus(req.params.uuid, req.body.status);
+    const statusPayload = req.validated || req.body;
+    const module = await moduleService.moduleStatus(req.params.uuid, statusPayload.status);
     return sendResponse(res, 200, true, "module.status.success", { module });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Module status error:" });

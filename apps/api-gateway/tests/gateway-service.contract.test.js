@@ -110,9 +110,11 @@ test("gateway preserves raw multipart body on upload requests", async () => {
     issuer: "auth-service",
     audience: "clp-api",
   });
-  let forwarded;
+  let forwardedBody;
   globalThis.fetch = async (url, options) => {
-    forwarded = { url: url.toString(), options };
+    forwardedBody = typeof options.body === "string"
+      ? options.body
+      : await new Response(options.body).text();
     return new Response(JSON.stringify({ success: true, url: "/uploads/editor/test.png" }), {
       status: 200,
       headers: { "content-type": "application/json" },
@@ -131,8 +133,7 @@ test("gateway preserves raw multipart body on upload requests", async () => {
   });
 
   assert.equal(response.status, 200);
-  assert.ok(Buffer.isBuffer(forwarded.options.body));
-  assert.equal(forwarded.options.body.toString("utf8"), multipartBody);
+  assert.equal(forwardedBody, multipartBody);
 });
 
 test("gateway maps downstream timeouts to 504 and network errors to 502", async () => {

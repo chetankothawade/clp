@@ -71,6 +71,6 @@ describe("user.controller unit", () => {
     expect(res.attachment).toHaveBeenCalledWith("users_export.csv");
     expect(res.send).toHaveBeenCalled();
     const csvOutput = res.send.mock.calls[0][0];
-    expect(csvOutput).toContain("=CMD()");
+    expect(csvOutput).toContain("'=CMD()");
   });
 });

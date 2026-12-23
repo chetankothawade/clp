@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { Readable } from "stream";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -78,23 +79,6 @@ function recordCircuitResult(service, ok) {
   if (circuit.failures >= circuitFailureThreshold) circuit.openedUntil = Date.now() + circuitOpenMs;
 }
 
-const readRawBody = (req) => new Promise((resolve, reject) => {
-  const chunks = [];
-  let totalLength = 0;
-  const maxBytes = 15 * 1024 * 1024;
-  req.on("data", (chunk) => {
-    totalLength += chunk.length;
-    if (totalLength > maxBytes) {
-      reject(Object.assign(new Error("Payload too large"), { status: 413 }));
-      req.destroy();
-      return;
-    }
-    chunks.push(chunk);
-  });
-  req.on("end", () => resolve(Buffer.concat(chunks)));
-  req.on("error", reject);
-});
-
 app.use(helmet());
 app.use(corsMiddleware);
 app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }));
@@ -159,13 +143,14 @@ function proxy(service) {
     }
 
     let requestBody;
+    let duplex;
     if (!["GET", "HEAD"].includes(req.method)) {
       const contentType = (req.get("content-type") || "").toLowerCase();
       if (contentType.includes("application/json")) {
         requestBody = JSON.stringify(req.body);
       } else if (!req.readableEnded) {
-        const raw = await readRawBody(req);
-        requestBody = raw.length ? raw : undefined;
+        requestBody = Readable.toWeb(req);
+        duplex = "half";
       }
     }
 
@@ -177,7 +162,13 @@ function proxy(service) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          response = await fetch(target, { method: req.method, headers, body: requestBody, signal: controller.signal });
+          response = await fetch(target, {
+            method: req.method,
+            headers,
+            body: requestBody,
+            ...(duplex ? { duplex } : {}),
+            signal: controller.signal,
+          });
           if (!isReadMethod(req.method) || response.status < 500 || attempt === maxAttempts) break;
         } catch (error) {
           lastError = error;

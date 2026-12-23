@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { moduleRepository } from "../repositories/module.repository.js";
 import { BaseService } from "./base.service.js";
 import { getPaginationParams, buildPaginationMeta } from "./pagination.service.js";
@@ -34,10 +35,10 @@ export const moduleService = {
       parentId: moduleId > 0 ? moduleId : 0,
       ...(search
         ? {
-          OR: [
-            { name: { contains: search } },
-            { url: { contains: search } },
-            { icon: { contains: search } },
+          [Op.or]: [
+            { name: { [Op.iLike]: `%${search}%` } },
+            { url: { [Op.iLike]: `%${search}%` } },
+            { icon: { [Op.iLike]: `%${search}%` } },
           ],
         }
         : {}),
@@ -47,9 +48,9 @@ export const moduleService = {
       moduleRepository.count(whereClause),
       moduleRepository.findMany({
         where: whereClause,
-        take: limit,
-        skip: offset,
-        orderBy: { [sortedField]: sortedBy.toLowerCase() },
+        limit,
+        offset,
+        order: [[sortedField, sortedBy]],
       }),
     ]);
 
@@ -81,7 +82,7 @@ export const moduleService = {
 
       if (isPermission === "Y") {
         const permissions = await moduleRepository.findPermissions({
-          action: { in: DEFAULT_PERMISSION_ACTIONS },
+          action: { [Op.in]: DEFAULT_PERMISSION_ACTIONS },
         }, tx);
 
         if (permissions.length > 0) {
@@ -135,7 +136,7 @@ export const moduleService = {
 
       if (isPermission === "Y" && existingMappings.length === 0) {
         const permissions = await moduleRepository.findPermissions({
-          action: { in: DEFAULT_PERMISSION_ACTIONS },
+          action: { [Op.in]: DEFAULT_PERMISSION_ACTIONS },
         }, tx);
 
         if (permissions.length > 0) {
@@ -194,7 +195,7 @@ export const moduleService = {
   getModuleList() {
     return moduleRepository.findMany({
       where: { parentId: 0, isSubModule: "N", status: "active" },
-      orderBy: [{ seqNo: "asc" }, { id: "asc" }],
+      order: [["seqNo", "ASC"], ["id", "ASC"]],
     });
   },
 };

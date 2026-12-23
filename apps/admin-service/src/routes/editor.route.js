@@ -19,8 +19,10 @@ router.post(
         return res.status(400).json({ success: false, message: "No file uploaded" });
       }
 
-      // Generate file URL 
-      const fileUrl = `${req.protocol}://${req.get("host")}/uploads/editor/${req.file.filename}`;
+      const uploadPath = process.env.UPLOAD_PATH || "uploads";
+      const relativePath = `/${uploadPath}/editor/${req.file.filename}`;
+      const publicBaseUrl = process.env.PUBLIC_BASE_URL?.replace(/\/+$/, "");
+      const fileUrl = publicBaseUrl ? `${publicBaseUrl}${relativePath}` : relativePath;
 
       return res.json({
         success: true,

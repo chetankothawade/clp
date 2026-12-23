@@ -3,7 +3,7 @@ import { Sequelize } from "sequelize";
 
 import logger from "../utils/logger.js";
 
-dotenv.config({ quiet: true });
+dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || ".env.local", quiet: true });
 
 const database = process.env.PRODUCT_DB_NAME || process.env.DB_NAME || process.env.DB_DATABASE || "product_db";
 const username = process.env.DB_USER || process.env.DB_USERNAME || "postgres";

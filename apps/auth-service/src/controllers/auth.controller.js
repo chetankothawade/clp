@@ -8,7 +8,7 @@ import { authService } from "../services/auth.service.js";
  */
 export const register = async (req, res) => {
   try {
-    const data = await authService.register(req.body);
+    const data = await authService.register(req.validated || req.body);
     return sendResponse(res, 201, true, "auth.register.success", data);
   } catch (error) {
     return handleError(req, res, error, {
@@ -25,7 +25,7 @@ export const register = async (req, res) => {
  */
 export const login = async (req, res) => {
   try {
-    const data = await authService.login(req.body);
+    const data = await authService.login(req.validated || req.body);
     return sendResponse(res, 200, true, "auth.login.success", data);
   } catch (error) {
     return handleError(req, res, error, {
@@ -42,7 +42,7 @@ export const login = async (req, res) => {
  */
 export const forgotPassword = async (req, res) => {
   try {
-    await authService.forgotPassword(req.body);
+    await authService.forgotPassword(req.validated || req.body);
     return sendResponse(res, 200, true, "auth.forgot_password.email_sent");
   } catch (error) {
     return handleError(req, res, error, {
@@ -59,7 +59,7 @@ export const forgotPassword = async (req, res) => {
  */
 export const resetPassword = async (req, res) => {
   try {
-    await authService.resetPassword(req.params.token, req.body);
+    await authService.resetPassword(req.params.token, req.validated || req.body);
     return sendResponse(res, 200, true, "auth.reset_password.success");
   } catch (error) {
     return handleError(req, res, error, {

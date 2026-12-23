@@ -12,6 +12,7 @@ export const sendResponse = (res, status, success, message, data = {}, vars = {}
     success,
     message: localizedMessage,
     ...(Object.keys(data).length ? { data } : {}),
+    ...(req?.id ? { requestId: req.id } : {}),
   });
 };
 
@@ -36,6 +37,7 @@ export const sendListResponse = (
     message: localizedMessage,
     data,
     ...(pagination ? { pagination } : {}),
+    ...(req?.id ? { requestId: req.id } : {}),
   });
 };
 

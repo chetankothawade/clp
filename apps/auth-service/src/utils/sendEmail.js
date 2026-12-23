@@ -1,110 +1,104 @@
 import nodemailer from "nodemailer";
 import fs from "fs/promises";
 import path from "path";
+import { fileURLToPath } from "url";
 import handlebars from "handlebars";
 import logger from "./logger.js";
 
+const DEFAULT_TEMPLATES_DIR = fileURLToPath(new URL("../../emails/templates", import.meta.url));
+
 class EmailService {
-    constructor() {
-        // Initialize transporter once
-        this.transporter = nodemailer.createTransport({
-            host: process.env.MAIL_HOST,
-            port: Number(process.env.MAIL_PORT) || 2525,
-            auth: {
-                user: process.env.MAIL_USER,
-                pass: process.env.MAIL_PASS,
-            },
-        });
+  constructor(templatesDir = DEFAULT_TEMPLATES_DIR) {
+    this.templatesDir = templatesDir;
+    this.transporter = nodemailer.createTransport({
+      host: process.env.MAIL_HOST,
+      port: Number(process.env.MAIL_PORT) || 2525,
+      auth: {
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS,
+      },
+    });
 
-        // Layout defaults (always available in templates)
-        this.layoutVars = {
-            siteName: process.env.APP_NAME || "MySite",
-            baseUrl: process.env.CLIENT_ORIGIN || "",
-        };
+    this.layoutVars = {
+      siteName: process.env.APP_NAME || "MySite",
+      baseUrl: process.env.CLIENT_ORIGIN || "",
+    };
 
-        // Template cache
-        this.templateCache = new Map();
+    this.templateCache = new Map();
+    this.preloadPromise = null;
+  }
+
+  async ensureTemplatesLoaded() {
+    if (this.templateCache.size > 0) return;
+    if (!this.preloadPromise) {
+      this.preloadPromise = this.preloadTemplates(this.templatesDir).catch((err) => {
+        this.preloadPromise = null;
+        throw err;
+      });
     }
+    await this.preloadPromise;
+  }
 
-    /**
-     * Preload templates into cache
-     */
-    async preloadTemplates(templatesDir) {
+  async preloadTemplates(templatesDir) {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
+    const files = await fs.readdir(templatesDir);
+    for (const file of files) {
+      if (file.endsWith(".html")) {
+        const filePath = path.join(templatesDir, file);
         // eslint-disable-next-line security/detect-non-literal-fs-filename
-        const files = await fs.readdir(templatesDir);
-        for (const file of files) {
-            if (file.endsWith(".html")) {
-                const filePath = path.join(templatesDir, file);
-                // eslint-disable-next-line security/detect-non-literal-fs-filename
-                const source = await fs.readFile(filePath, "utf8");
-                const template = handlebars.compile(source);
-                const templateKey = path.parse(file).name;
-                this.templateCache.set(templateKey, template);
-            }
-        }
-        logger.info(`Preloaded ${this.templateCache.size} email templates`);
+        const source = await fs.readFile(filePath, "utf8");
+        const template = handlebars.compile(source);
+        const templateKey = path.parse(file).name;
+        this.templateCache.set(templateKey, template);
+      }
     }
+    logger.info(`Preloaded ${this.templateCache.size} email templates`);
+  }
 
-    /**
-     * Send an email
-     */
-    async send(templateName, options = {}) {
-        const { to, subject, cc, bcc, attachments, templateVars = {} } = options;
+  async send(templateName, options = {}) {
+    const { to, subject, cc, bcc, attachments, templateVars = {} } = options;
 
-        if (!to) throw new Error("Recipient email (to) is required");
-        if (!subject) throw new Error("Email subject is required");
+    if (!to) throw new Error("Recipient email (to) is required");
+    if (!subject) throw new Error("Email subject is required");
 
-        // Get body template
-        const bodyTemplate = this.templateCache.get(templateName);
-        if (!bodyTemplate) throw new Error(`Template "${templateName}" not found`);
+    await this.ensureTemplatesLoaded();
 
-        const bodyHtml = bodyTemplate(templateVars);
+    const bodyTemplate = this.templateCache.get(templateName);
+    if (!bodyTemplate) throw new Error(`Template "${templateName}" not found`);
 
-        // Get layout template
-        const layoutTemplate = this.templateCache.get("layout");
-        if (!layoutTemplate) throw new Error(`Layout template "layout" not found`);
+    const bodyHtml = bodyTemplate(templateVars);
+    const layoutTemplate = this.templateCache.get("layout");
+    if (!layoutTemplate) throw new Error(`Layout template "layout" not found`);
 
-        // Merge layout vars + templateVars
-        const html = layoutTemplate({
-            ...this.layoutVars,   // siteName, siteLogo, baseUrl
-            ...templateVars,      // name, resetUrl
-            body: bodyHtml,
-        });
+    const html = layoutTemplate({
+      ...this.layoutVars,
+      ...templateVars,
+      body: bodyHtml,
+    });
 
-        // Handle dynamic subject (function or string)
-        const emailSubject =
-            typeof subject === "function" ? subject(templateVars) : subject;
+    const emailSubject = typeof subject === "function" ? subject(templateVars) : subject;
+    const from = `"${process.env.MAIL_FROM_NAME || "No Reply"}" <${process.env.MAIL_FROM_EMAIL || "no-reply@example.com"}>`;
 
-        const from = `"${process.env.MAIL_FROM_NAME || "No Reply"}" <${process.env.MAIL_FROM_EMAIL || "no-reply@example.com"}>`;
+    try {
+      const info = await this.transporter.sendMail({
+        from,
+        to,
+        cc,
+        bcc,
+        subject: emailSubject,
+        html,
+        attachments,
+      });
 
-        try {
-            const info = await this.transporter.sendMail({
-                from,
-                to,
-                cc,
-                bcc,
-                subject: emailSubject,
-                html,
-                attachments,
-            });
-
-            logger.info({ to, messageId: info.messageId }, "Email sent");
-            return info;
-        } catch (err) {
-            logger.error({ err }, "Email sending failed");
-            const error = new Error(err.message || "Failed to send email");
-            error.cause = err;
-            throw error;
-        }
+      logger.info({ to, messageId: info.messageId }, "Email sent");
+      return info;
+    } catch (err) {
+      logger.error({ err }, "Email sending failed");
+      const error = new Error(err.message || "Failed to send email");
+      error.cause = err;
+      throw error;
     }
-
+  }
 }
 
-// Singleton instance
 export const emailService = new EmailService();
-
-// Preload templates at server startup
-const templatesDir = path.join(process.cwd(), "emails", "templates");
-emailService.preloadTemplates(templatesDir).catch((err) => {
-    logger.error({ err }, "Failed to preload email templates");
-});

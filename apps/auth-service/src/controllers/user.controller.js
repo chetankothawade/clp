@@ -131,6 +131,18 @@ export const getUserList = async (req, res) => {
   }
 };
 
+const sanitizeCsvValue = (value) => {
+  if (typeof value !== "string") return value;
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+};
+
+const sanitizeCsvRows = (rows) =>
+  rows.map((row) =>
+    Object.fromEntries(
+      Object.entries(row).map(([key, value]) => [key, sanitizeCsvValue(value)])
+    )
+  );
+
 /**
  * @desc Export users as CSV
  * @route GET /user/export/csv
@@ -140,7 +152,7 @@ export const exportUsersCSV = async (req, res) => {
   try {
     const userData = await userService.getUsersForCsv();
     const parser = new Parser({ fields: userCsvFields });
-    const csv = parser.parse(userData);
+    const csv = parser.parse(sanitizeCsvRows(userData));
 
     res.header("Content-Type", "text/csv");
     res.attachment("users_export.csv");
