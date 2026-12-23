@@ -19,9 +19,9 @@ export const validateRequest = (key) => {
     }
 
     const requestData = {
-      ...req.params,
       ...req.query,
       ...req.body,
+      ...req.params,
     };
 
     if (typeof rules.safeParseAsync === "function") {

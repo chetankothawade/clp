@@ -4,8 +4,10 @@ export const getPaginationParams = (query, defaults = {}) => {
   const defaultSortField = defaults.sortedField || "createdAt";
   const defaultSortOrder = defaults.sortedBy || "DESC";
 
-  const page = parseInt(query.page, 10) || defaultPage;
-  const limit = parseInt(query.limit, 10) || defaultLimit;
+  const parsedPage = Number.parseInt(query.page, 10);
+  const parsedLimit = Number.parseInt(query.limit, 10);
+  const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : defaultPage;
+  const limit = Number.isInteger(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 100) : defaultLimit;
   const offset = (page - 1) * limit;
   const sortedField = query.sortedField || defaultSortField;
   const sortedBy = query.sortedBy?.toUpperCase() === "ASC" ? "ASC" : defaultSortOrder;

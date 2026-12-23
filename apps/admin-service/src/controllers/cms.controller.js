@@ -8,7 +8,7 @@ import { cmsService } from "../services/cms.service.js";
  */
 export const listCms = async (req, res) => {
   try {
-    const data = await cmsService.listCms(req.query);
+    const data = await cmsService.listCms(req.validated || req.query);
     return sendResponse(res, 200, true, "cms.list.success", data);
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Get cms error:" });
@@ -22,7 +22,7 @@ export const listCms = async (req, res) => {
  */
 export const createCms = async (req, res) => {
   try {
-    const cms = await cmsService.createCms(req.body);
+    const cms = await cmsService.createCms(req.validated || req.body);
     return sendResponse(res, 201, true, "cms.create.success", { cms });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "CMS Create Error:" });
@@ -36,7 +36,7 @@ export const createCms = async (req, res) => {
  */
 export const updateCms = async (req, res) => {
   try {
-    const cms = await cmsService.updateCms(req.params.uuid, req.body);
+    const cms = await cmsService.updateCms(req.params.uuid, req.validated || req.body);
     return sendResponse(res, 200, true, "cms.update.success", { cms });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "CMS Update Error:" });

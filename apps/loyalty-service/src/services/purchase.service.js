@@ -71,7 +71,16 @@ export const purchaseService = {
   async createPurchase(userUuid, payload, requestId, idempotencyKey) {
     if (!idempotencyKey) BaseService.throwError(400, 'purchase.idempotency_key_required');
     const previous = await IdempotencyKey.findOne({ where: { userUuid, key: idempotencyKey } });
-    if (previous) return this.getPurchase(userUuid, previous.purchaseUuid);
+    if (previous) {
+      const existingPurchase = await this.getPurchase(userUuid, previous.purchaseUuid);
+      if (
+        existingPurchase.productUuid !== payload.product_uuid ||
+        Number(existingPurchase.quantity) !== Number(payload.quantity)
+      ) {
+        BaseService.throwError(409, 'purchase.idempotency_conflict');
+      }
+      return existingPurchase;
+    }
 
     const response = await fetchPurchaseDetails(payload.product_uuid, requestId);
     if (!response?.ok) BaseService.throwError(response?.status === 404 ? 404 : 503, response?.status === 404 ? 'purchase.product_not_available' : 'purchase.product_service_unavailable');
@@ -97,6 +106,7 @@ export const purchaseService = {
         productUuid: product.uuid,
         productName: product.name,
         productSku: product.sku,
+        itemType: product.category?.name || product.item_type || 'General',
         quantity,
         unitPrice,
         totalAmount,

@@ -4,12 +4,18 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
+import { logger } from "@loyalty/shared";
+
+const parseIntWithDefault = (value, fallback) => {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+};
 
 const app = express();
-const timeoutMs = Number.parseInt(process.env.DOWNSTREAM_TIMEOUT_MS, 10) || 5000;
-const readRetryCount = Number.parseInt(process.env.DOWNSTREAM_READ_RETRIES, 10) || 1;
-const circuitFailureThreshold = Number.parseInt(process.env.DOWNSTREAM_CIRCUIT_FAILURES, 10) || 3;
-const circuitOpenMs = Number.parseInt(process.env.DOWNSTREAM_CIRCUIT_OPEN_MS, 10) || 30_000;
+const timeoutMs = parseIntWithDefault(process.env.DOWNSTREAM_TIMEOUT_MS, 5000);
+const readRetryCount = Math.max(0, parseIntWithDefault(process.env.DOWNSTREAM_READ_RETRIES, 1));
+const circuitFailureThreshold = Math.max(1, parseIntWithDefault(process.env.DOWNSTREAM_CIRCUIT_FAILURES, 3));
+const circuitOpenMs = Math.max(1000, parseIntWithDefault(process.env.DOWNSTREAM_CIRCUIT_OPEN_MS, 30_000));
 const jwtAlgorithm = process.env.JWT_ALGORITHM || (process.env.JWT_PUBLIC_KEY ? "RS256" : "HS256");
 const services = {
   auth: process.env.AUTH_SERVICE_URL || "http://127.0.0.1:8001",
@@ -23,23 +29,46 @@ if (process.env.NODE_ENV === "production" && !["RS256", "ES256"].includes(jwtAlg
   throw new Error("Production gateway requires JWT_ALGORITHM=RS256 or ES256");
 }
 
-const logProxy = (entry) => console.info(JSON.stringify({ timestamp: new Date().toISOString(), component: "api-gateway", ...entry }));
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const corsMiddleware = cors({
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.length > 0) {
+      return allowedOrigins.includes(origin) ? callback(null, true) : callback(new Error("Not allowed by CORS"));
+    }
+    if (process.env.NODE_ENV !== "production") {
+      return callback(null, true);
+    }
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+});
+
+const logProxy = (entry) => logger.info({ component: "api-gateway", ...entry }, "Gateway proxy request");
 const circuits = new Map();
 const isReadMethod = (method) => ["GET", "HEAD", "OPTIONS"].includes(method);
 
 function getCircuit(service) {
-  if (!circuits.has(service)) circuits.set(service, { failures: 0, openedUntil: 0 });
+  if (!circuits.has(service)) circuits.set(service, { failures: 0, openedUntil: 0, halfOpenInFlight: false });
   return circuits.get(service);
 }
 
 function isCircuitOpen(service) {
   const circuit = getCircuit(service);
-  if (Date.now() >= circuit.openedUntil) return false;
-  return true;
+  if (circuit.openedUntil === 0) return false;
+  if (Date.now() < circuit.openedUntil) return true;
+  if (circuit.halfOpenInFlight) return true;
+  circuit.halfOpenInFlight = true;
+  return false;
 }
 
 function recordCircuitResult(service, ok) {
   const circuit = getCircuit(service);
+  circuit.halfOpenInFlight = false;
   if (ok) {
     circuit.failures = 0;
     circuit.openedUntil = 0;
@@ -49,10 +78,35 @@ function recordCircuitResult(service, ok) {
   if (circuit.failures >= circuitFailureThreshold) circuit.openedUntil = Date.now() + circuitOpenMs;
 }
 
+const readRawBody = (req) => new Promise((resolve, reject) => {
+  const chunks = [];
+  let totalLength = 0;
+  const maxBytes = 15 * 1024 * 1024;
+  req.on("data", (chunk) => {
+    totalLength += chunk.length;
+    if (totalLength > maxBytes) {
+      reject(Object.assign(new Error("Payload too large"), { status: 413 }));
+      req.destroy();
+      return;
+    }
+    chunks.push(chunk);
+  });
+  req.on("end", () => resolve(Buffer.concat(chunks)));
+  req.on("error", reject);
+});
+
 app.use(helmet());
-app.use(cors());
+app.use(corsMiddleware);
 app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }));
-app.use(express.json({ limit: "1mb" }));
+
+const jsonParser = express.json({ limit: "1mb" });
+app.use((req, res, next) => {
+  const contentType = req.get("content-type") || "";
+  if (contentType.toLowerCase().includes("application/json")) {
+    return jsonParser(req, res, next);
+  }
+  return next();
+});
 
 app.use((req, res, next) => {
   req.requestId = req.get("X-Request-Id") || crypto.randomUUID();
@@ -104,6 +158,17 @@ function proxy(service) {
       return res.status(503).json({ success: false, message: "Downstream service temporarily unavailable", requestId: req.requestId, service });
     }
 
+    let requestBody;
+    if (!["GET", "HEAD"].includes(req.method)) {
+      const contentType = (req.get("content-type") || "").toLowerCase();
+      if (contentType.includes("application/json")) {
+        requestBody = JSON.stringify(req.body);
+      } else if (!req.readableEnded) {
+        const raw = await readRawBody(req);
+        requestBody = raw.length ? raw : undefined;
+      }
+    }
+
     const maxAttempts = isReadMethod(req.method) ? readRetryCount + 1 : 1;
     let lastError;
     try {
@@ -112,7 +177,7 @@ function proxy(service) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          response = await fetch(target, { method: req.method, headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : JSON.stringify(req.body), signal: controller.signal });
+          response = await fetch(target, { method: req.method, headers, body: requestBody, signal: controller.signal });
           if (!isReadMethod(req.method) || response.status < 500 || attempt === maxAttempts) break;
         } catch (error) {
           lastError = error;
@@ -123,21 +188,29 @@ function proxy(service) {
       if (!response.ok) {
         let downstreamBody = {};
         try { downstreamBody = await response.json(); } catch { /* Downstream response is not JSON. */ }
-        const message = downstreamBody.message || `Downstream ${service} service returned an error`;
+        const message = downstreamBody.message || downstreamBody.error || `Downstream ${service} service returned an error`;
         recordCircuitResult(service, response.status < 500);
         logProxy({ requestId: req.requestId, callerService: "api-gateway", targetService: service, method: req.method, status: response.status, latencyMs: Date.now() - startedAt });
-        return res.status(response.status).json({ success: false, message, requestId: req.requestId, service, errors: downstreamBody.errors });
+        return res.status(response.status).json({
+          success: false,
+          message,
+          requestId: req.requestId,
+          service,
+          ...(downstreamBody.code ? { code: downstreamBody.code } : {}),
+          ...(downstreamBody.errors ? { errors: downstreamBody.errors } : {}),
+          ...(downstreamBody.data ? { data: downstreamBody.data } : {}),
+        });
       }
       recordCircuitResult(service, true);
       res.status(response.status);
-      for (const [name, value] of response.headers) if (["content-type", "set-cookie"].includes(name)) res.setHeader(name, value);
+      for (const [name, value] of response.headers) if (["content-type", "set-cookie", "content-disposition"].includes(name)) res.setHeader(name, value);
       res.send(Buffer.from(await response.arrayBuffer()));
       logProxy({ requestId: req.requestId, callerService: "api-gateway", targetService: service, method: req.method, status: response.status, latencyMs: Date.now() - startedAt });
     } catch (error) {
-      const status = error.name === "AbortError" ? 504 : 502;
-      recordCircuitResult(service, false);
+      const status = error.status || (error.name === "AbortError" ? 504 : 502);
+      if (status >= 500) recordCircuitResult(service, false);
       logProxy({ requestId: req.requestId, callerService: "api-gateway", targetService: service, method: req.method, status, latencyMs: Date.now() - startedAt, error: lastError?.name || error.name });
-      res.status(status).json({ success: false, message: "Downstream service unavailable", requestId: req.requestId, service });
+      res.status(status).json({ success: false, message: status === 413 ? "Payload too large" : "Downstream service unavailable", requestId: req.requestId, service });
     }
   };
 }

@@ -45,18 +45,26 @@ const removeAvatarFromDisk = (avatarUrl) => {
   }
 };
 
-const buildUserListWhereClause = ({ currentUserId, search = "" }) => ({
-  // Exclude suspended users and current logged-in user from admin list endpoint.
-  status: { [Op.ne]: "suspended" },
-  id: { [Op.ne]: currentUserId },
-  ...(search && {
-    [Op.or]: [
-      { name: { [Op.like]: `%${search}%` } },
-      { email: { [Op.like]: `%${search}%` } },
-      { phone: { [Op.like]: `%${search}%` } },
-    ],
-  }),
-});
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const buildUserListWhereClause = ({ currentUserId, search = "" }) => {
+  const exclusionFilter = UUID_REGEX.test(String(currentUserId || ""))
+    ? { uuid: { [Op.ne]: String(currentUserId) } }
+    : { id: { [Op.ne]: Number(currentUserId) || 0 } };
+
+  return {
+    // Exclude suspended users and current logged-in user from admin list endpoint.
+    status: { [Op.ne]: "suspended" },
+    ...exclusionFilter,
+    ...(search && {
+      [Op.or]: [
+        { name: { [Op.iLike]: `%${search}%` } },
+        { email: { [Op.iLike]: `%${search}%` } },
+        { phone: { [Op.iLike]: `%${search}%` } },
+      ],
+    }),
+  };
+};
 
 export const userService = {
   async listUsers({ currentUserId, query }) {
@@ -168,7 +176,10 @@ export const userService = {
   },
 
   async getMe(userId) {
-    const user = await userRepository.findByPk(userId, { attributes: USER_ME_ATTRIBUTES });
+    const isUuid = UUID_REGEX.test(String(userId || ""));
+    const user = isUuid
+      ? await userRepository.findByUuid(String(userId), USER_ME_ATTRIBUTES)
+      : await userRepository.findByPk(userId, { attributes: USER_ME_ATTRIBUTES });
     if (!user) {
       BaseService.throwError(404, "error.not_found");
     }

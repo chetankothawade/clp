@@ -13,7 +13,7 @@ export const categoryService = {
 
     const where = {
       parentId,
-      ...(search && { name: { [Op.like]: `%${search}%` } }),
+      ...(search && { name: { [Op.iLike]: `%${search}%` } }),
     };
 
     const { count, rows } = await Category.findAndCountAll({
@@ -21,6 +21,7 @@ export const categoryService = {
       limit,
       offset,
       order: [[sortedField, sortedBy]],
+      distinct: true,
       include: [
         { model: Category, as: "subcategories" },
         { model: Category, as: "parent" },

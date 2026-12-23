@@ -11,7 +11,7 @@ export const userPermissionService = {
   async resolveUser(userIdentifier, attributes = { id: true, role: true }) {
     const raw = String(userIdentifier ?? "").trim();
 
-    if (!raw) throw new Error("User not found");
+    if (!raw) BaseService.throwError(404, "error.not_found");
 
     const numericId = Number(raw);
     const where = Number.isInteger(numericId) && numericId > 0
@@ -20,7 +20,7 @@ export const userPermissionService = {
 
     const user = await userPermissionRepository.findUser(where, attributes);
 
-    if (!user) throw new Error("User not found");
+    if (!user) BaseService.throwError(404, "error.not_found");
     return user;
   },
 
@@ -59,11 +59,12 @@ export const userPermissionService = {
         isChecked: isCheckedArg,
       };
 
-    if (payload.isChecked === undefined || payload.isChecked === null) {
+    const checkedRaw = payload.isChecked ?? payload.checked;
+    if (checkedRaw === undefined || checkedRaw === null) {
       BaseService.throwError(400, "validation.missing_fields");
     }
 
-    const isChecked = payload.isChecked === true || payload.isChecked === "true" || payload.isChecked === 1 || payload.isChecked === "1";
+    const isChecked = checkedRaw === true || checkedRaw === "true" || checkedRaw === 1 || checkedRaw === "1";
     const user = await this.resolveUser(payload.userId ?? payload.user_id, { id: true });
     const modulePermissionId = await this.resolveModulePermissionId(payload);
 
@@ -212,16 +213,11 @@ export const userPermissionService = {
   },
 
   async buildSidebarMenu(userId) {
-    const user = await userPermissionRepository.findUser(
-      { id: userId },
-      { role: true }
-    );
-
-    if (!user) throw new Error("User not found");
+    const user = await this.resolveUser(userId, { id: true, role: true });
 
     const roleModules = await userPermissionRepository.findRoleModules(user.role);
     const roleModuleIds = this.toModuleIdList(roleModules);
-    const matrix = await this.getModulePermissionMatrix(userId, "N");
+    const matrix = await this.getModulePermissionMatrix(user.id, "N");
     const modules = matrix.modules.filter((m) => roleModuleIds.includes(m.id));
 
     return this.applyUserPermissionRules(modules, matrix.userPermissions);

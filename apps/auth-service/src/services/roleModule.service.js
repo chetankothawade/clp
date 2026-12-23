@@ -41,11 +41,12 @@ export const roleModuleService = {
   },
 
   async toggle(payload) {
-    const { role, enabled } = payload;
+    const enabled = payload.enabled ?? payload.checked;
+    const { role } = payload;
     const moduleId = Number(payload.moduleId ?? payload.module_id);
     const normalizedRole = String(role || "").trim().toLowerCase();
 
-    if (enabled) {
+    if (Boolean(enabled)) {
       await roleModuleRepository.upsert({
         role: normalizedRole,
         moduleId,

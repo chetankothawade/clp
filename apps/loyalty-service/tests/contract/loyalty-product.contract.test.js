@@ -40,6 +40,7 @@ describe("Loyalty to Product purchase-details contract", () => {
       status: "active",
       price: "10.00",
       loyalty_points: 5,
+      category: { uuid: "cat-1", name: "Beverages" },
     };
     global.fetch = jest.fn(async () => new Response(JSON.stringify({ success: true, data: { product }, requestId: "request-123" }), {
       status: 200,
@@ -67,6 +68,7 @@ describe("Loyalty to Product purchase-details contract", () => {
       productUuid: product.uuid,
       productName: product.name,
       productSku: product.sku,
+      itemType: "Beverages",
       unitPrice: "10.00",
       totalAmount: "20.00",
       pointsEarned: 10,

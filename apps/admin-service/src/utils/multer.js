@@ -55,7 +55,14 @@ const mixedFilter = (req, file, cb) => {
     const imageTypes = /jpeg|jpg|png|gif/;
     const docTypes = /pdf|doc|docx/;
     const extName = path.extname(file.originalname).toLowerCase().substring(1); // remove dot
-    if (imageTypes.test(extName) || docTypes.test(extName)) {
+    const allowedDocMimes = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    ];
+    const isAllowedImage = imageTypes.test(extName) && file.mimetype.startsWith('image/');
+    const isAllowedDoc = docTypes.test(extName) && allowedDocMimes.includes(file.mimetype);
+    if (isAllowedImage || isAllowedDoc) {
         cb(null, true);
     } else {
         cb(new Error('Only image or document files are allowed'));
@@ -74,9 +81,9 @@ const editorFilter = (req, file, cb) => {
     }
 };
 
-// Chat file filter (allow any type)
+// Chat file filter (images and documents only)
 const chatFilter = (req, file, cb) => {
-    cb(null, true); // accept all
+    mixedFilter(req, file, cb);
 };
 
 // Uploaders

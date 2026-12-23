@@ -12,8 +12,8 @@ import logger from "../utils/logger.js";
 export const listUser = async (req, res) => {
   try {
     const data = await userService.listUsers({
-      currentUserId: req.user.id || 0,
-      query: req.query,
+      currentUserId: req.user.uuid || req.user.id || 0,
+      query: req.validated || req.query,
     });
 
     return sendResponse(res, 200, true, "user.list.success", data);
@@ -30,7 +30,7 @@ export const listUser = async (req, res) => {
 export const createUser = async (req, res) => {
   try {
     const user = await userService.createUser({
-      body: req.body,
+      body: req.validated || req.body,
       file: req.file,
       req,
     });
@@ -50,7 +50,7 @@ export const updateUser = async (req, res) => {
   try {
     const user = await userService.updateUser({
       uuid: req.params.uuid,
-      body: req.body,
+      body: req.validated || req.body,
       file: req.file,
       req,
     });
@@ -96,7 +96,7 @@ export const getUser = async (req, res) => {
  */
 export const userStatus = async (req, res) => {
   try {
-    const user = await userService.updateUserStatus(req.params.uuid, req.body);
+    const user = await userService.updateUserStatus(req.params.uuid, req.validated || req.body);
     return sendResponse(res, 200, true, "user.status.success", { user });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "User status error:" });
@@ -110,7 +110,7 @@ export const userStatus = async (req, res) => {
  */
 export const getMe = async (req, res) => {
   try {
-    const user = await userService.getMe(req.user.id);
+    const user = await userService.getMe(req.user.uuid || req.user.id);
     return sendResponse(res, 200, true, "user.getMe.success", { user });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Get me error:" });

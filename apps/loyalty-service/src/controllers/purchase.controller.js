@@ -9,7 +9,7 @@ import { purchaseService } from '../services/purchase.service.js';
  */
 export const createPurchase = async (req, res) => {
   try {
-    const purchase = await purchaseService.createPurchase(req.user.uuid || req.user.id, req.body, req.get('X-Request-Id'), req.get('Idempotency-Key'));
+    const purchase = await purchaseService.createPurchase(req.user.uuid || req.user.id, req.validated || req.body, req.get('X-Request-Id'), req.get('Idempotency-Key'));
     return sendResponse(res, 201, true, 'purchase.create.success', { purchase });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: 'Create purchase error:' });
@@ -24,7 +24,7 @@ export const createPurchase = async (req, res) => {
  */
 export const listPurchases = async (req, res) => {
   try {
-    const data = await purchaseService.listPurchases(req.user.uuid || req.user.id, req.query);
+    const data = await purchaseService.listPurchases(req.user.uuid || req.user.id, req.validated || req.query);
     return sendResponse(res, 200, true, 'purchase.list.success', data);
   } catch (error) {
     return handleError(req, res, error, { logPrefix: 'List purchases error:' });

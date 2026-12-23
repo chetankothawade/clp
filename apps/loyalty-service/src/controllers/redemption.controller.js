@@ -9,7 +9,7 @@ import { redemptionService } from '../services/redemption.service.js';
  */
 export const createRedemption = async (req, res) => {
   try {
-    const redemption = await redemptionService.createRedemption(req.user.uuid || req.user.id, req.body);
+    const redemption = await redemptionService.createRedemption(req.user.uuid || req.user.id, req.validated || req.body);
     return sendResponse(res, 201, true, 'redemption.create.success', { redemption });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: 'Create redemption error:' });
@@ -24,7 +24,7 @@ export const createRedemption = async (req, res) => {
  */
 export const listRedemptions = async (req, res) => {
   try {
-    const data = await redemptionService.listRedemptions(req.user.uuid || req.user.id, req.query);
+    const data = await redemptionService.listRedemptions(req.user.uuid || req.user.id, req.validated || req.query);
     return sendResponse(res, 200, true, 'redemption.list.success', data);
   } catch (error) {
     return handleError(req, res, error, { logPrefix: 'List redemptions error:' });

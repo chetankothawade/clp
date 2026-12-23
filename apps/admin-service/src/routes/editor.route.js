@@ -1,5 +1,6 @@
 // routes/editor.route.js
 import express from "express";
+import authorizeRoles from "../middlewares/authorizeRoles.js";
 import isAuthenticated from "../middlewares/isAuthenticated.js";
 import { uploadEditor } from "../utils/multer.js";
 import logger from "../utils/logger.js";
@@ -10,6 +11,7 @@ const router = express.Router();
 router.post(
   "/upload",
   isAuthenticated,
+  authorizeRoles("admin", "super_admin"),
   uploadEditor.single("image"),
   async (req, res) => {
     try {

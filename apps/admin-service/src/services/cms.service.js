@@ -12,7 +12,7 @@ export const cmsService = {
 
     const whereClause = {
       ...(search && {
-        [Op.or]: [{ title: { [Op.like]: `%${search}%` } }, { content: { [Op.like]: `%${search}%` } }],
+        [Op.or]: [{ title: { [Op.iLike]: `%${search}%` } }, { content: { [Op.iLike]: `%${search}%` } }],
       }),
     };
 
@@ -66,8 +66,8 @@ export const cmsService = {
 
   async getCms1(uuid) {
     const [cms] = await sequelize.query(
-      `SELECT id, uuid, title, content, status, createdAt
-       FROM CMS
+      `SELECT id, uuid, title, content, status, created_at AS "createdAt"
+       FROM cms
        WHERE uuid = :uuid
        LIMIT 1`,
       {

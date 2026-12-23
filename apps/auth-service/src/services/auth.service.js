@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
 import { Op } from "sequelize";
 import db from "../models/index.js";
 import { BaseService } from "./base.service.js";
@@ -10,8 +9,8 @@ const { User } = db;
 
 export const authService = {
   async register(body) {
-    const { name, email, password, role } = body || {};
-    if (!name || !email || !password || !role) {
+    const { name, email, password, phone } = body || {};
+    if (!name || !email || !password) {
       BaseService.throwError(400, "auth.register.fields_required");
     }
 
@@ -20,7 +19,14 @@ export const authService = {
       BaseService.throwError(409, "auth.register.user_exists");
     }
 
-    const newUser = await User.create({ name, email, password, role });
+    // Never trust client-supplied roles on public self-registration.
+    const newUser = await User.create({
+      name,
+      email,
+      password,
+      ...(phone ? { phone } : {}),
+      role: "user",
+    });
     const token = generateToken({
       sub: newUser.uuid,
       role: newUser.role,
@@ -47,7 +53,7 @@ export const authService = {
 
     const user = await User.scope("withPassword").findOne({ where: { email } });
     if (!user) {
-      BaseService.throwError(404, "auth.login.user_not_found");
+      BaseService.throwError(401, "auth.login.incorrect_credentials");
     }
 
     const isPasswordMatch = await user.comparePassword(password);
@@ -55,8 +61,7 @@ export const authService = {
       BaseService.throwError(401, "auth.login.incorrect_credentials");
     }
 
-    // Keep existing behavior, including typo compatibility from legacy code.
-    if (user.status === "inactive") {
+    if (user.status !== "active") {
       BaseService.throwError(401, "auth.login.account_inactive");
     }
 
@@ -85,7 +90,8 @@ export const authService = {
 
     const user = await User.findOne({ where: { email } });
     if (!user) {
-      BaseService.throwError(404, "auth.forgot_password.user_not_found");
+      // Avoid account enumeration on password reset requests.
+      return;
     }
 
     const resetToken = crypto.randomBytes(32).toString("hex");
@@ -124,8 +130,8 @@ export const authService = {
       BaseService.throwError(400, "auth.reset_password.invalid_or_expired");
     }
 
-    const salt = await bcrypt.genSalt(10);
-    user.password = await bcrypt.hash(password, salt);
+    // User.beforeUpdate hook hashes `password` when changed; assign plaintext to avoid double-hashing.
+    user.password = password;
     user.resetPasswordToken = null;
     user.resetPasswordExpire = null;
     await user.save();

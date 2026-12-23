@@ -12,8 +12,9 @@ const { default: app } = await import("../app.js");
 let server;
 let baseUrl;
 
-const request = ({ method = "GET", path = "/", body, headers = {} }) => new Promise((resolve, reject) => {
-  const req = http.request(`${baseUrl}${path}`, { method, headers: { ...(body ? { "content-type": "application/json" } : {}), ...headers } }, (res) => {
+const request = ({ method = "GET", path = "/", body, rawBody, headers = {} }) => new Promise((resolve, reject) => {
+  const payload = rawBody ?? (body ? JSON.stringify(body) : undefined);
+  const req = http.request(`${baseUrl}${path}`, { method, headers: { ...(body && !rawBody ? { "content-type": "application/json" } : {}), ...headers } }, (res) => {
     const chunks = [];
     res.on("data", (chunk) => chunks.push(chunk));
     res.on("end", () => {
@@ -22,7 +23,7 @@ const request = ({ method = "GET", path = "/", body, headers = {} }) => new Prom
     });
   });
   req.on("error", reject);
-  if (body) req.write(JSON.stringify(body));
+  if (payload) req.write(payload);
   req.end();
 });
 
@@ -90,4 +91,75 @@ test("gateway allows public login/register paths without authorization", async (
   assert.equal(response.status, 200);
   assert.equal(response.body.success, true);
   assert.equal(forwarded.url, "http://127.0.0.1:8001/api/v1/login");
+});
+
+test("gateway rejects protected route without valid JWT", async () => {
+  const response = await request({
+    method: "GET",
+    path: "/api/v1/dashboard",
+  });
+
+  assert.equal(response.status, 401);
+  assert.equal(response.body.success, false);
+  assert.ok(response.body.requestId);
+});
+
+test("gateway preserves raw multipart body on upload requests", async () => {
+  const token = jwt.sign({ sub: "00000000-0000-4000-8000-000000000001", role: "admin", permissions: [] }, process.env.SECRET_KEY, {
+    algorithm: "HS256",
+    issuer: "auth-service",
+    audience: "clp-api",
+  });
+  let forwarded;
+  globalThis.fetch = async (url, options) => {
+    forwarded = { url: url.toString(), options };
+    return new Response(JSON.stringify({ success: true, url: "/uploads/editor/test.png" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+  const multipartBody = "--boundary123\r\nContent-Disposition: form-data; name=\"image\"; filename=\"a.png\"\r\n\r\nPNGDATA\r\n--boundary123--\r\n";
+
+  const response = await request({
+    method: "POST",
+    path: "/api/v1/editor/upload",
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "multipart/form-data; boundary=boundary123",
+    },
+    rawBody: multipartBody,
+  });
+
+  assert.equal(response.status, 200);
+  assert.ok(Buffer.isBuffer(forwarded.options.body));
+  assert.equal(forwarded.options.body.toString("utf8"), multipartBody);
+});
+
+test("gateway maps downstream timeouts to 504 and network errors to 502", async () => {
+  const token = jwt.sign({ sub: "00000000-0000-4000-8000-000000000007", role: "user", permissions: [] }, process.env.SECRET_KEY, {
+    algorithm: "HS256",
+    issuer: "auth-service",
+    audience: "clp-api",
+  });
+  globalThis.fetch = async () => {
+    const err = new Error("aborted");
+    err.name = "AbortError";
+    throw err;
+  };
+  const timeoutRes = await request({
+    method: "GET",
+    path: "/api/v1/products",
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(timeoutRes.status, 504);
+
+  globalThis.fetch = async () => {
+    throw new Error("ECONNREFUSED");
+  };
+  const downRes = await request({
+    method: "GET",
+    path: "/api/v1/purchases",
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(downRes.status, 502);
 });

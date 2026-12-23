@@ -14,6 +14,7 @@ import requestLogger from "./src/middlewares/logger.js";
 import v1Routes from "./src/routes/v1/index.js";
 import v2Routes from "./src/routes/v2/index.js";
 import { initializeAppTimezone } from "./src/bootstrap/timezone.js";
+import db from "./src/models/index.js";
 
 dotenv.config({ quiet: true });
 initializeAppTimezone();
@@ -44,8 +45,13 @@ app.get("/health", (req, res) => {
   });
 });
 
-app.get("/ready", (req, res) => {
-  res.status(200).json({ status: "ready", requestId: req.id, timestamp: Date.now() });
+app.get("/ready", async (req, res) => {
+  try {
+    await db.sequelize.authenticate();
+    return res.status(200).json({ status: "ready", requestId: req.id, timestamp: Date.now() });
+  } catch {
+    return res.status(503).json({ status: "not_ready", requestId: req.id, timestamp: Date.now() });
+  }
 });
 
 app.use("/api/v1", v1Routes);

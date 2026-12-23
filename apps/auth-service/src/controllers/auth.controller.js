@@ -77,7 +77,7 @@ export const resetPassword = async (req, res) => {
 export const logout = async (req, res) => {
   try {
     const { role } = authService.logout(req.user);
-    if (role === "admin") {
+    if (role === "admin" || role === "super_admin") {
       res.clearCookie("admin_token");
     } else {
       res.clearCookie("user_token");

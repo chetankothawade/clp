@@ -15,7 +15,7 @@ export const roleModuleMatrix = async (req, res) => {
 
 export const toggleRoleModule = async (req, res) => {
   try {
-    await roleModuleService.toggle(req.body);
+    await roleModuleService.toggle(req.validated || req.body);
 
     return sendResponse(res, 200, true, "role_module.update.success", {
       success: true,

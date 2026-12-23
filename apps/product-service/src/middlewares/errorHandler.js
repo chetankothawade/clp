@@ -40,7 +40,7 @@ export const errorHandler = (err, req, res, _next) => {
   logger.error({ err, requestId: req.id }, "Unhandled application error");
   return res.status(statusCode).json({
     success: false,
-    error: exposeMessage ? err.message : "Internal server error",
+    message: exposeMessage ? err.message : "Internal server error",
     requestId: req.id,
   });
 };

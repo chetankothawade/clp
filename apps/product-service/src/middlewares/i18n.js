@@ -8,8 +8,8 @@ i18n.configure({
   directory: path.join(process.cwd(), "locales"),
   defaultLocale: "en",
   queryParameter: "lang",
-  autoReload: true,
-  syncFiles: true,
+  autoReload: process.env.NODE_ENV !== "production",
+  syncFiles: false,
   logWarnFn: (msg) => logger.warn({ msg }, "i18n warning"),
   logErrorFn: (msg) => logger.error({ msg }, "i18n error"),
 });

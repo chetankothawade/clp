@@ -105,7 +105,7 @@ describe("auth.controller unit", () => {
 
     await logout(req, res);
 
-    expect(res.clearCookie).toHaveBeenCalledWith("user_token");
+    expect(res.clearCookie).toHaveBeenCalledWith("admin_token");
     expect(sendResponse).toHaveBeenCalledWith(
       res,
       200,

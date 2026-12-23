@@ -89,6 +89,9 @@
 	"purchase.list.success": "Purchase history retrieved successfully.",
 	"purchase.get.success": "Purchase details retrieved successfully.",
 	"purchase.product_not_available": "The selected product is unavailable.",
+	"purchase.idempotency_key_required": "Idempotency-Key header is required.",
+	"purchase.idempotency_conflict": "Idempotency-Key was already used with a different purchase payload.",
+	"purchase.product_service_unavailable": "Product service is temporarily unavailable.",
 	"reward.create.success": "Reward created successfully.",
 	"reward.list.success": "Reward list retrieved successfully.",
 	"reward.get.success": "Reward details retrieved successfully.",
@@ -101,6 +104,5 @@
 	"redemption.insufficient_points": "You do not have enough loyalty points to redeem this reward.",
 	"dashboard.get.success": "Dashboard retrieved successfully.",
 	"validation.category_not_found": "Selected category does not exist.",
-	"validation.sku_already_exists": "SKU already exists.",
-	"sequelize is not defined": "sequelize is not defined"
+	"validation.sku_already_exists": "SKU already exists."
 }

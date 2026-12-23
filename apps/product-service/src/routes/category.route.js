@@ -10,17 +10,19 @@ import {
   getCategoryList
 } from "../controllers/category.controller.js";
 
+import authorizeRoles from "../middlewares/authorizeRoles.js";
 import isAuthenticated from "../middlewares/isAuthenticated.js";
+import { validateRequest } from "../middlewares/validateRequest.js";
 
 const router = express.Router();
+const adminOnly = [isAuthenticated, authorizeRoles("admin", "super_admin")];
 
-
-router.route("/list").get(isAuthenticated, listCategories);
-router.route("/list/:id").get(isAuthenticated, listCategories);
-router.route("/create").post(isAuthenticated, createCategory);
-router.route("/update/:uuid").put(isAuthenticated, updateCategory);
-router.route("/delete/:uuid").delete(isAuthenticated, deleteCategory);
-router.route("/get/:uuid").get(isAuthenticated, getCategory);
-router.route("/status/:uuid").put(isAuthenticated, updateCategoryStatus);
+router.route("/list").get(isAuthenticated, validateRequest("category.list"), listCategories);
+router.route("/list/:id").get(isAuthenticated, validateRequest("category.list"), listCategories);
+router.route("/create").post(...adminOnly, validateRequest("category.create"), createCategory);
+router.route("/update/:uuid").put(...adminOnly, validateRequest("category.update"), updateCategory);
+router.route("/delete/:uuid").delete(...adminOnly, validateRequest("category.delete"), deleteCategory);
+router.route("/get/:uuid").get(isAuthenticated, validateRequest("category.get"), getCategory);
+router.route("/status/:uuid").put(...adminOnly, validateRequest("category.status"), updateCategoryStatus);
 router.route("/getList").get(isAuthenticated, getCategoryList);
 export default router;

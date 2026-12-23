@@ -5,7 +5,6 @@ import ensureDatabase from "./src/bootstrap/ensureDatabase.js";
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || ".env.local" });
 
 initializeAppTimezone();
-process.removeAllListeners("warning");
 
 const [{ default: app }, { default: logger }, { default: db }] = await Promise.all([
   import("./app.js"),
@@ -26,6 +25,7 @@ try {
   logger.info("Database connection established");
 } catch (err) {
   logger.error({ err }, "Unable to connect to the database");
+  process.exit(1);
 }
 
 const server = app.listen(PORT, () => {

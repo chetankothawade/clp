@@ -40,7 +40,7 @@ describe("product.controller unit", () => {
 
     await listProducts(req, res);
 
-    expect(productService.listProducts).toHaveBeenCalledWith(req.query);
+    expect(productService.listProducts).toHaveBeenCalledWith(req.query, "admin");
     expect(sendResponse).toHaveBeenCalledWith(
       res,
       200,
@@ -74,7 +74,7 @@ describe("product.controller unit", () => {
 
     await getProduct(req, res);
 
-    expect(productService.getProduct).toHaveBeenCalledWith(req.params.uuid);
+    expect(productService.getProduct).toHaveBeenCalledWith(req.params.uuid, "admin");
     expect(sendResponse).toHaveBeenCalledWith(
       res,
       200,

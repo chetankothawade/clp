@@ -15,6 +15,7 @@ export default (sequelize, DataTypes) => {
     productUuid: { type: DataTypes.UUID, allowNull: false, field: 'product_uuid' },
     productName: { type: DataTypes.STRING, allowNull: false, field: 'product_name' },
     productSku: { type: DataTypes.STRING, allowNull: false, field: 'product_sku' },
+    itemType: { type: DataTypes.STRING(100), allowNull: true, defaultValue: 'General', field: 'item_type' },
     quantity: { type: DataTypes.INTEGER, allowNull: false },
     unitPrice: { type: DataTypes.DECIMAL(10, 2), allowNull: false, field: 'unit_price' },
     totalAmount: { type: DataTypes.DECIMAL(10, 2), allowNull: false, field: 'total_amount' },

@@ -3,9 +3,11 @@ import { userPermissionService } from "../services/userPermission.service.js";
 
 export const toggleUserPermission = async (req, res) => {
   try {
-    const { user_id, module_permission_id, isChecked } = req.body;
+    const body = req.validated || req.body;
+    const { user_id, module_permission_id } = body;
+    const isChecked = body.isChecked ?? body.checked;
     const data = await userPermissionService.toggle({
-      ...req.body,
+      ...body,
       user_id,
       module_permission_id,
       isChecked,
@@ -45,7 +47,7 @@ export const userModuleAccess = async (req, res) => {
 
 export const sidebarMenu = async (req, res) => {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?.uuid || req.user?.id;
     if (!userId) {
       return sendResponse(res, 401, false, "auth.unauthorized");
     }

@@ -8,7 +8,7 @@ import { categoryService } from "../services/category.service.js";
  */
 export const listCategories = async (req, res) => {
   try {
-    const data = await categoryService.listCategories({ params: req.params, query: req.query });
+    const data = await categoryService.listCategories({ params: req.params, query: req.validated || req.query });
     return sendResponse(res, 200, true, "category.list.success", data);
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Category List Error:" });
@@ -22,7 +22,7 @@ export const listCategories = async (req, res) => {
  */
 export const createCategory = async (req, res) => {
   try {
-    const category = await categoryService.createCategory(req.body);
+    const category = await categoryService.createCategory(req.validated || req.body);
     return sendResponse(res, 201, true, "category.create.success", { category });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Create Category Error:" });
@@ -36,7 +36,7 @@ export const createCategory = async (req, res) => {
  */
 export const updateCategory = async (req, res) => {
   try {
-    const category = await categoryService.updateCategory(req.params.uuid, req.body);
+    const category = await categoryService.updateCategory(req.params.uuid, req.validated || req.body);
     return sendResponse(res, 200, true, "category.update.success", { category });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Update Category Error:" });

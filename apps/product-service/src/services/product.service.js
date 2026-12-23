@@ -20,12 +20,22 @@ const ensureSkuIsAvailable = async (sku, productId = null) => {
   if (product) BaseService.throwError(409, 'validation.sku_already_exists');
 };
 
+const toProductAttributes = (payload) => ({
+  name: payload.name,
+  sku: payload.sku,
+  price: payload.price,
+  description: payload.description ?? null,
+  loyalty_points: payload.loyalty_points,
+  category_id: payload.category_id,
+});
+
 export const productService = {
-  async listProducts(query) {
+  async listProducts(query, role) {
     const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query);
     const search = query.search?.trim();
+    const isCustomer = role === 'user';
     const where = {
-      ...(query.status ? { status: query.status } : {}),
+      ...(isCustomer ? { status: 'active' } : query.status ? { status: query.status } : {}),
       ...(search ? { [Op.or]: [{ name: { [Op.iLike]: `%${search}%` } }, { sku: { [Op.iLike]: `%${search}%` } }] } : {}),
     };
 
@@ -44,11 +54,12 @@ export const productService = {
   async createProduct(payload) {
     await ensureCategoryExists(payload.category_id);
     await ensureSkuIsAvailable(payload.sku);
-    return Product.create(payload);
+    return Product.create(toProductAttributes(payload));
   },
 
-  async getProduct(uuid) {
-    const product = await Product.findOne({ where: { uuid }, include: categoryInclude });
+  async getProduct(uuid, role) {
+    const where = { uuid, ...(role === 'user' ? { status: 'active' } : {}) };
+    const product = await Product.findOne({ where, include: categoryInclude });
     if (!product) BaseService.throwError(404, 'error.not_found');
     return product;
   },
@@ -59,7 +70,7 @@ export const productService = {
 
     await ensureCategoryExists(payload.category_id);
     await ensureSkuIsAvailable(payload.sku, product.id);
-    await product.update(payload);
+    await product.update(toProductAttributes(payload));
     return product.reload({ include: categoryInclude });
   },
 
