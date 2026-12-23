@@ -43,18 +43,22 @@ backend/
 ```
 
 - `apps/` — runnable domain services.
-- `packages/shared/` — shared logger, response helpers, error handling, token utilities, and middleware.
+- `packages/shared/` — shared logger, response helpers, error handling, token utilities, pagination, base classes, and middleware factories.
 - `infra/` — deployment and environment configuration.
 - `docs/` — migration guide, loyalty program details, and testing/operations notes.
 
 ### Shared package (`@loyalty/shared`)
 
-`packages/shared` exports common utilities used across services:
+`packages/shared` exports common utilities and middleware factories used across services:
 
 - `logger` / `getServiceEnv`
 - `sendResponse`, `sendListResponse`, `handleError`
 - `asyncHandler`, `requestId`
 - `signToken`, `verifyToken`
+- `BaseService`, `BaseRepository`
+- `getPaginationParams`, `buildPaginationMeta`
+- `getAppTimezone`, `initializeAppTimezone`
+- `createIsAuthenticated`, `authorizeRoles`, `createErrorHandler`, `createValidateRequest`
 
 ## Prerequisites
 
@@ -74,7 +78,7 @@ This installs all workspace dependencies (all `apps/*` and `packages/*`).
 
 ### 2. Configure environment
 
-Each service reads its own environment file. The server entry point loads `.env.local` by default (overridable via `DOTENV_CONFIG_PATH`), falling back to `.env` in other modules. Copy an existing service's `.env`/`.env.local` template or create one per service.
+Each service reads its own environment file. Both the server entry point and database configuration load `.env.local` by default (overridable via `DOTENV_CONFIG_PATH`). Copy each service's `.env.example` template to `.env.local` for local development (`.env.*` files other than `.env.example` are gitignored).
 
 Example `.env.local` for a service:
 
@@ -181,10 +185,12 @@ Common environment variables across services:
 | `DB_PASS` / `DB_PASSWORD` | Database password | `postgres` |
 | `DB_DIALECT` | Sequelize dialect | `postgres` |
 | `DB_LOGGING` | Enable SQL logging (`true`/`false`) | `false` |
-| `CLIENT_ORIGIN` | Allowed CORS origin | — |
-| `JWT_EXPIRES_IN` | Access token lifetime | — |
+| `CLIENT_ORIGIN` | Allowed CORS origin(s), comma-separated | — |
+| `JWT_EXPIRES_IN` | Access token lifetime | `15m` |
 | `MAIL_HOST` / `MAIL_USER` / `MAIL_PASS` | SMTP settings for email | — |
 | `UPLOAD_PATH` | Static uploads directory | `uploads` |
+| `PUBLIC_BASE_URL` | Public base URL for uploaded media links (falls back to relative paths) | — |
+| `INTERNAL_SERVICE_KEY` | Shared key for internal service-to-service calls (required in production) | — |
 
 ### Gateway-specific variables
 
@@ -223,14 +229,18 @@ GET /health   -> { status: "ok", ... }
 GET /ready    -> { status: "ready", ... }
 ```
 
-### Gateway behavior
+### Gateway & Service behavior
 
 - **JWT verification** — protected routes require a `Bearer` token; the gateway validates it and forwards trusted headers (`X-User-Id`, `X-User-Role`, `X-User-Permissions`) to downstream services.
+- **Role-based access & self-registration** — `POST /api/v1/register` always creates customer accounts (`role: "user"`). Customers can browse active products (`GET /api/v1/products`), active rewards (`GET /api/v1/rewards`), purchases, redemptions, and their loyalty dashboard (`GET /api/v1/dashboard`, including `pointsByItemType` and `redemptionsByType` summaries). Administrative mutations (`users`, `modules`, `role-modules`, `user-permissions`, `products`, `categories`, `rewards`, `cms`, `editor`) require `admin` or `super_admin`.
+- **Idempotency & snapshots** — `POST /api/v1/purchases` requires an `Idempotency-Key` header, rejects payload mismatches on reused keys (`409`), and snapshots product name, SKU, item type (`itemType`), price, and points.
+- **Multipart uploads** — the gateway streams non-JSON request bodies (such as `multipart/form-data` for avatars and editor images) directly to downstream services.
 - **Request ID** — injects/forwards `X-Request-Id` for correlation.
 - **Rate limiting** — 120 requests/minute per IP by default.
 - **Circuit breaker** — opens after repeated downstream failures and returns `503`.
 - **Timeouts** — returns `504` on timeout, `502` on other downstream failures.
-- **Security** — Helmet, CORS, and JSON body limits.
+- **Readiness checks** — downstream `/ready` endpoints verify PostgreSQL connectivity (`503` when unreachable).
+- **Security** — Helmet, `CLIENT_ORIGIN`-restricted CORS (when configured), and JSON body limits.
 
 If an endpoint returns `Downstream service temporarily unavailable`, the gateway circuit breaker is open for that target service. Confirm the downstream service health endpoint returns `200`, then wait `DOWNSTREAM_CIRCUIT_OPEN_MS` (default `30000`) or restart the gateway to clear the in-memory circuit state.
 
@@ -250,7 +260,7 @@ Rules:
 - No cross-service direct database access.
 - No cross-database foreign key joins.
 - Use UUIDs for public IDs and cross-service references (e.g., `user_uuid`, `product_uuid`).
-- Loyalty stores purchase snapshots (product name, SKU, price, points) so product changes don't alter purchase history.
+- Loyalty stores purchase snapshots (product name, SKU, item type, price, points) so product changes don't alter purchase history.
 
 Exception: local demo seeders may read from sibling service databases to resolve existing UUIDs for seed data only. Runtime application code should still communicate through service APIs, not cross-database queries.
 
@@ -259,8 +269,8 @@ Exception: local demo seeders may read from sibling service databases to resolve
 Run from the repository root:
 
 ```bash
-npm run lint    # Lint all workspaces
-npm test        # Run tests for all workspaces
+npm run lint    # Lint workspaces (domain services, gateway, and shared package)
+npm test        # Run all unit, integration, middleware, and contract tests across workspaces
 ```
 
 Or run service-specific commands inside each service folder:
@@ -280,7 +290,7 @@ cd infra/docker
 docker-compose up
 ```
 
-This mounts the repository into Node 20 Alpine containers and runs each service. Ports `3000`–`3003` are mapped in the default compose file. Adjust the compose file to match your service ports and add a PostgreSQL service as needed.
+This starts a `postgres:16-alpine` container along with `api-gateway` (`8000`), `auth-service` (`8001`), `product-service` (`8002`), `loyalty-service` (`8003`), and `admin-service` (`8004`), mounting the repository into Node 20 Alpine containers.
 
 ## Kubernetes
 
