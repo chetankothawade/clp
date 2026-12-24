@@ -105,7 +105,10 @@ export const userPermissionService = {
         order: [["id", "ASC"]],
         raw: true,
       }),
-      userPermissionRepository.findModulePermissions({ raw: true }),
+      userPermissionRepository.findModulePermissions({
+        where: { moduleId: roleModuleIds },
+        raw: true,
+      }),
       userPermissionRepository.findUserPermissions({
         where: { userId: user.id },
         attributes: ["modulePermissionId"],
@@ -153,28 +156,29 @@ export const userPermissionService = {
     const roleModules = await userPermissionRepository.findRoleModules(user.role);
     const roleModuleIds = this.toModuleIdList(roleModules);
 
-    const modules = await userPermissionRepository.findModules({
-      where: { id: roleModuleIds },
-      include: [
-        {
-          association: "modulePermissions",
-          include: [{ association: "permission" }],
-        },
-      ],
-    });
-
-    const userPermissions = await userPermissionRepository.findUserPermissions({
-      where: { userId: user.id },
-      include: [
-        {
-          association: "modulePermission",
-          include: [
-            { association: "permission" },
-            { association: "module" },
-          ],
-        },
-      ],
-    });
+    const [modules, userPermissions] = await Promise.all([
+      userPermissionRepository.findModules({
+        where: { id: roleModuleIds },
+        include: [
+          {
+            association: "modulePermissions",
+            include: [{ association: "permission" }],
+          },
+        ],
+      }),
+      userPermissionRepository.findUserPermissions({
+        where: { userId: user.id },
+        include: [
+          {
+            association: "modulePermission",
+            include: [
+              { association: "permission" },
+              { association: "module" },
+            ],
+          },
+        ],
+      }),
+    ]);
 
     const userAccess = {};
 

@@ -6,12 +6,13 @@ export const roleModuleService = {
   async matrix() {
     const roles = await roleModuleRepository.getRoles();
 
-    const modules = await moduleRepository.findMany({
-      where: { status: "active" },
-      orderBy: { seqNo: "asc" },
-    });
-
-    const roleModules = await roleModuleRepository.findAll();
+    const [modules, roleModules] = await Promise.all([
+      moduleRepository.findMany({
+        where: { status: "active" },
+        order: [["seqNo", "ASC"], ["id", "ASC"]],
+      }),
+      roleModuleRepository.findAll(),
+    ]);
     const roleModuleMap = {};
 
     roleModules.forEach((rm) => {

@@ -146,9 +146,8 @@ export const userService = {
       BaseService.throwError(409, "validation.email_already_exists");
     }
 
+    const previousAvatar = user.avatar;
     if (file) {
-      // Replace avatar atomically: delete old file only when a new one arrives.
-      await removeAvatarFromDisk(user.avatar);
       user.avatar = buildAvatarUrl(file.filename);
     }
 
@@ -157,6 +156,11 @@ export const userService = {
     user.phone = body.phone;
     user.role = body.role;
     await user.save();
+
+    if (file && previousAvatar) {
+      // Remove old avatar only after DB persistence succeeds.
+      await removeAvatarFromDisk(previousAvatar);
+    }
 
     return user;
   },
@@ -226,6 +230,6 @@ export const userService = {
     if (!users || users.length === 0) {
       BaseService.throwError(404, "No users found to export.");
     }
-    return users.map((u) => u.toJSON());
+    return users.map((u) => (typeof u?.toJSON === "function" ? u.toJSON() : u));
   },
 };

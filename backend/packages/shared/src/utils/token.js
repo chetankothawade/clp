@@ -1,7 +1,39 @@
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
 const ASYMMETRIC_ALGORITHMS = new Set(["RS256", "ES256"]);
 const PLACEHOLDER_SECRETS = new Set(["replace-me", "changeme", "change-me"]);
+const VERIFY_CACHE_MAX = 1000;
+const VERIFY_CACHE_TTL_MS = 30_000;
+const verifyCache = new Map();
+
+const getCacheKey = (token, key, algorithm) =>
+  crypto.createHash("sha256").update(`${algorithm}:${key}:${token}`).digest("hex");
+
+const getCachedVerify = (cacheKey) => {
+  const entry = verifyCache.get(cacheKey);
+  if (!entry) return null;
+  if (Date.now() >= entry.expiresAt) {
+    verifyCache.delete(cacheKey);
+    return null;
+  }
+  // Refresh LRU order
+  verifyCache.delete(cacheKey);
+  verifyCache.set(cacheKey, entry);
+  return entry.decoded;
+};
+
+const setCachedVerify = (cacheKey, decoded) => {
+  if (verifyCache.size >= VERIFY_CACHE_MAX) {
+    const oldestKey = verifyCache.keys().next().value;
+    if (oldestKey) verifyCache.delete(oldestKey);
+  }
+  const tokenExpMs = typeof decoded?.exp === "number" ? decoded.exp * 1000 : Infinity;
+  const expiresAt = Math.min(Date.now() + VERIFY_CACHE_TTL_MS, tokenExpMs);
+  if (expiresAt > Date.now()) {
+    verifyCache.set(cacheKey, { decoded, expiresAt });
+  }
+};
 
 const normalizeKey = (value) => {
   if (!value || typeof value !== "string") return null;
@@ -67,8 +99,13 @@ export function verifyToken(token, opts = {}) {
     if (!publicKey) {
       throw new Error("Missing JWT_PUBLIC_KEY for asymmetric token verification");
     }
+    const cacheKey = getCacheKey(token, publicKey, algorithm);
+    const cached = getCachedVerify(cacheKey);
+    if (cached) return cached;
     try {
-      return jwt.verify(token, publicKey, verifyOptions);
+      const decoded = jwt.verify(token, publicKey, verifyOptions);
+      setCachedVerify(cacheKey, decoded);
+      return decoded;
     } catch {
       throw new Error("Invalid or expired token");
     }

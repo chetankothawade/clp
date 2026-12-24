@@ -1,11 +1,16 @@
 import crypto from "crypto";
-import { Readable } from "stream";
+import { Readable, Transform, pipeline } from "stream";
+import { promisify } from "util";
 import express from "express";
+import compression from "compression";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
 import { logger } from "@loyalty/shared";
+
+const pipeAsync = promisify(pipeline);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const parseIntWithDefault = (value, fallback) => {
   const parsed = Number.parseInt(value, 10);
@@ -100,6 +105,7 @@ function recordCircuitResult(service, ok) {
 }
 
 app.use(helmet());
+app.use(compression());
 app.use(corsMiddleware);
 app.use(rateLimit({ windowMs: 60_000, limit: parseIntWithDefault(process.env.GATEWAY_RATE_LIMIT_MAX, 120), standardHeaders: true, legacyHeaders: false }));
 
@@ -237,12 +243,19 @@ function proxy(service) {
     }
 
     const maxAttempts = isReadMethod(req.method) ? readRetryCount + 1 : 1;
+    const deadlineAt = Date.now() + timeoutMs;
     let lastError;
     try {
       let response;
       for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        const remainingMs = deadlineAt - Date.now();
+        if (remainingMs <= 0) {
+          const timeoutErr = new Error("Upstream request deadline exceeded");
+          timeoutErr.name = "AbortError";
+          throw timeoutErr;
+        }
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const timer = setTimeout(() => controller.abort(), remainingMs);
         try {
           response = await fetch(target, {
             method: req.method,
@@ -256,6 +269,8 @@ function proxy(service) {
           lastError = error;
           if (!isReadMethod(req.method) || attempt === maxAttempts) throw error;
         } finally { clearTimeout(timer); }
+        const jitterMs = Math.min(50 * attempt + Math.floor(Math.random() * 50), Math.max(0, deadlineAt - Date.now()));
+        if (jitterMs > 0) await sleep(jitterMs);
       }
 
       if (!response.ok) {
@@ -279,15 +294,26 @@ function proxy(service) {
       if (Number.isFinite(declaredLength) && declaredLength > maxProxyResponseBytes) {
         return res.status(502).json({ success: false, message: "Downstream response exceeded size limit", requestId: req.requestId, service });
       }
-      const bodyBuffer = Buffer.from(await response.arrayBuffer());
-      if (bodyBuffer.length > maxProxyResponseBytes) {
-        return res.status(502).json({ success: false, message: "Downstream response exceeded size limit", requestId: req.requestId, service });
-      }
       res.status(response.status);
       for (const [name, value] of response.headers) {
         if (["content-type", "set-cookie", "content-disposition"].includes(name)) res.setHeader(name, value);
       }
-      res.send(bodyBuffer);
+      if (!response.body) {
+        res.end();
+      } else {
+        let totalBytes = 0;
+        const sizeGuard = new Transform({
+          transform(chunk, _encoding, cb) {
+            totalBytes += chunk.length;
+            if (totalBytes > maxProxyResponseBytes) {
+              cb(Object.assign(new Error("Downstream response exceeded size limit"), { status: 502 }));
+              return;
+            }
+            cb(null, chunk);
+          },
+        });
+        await pipeAsync(Readable.fromWeb(response.body), sizeGuard, res);
+      }
       logProxy({ requestId: req.requestId, callerService: "api-gateway", targetService: service, method: req.method, status: response.status, latencyMs: Date.now() - startedAt });
     } catch (error) {
       const status = error.status || (error.name === "AbortError" ? 504 : 502);

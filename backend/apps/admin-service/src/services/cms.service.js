@@ -32,9 +32,11 @@ export const cmsService = {
 
     const { count, rows } = await CMS.findAndCountAll({
       where: whereClause,
+      attributes: ["id", "uuid", "title", "status", "createdAt"],
       limit,
       offset,
       order: [[sortedField, sortedBy]],
+      raw: true,
     });
 
     return { cms: rows || [], pagination: buildPaginationMeta(count || 0, page, limit) };

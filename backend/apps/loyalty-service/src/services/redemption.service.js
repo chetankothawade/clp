@@ -19,9 +19,11 @@ const availableRewardWhere = (uuid) => ({
 });
 
 const getAvailablePoints = async (userUuid, transaction) => {
-  const earned = Number(await Purchase.sum('pointsEarned', { where: { userUuid, status: 'completed' }, transaction })) || 0;
-  const used = Number(await Redemption.sum('pointsUsed', { where: { userUuid, status: 'completed' }, transaction })) || 0;
-  return earned - used;
+  const [earnedRaw, usedRaw] = await Promise.all([
+    Purchase.sum('pointsEarned', { where: { userUuid, status: 'completed' }, transaction }),
+    Redemption.sum('pointsUsed', { where: { userUuid, status: 'completed' }, transaction }),
+  ]);
+  return (Number(earnedRaw) || 0) - (Number(usedRaw) || 0);
 };
 
 export const redemptionService = {

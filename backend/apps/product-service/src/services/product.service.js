@@ -8,8 +8,9 @@ const { Category, Product } = db;
 const categoryInclude = [{ model: Category, as: 'category', attributes: ['id', 'uuid', 'name', 'status'] }];
 
 const ensureCategoryExists = async (categoryId) => {
-  const category = await Category.findByPk(categoryId);
+  const category = await Category.findByPk(categoryId, { attributes: ['id', 'uuid', 'name', 'status'] });
   if (!category) BaseService.throwError(422, 'validation.category_not_found');
+  return category;
 };
 
 const ensureSkuIsAvailable = async (sku, productId = null) => {
@@ -52,8 +53,10 @@ export const productService = {
   },
 
   async createProduct(payload) {
-    await ensureCategoryExists(payload.category_id);
-    await ensureSkuIsAvailable(payload.sku);
+    await Promise.all([
+      ensureCategoryExists(payload.category_id),
+      ensureSkuIsAvailable(payload.sku),
+    ]);
     return Product.create(toProductAttributes(payload));
   },
 
@@ -68,10 +71,13 @@ export const productService = {
     const product = await Product.findOne({ where: { uuid } });
     if (!product) BaseService.throwError(404, 'error.not_found');
 
-    await ensureCategoryExists(payload.category_id);
-    await ensureSkuIsAvailable(payload.sku, product.id);
+    const [category] = await Promise.all([
+      ensureCategoryExists(payload.category_id),
+      ensureSkuIsAvailable(payload.sku, product.id),
+    ]);
     await product.update(toProductAttributes(payload));
-    return product.reload({ include: categoryInclude });
+    product.setDataValue('category', category);
+    return product;
   },
 
   async updateProductStatus(uuid, status) {

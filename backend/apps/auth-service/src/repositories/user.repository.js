@@ -46,6 +46,7 @@ class UserRepository extends BaseRepository {
       where: { status: { [Op.ne]: "suspended" } },
       order: [["createdAt", "DESC"]],
       limit,
+      raw: true,
     });
   }
 }

@@ -18,20 +18,29 @@ if (isProduction && (!username || !password || password === "postgres")) {
   throw new Error("Production database credentials (DB_USER, DB_PASS) must be explicitly configured");
 }
 
+const statementTimeoutMs = Number(process.env.DB_STATEMENT_TIMEOUT_MS || 15000);
+const idleTxTimeoutMs = Number(process.env.DB_IDLE_TX_TIMEOUT_MS || 30000);
+
 const sequelize = new Sequelize(database, username, password, {
   host,
   port,
   dialect,
-  ...(useSsl
-    ? {
-        dialectOptions: {
+  dialectOptions: {
+    ...(dialect === "postgres"
+      ? {
+          statement_timeout: statementTimeoutMs,
+          idle_in_transaction_session_timeout: idleTxTimeoutMs,
+        }
+      : {}),
+    ...(useSsl
+      ? {
           ssl: {
             require: true,
             rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false",
           },
-        },
-      }
-    : {}),
+        }
+      : {}),
+  },
   logging: !isProduction && process.env.DB_LOGGING === "true" ? (msg) => logger.debug({ sql: msg }) : false,
   pool: {
     max: Number(process.env.DB_POOL_MAX || 10),

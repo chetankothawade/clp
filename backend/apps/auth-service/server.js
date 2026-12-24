@@ -31,5 +31,24 @@ try {
 const server = app.listen(PORT, () => {
   logger.info({ port: PORT }, "Server is running");
 });
+server.keepAliveTimeout = Number(process.env.HTTP_KEEP_ALIVE_TIMEOUT_MS || 65000);
+server.headersTimeout = Number(process.env.HTTP_HEADERS_TIMEOUT_MS || 66000);
+
+const shutdown = (signal) => {
+  logger.info({ signal }, "Shutting down gracefully");
+  server.close(async () => {
+    try {
+      await db.sequelize.close();
+      process.exit(0);
+    } catch (err) {
+      logger.error({ err }, "Error during database shutdown");
+      process.exit(1);
+    }
+  });
+  setTimeout(() => process.exit(1), 10000).unref();
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
 
 export default server;

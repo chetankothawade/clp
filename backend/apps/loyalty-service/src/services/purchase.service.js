@@ -9,8 +9,9 @@ const formatCurrencyFromCents = (cents) => (cents / 100).toFixed(2);
 const IDEMPOTENCY_KEY_REGEX = /^[\x21-\x7e]{1,255}$/;
 const MAX_PG_INT32 = 2147483647;
 const MAX_DECIMAL_10_2 = 99999999.99;
-const productServiceTimeoutMs = () => Number(process.env.PRODUCT_SERVICE_TIMEOUT_MS || 3000);
+const productServiceTimeoutMs = () => Number(process.env.PRODUCT_SERVICE_TIMEOUT_MS || 2000);
 const productReadRetries = () => Number(process.env.PRODUCT_SERVICE_READ_RETRIES || 1);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const circuitFailureThreshold = () => Number(process.env.PRODUCT_SERVICE_CIRCUIT_FAILURES || 3);
 const circuitOpenMs = () => Number(process.env.PRODUCT_SERVICE_CIRCUIT_OPEN_MS || 30000);
 const productCircuit = { failures: 0, openedUntil: 0 };
@@ -41,10 +42,14 @@ const fetchPurchaseDetails = async (productUuid, requestId) => {
   const startedAt = Date.now();
   const url = `${process.env.PRODUCT_SERVICE_URL || 'http://127.0.0.1:8002'}/internal/products/${productUuid}/purchase-details`;
   const maxAttempts = productReadRetries() + 1;
+  const timeoutBudgetMs = productServiceTimeoutMs();
+  const deadlineAt = startedAt + timeoutBudgetMs * maxAttempts;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const remainingMs = deadlineAt - Date.now();
+    if (remainingMs <= 0) break;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), productServiceTimeoutMs());
+    const timeout = setTimeout(() => controller.abort(), Math.min(timeoutBudgetMs, remainingMs));
     try {
       const response = await fetch(url, {
         headers: { 'X-Request-Id': requestId || '', 'X-Internal-Service-Key': process.env.INTERNAL_SERVICE_KEY || '' },
@@ -64,6 +69,8 @@ const fetchPurchaseDetails = async (productUuid, requestId) => {
     } finally {
       clearTimeout(timeout);
     }
+    const backoffMs = Math.min(50 * attempt + Math.floor(Math.random() * 50), Math.max(0, deadlineAt - Date.now()));
+    if (backoffMs > 0) await sleep(backoffMs);
   }
 
   recordProductCircuitResult(false);
