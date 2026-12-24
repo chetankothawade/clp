@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import "./assets/css/bootstrap.min.css";
 import "./assets/css/icons.min.css";
 import "./assets/css/app.min.css";
+import "./styles/nack-theme.css";
 import "./index.css";
 import App from "./App";
 

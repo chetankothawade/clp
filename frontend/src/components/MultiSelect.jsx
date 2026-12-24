@@ -47,11 +47,13 @@ const comparator = (v1, v2) => (v1.value ?? 0) - (v2.value ?? 0);
 const customStyles = {
   multiValueLabel: (def) => ({
     ...def,
-    backgroundColor: "lightgray",
+    backgroundColor: "var(--nack-light-blue)",
+    color: "var(--nack-navy)",
   }),
   multiValueRemove: (def) => ({
     ...def,
-    backgroundColor: "lightgray",
+    backgroundColor: "var(--nack-light-blue)",
+    color: "var(--nack-navy)",
   }),
   valueContainer: (base) => ({
     ...base,

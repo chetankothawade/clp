@@ -1,0 +1,614 @@
+/* ==========================================================================
+   NACK Brand Theme Variables & UI Overrides (Admin Panel & End-User Portal)
+   ========================================================================== */
+
+:root {
+  /* NACK Brand Palette */
+  --nack-navy: #0B1F4B;
+  --nack-navy-rgb: 11, 31, 75;
+  --nack-navy-hover: #081739;
+
+  --nack-blue: #0A6EF0;
+  --nack-blue-rgb: 10, 110, 240;
+  --nack-blue-hover: #0859C5;
+  --nack-blue-active: #074DA8;
+
+  --nack-orange: #FF8A00;
+  --nack-orange-rgb: 255, 138, 0;
+  --nack-orange-hover: #E07800;
+
+  /* Secondary / UI Surfaces */
+  --nack-light-blue: #E8F3FF;
+  --nack-light-orange: #FFF4E6;
+  --nack-border: #E0E4EA;
+
+  /* Neutral Colors */
+  --nack-text-primary: #1A1A1A;
+  --nack-text-primary-rgb: 26, 26, 26;
+  --nack-text-secondary: #6B7280;
+  --nack-text-secondary-rgb: 107, 114, 128;
+  --nack-bg: #F8FAFC;
+  --nack-bg-rgb: 248, 250, 252;
+  --nack-white: #FFFFFF;
+  --nack-white-rgb: 255, 255, 255;
+
+  /* Status Colors */
+  --nack-success: #16A34A;
+  --nack-success-rgb: 22, 163, 74;
+  --nack-success-hover: #138A3E;
+
+  --nack-danger: #DC2626;
+  --nack-danger-rgb: 220, 38, 38;
+  --nack-danger-hover: #B91C1C;
+
+  --nack-warning: #F59E0B;
+  --nack-warning-rgb: 245, 158, 11;
+  --nack-warning-hover: #D97706;
+  --nack-warning-ink: #92400E;
+
+  --nack-info: #6366F1;
+  --nack-info-rgb: 99, 102, 241;
+  --nack-info-hover: #4F46E5;
+
+  /* Semantic Surface Tokens (Light Default) */
+  --nack-surface: var(--nack-white);
+  --nack-surface-subtle: var(--nack-bg);
+  --nack-heading: var(--nack-navy);
+  --nack-text: var(--nack-text-primary);
+  --nack-text-muted: var(--nack-text-secondary);
+  --nack-border-subtle: var(--nack-border);
+  --nack-focus-ring: rgba(var(--nack-blue-rgb), 0.18);
+
+  /* Theme Variable Mapping (Bootstrap / Velzon --vz-*) */
+  --vz-blue: var(--nack-blue);
+  --vz-indigo: var(--nack-info);
+  --vz-red: var(--nack-danger);
+  --vz-orange: var(--nack-orange);
+  --vz-yellow: var(--nack-warning);
+  --vz-green: var(--nack-success);
+  --vz-cyan: var(--nack-blue);
+
+  --vz-primary: var(--nack-blue);
+  --vz-primary-rgb: var(--nack-blue-rgb);
+  --vz-secondary: var(--nack-navy);
+  --vz-secondary-rgb: var(--nack-navy-rgb);
+  --vz-success: var(--nack-success);
+  --vz-success-rgb: var(--nack-success-rgb);
+  --vz-danger: var(--nack-danger);
+  --vz-danger-rgb: var(--nack-danger-rgb);
+  --vz-warning: var(--nack-warning);
+  --vz-warning-rgb: var(--nack-warning-rgb);
+  --vz-info: var(--nack-info);
+  --vz-info-rgb: var(--nack-info-rgb);
+  --vz-light: var(--nack-bg);
+  --vz-light-rgb: var(--nack-bg-rgb);
+  --vz-dark: var(--nack-navy);
+  --vz-dark-rgb: var(--nack-navy-rgb);
+
+  --vz-body-bg: var(--nack-bg);
+  --vz-body-bg-rgb: var(--nack-bg-rgb);
+  --vz-boxed-body-bg: var(--nack-bg);
+  --vz-body-color: var(--nack-text-primary);
+  --vz-body-color-rgb: var(--nack-text-primary-rgb);
+  --vz-heading-color: var(--nack-navy);
+  --vz-text-muted: var(--nack-text-secondary);
+  --vz-link-color: var(--nack-blue);
+  --vz-link-hover-color: var(--nack-navy);
+  --vz-border-color: var(--nack-border);
+
+  --vz-card-bg-custom: var(--nack-white);
+  --vz-list-group-hover-bg: var(--nack-light-blue);
+  --vz-input-bg: var(--nack-white);
+  --vz-input-border: var(--nack-border);
+  --vz-input-focus-border: var(--nack-blue);
+  --vz-input-disabled-bg: var(--nack-bg);
+  --vz-input-group-addon-bg: var(--nack-bg);
+  --vz-input-check-border: var(--nack-border);
+
+  /* Admin Header, Footer & Sidebar */
+  --vz-header-bg: var(--nack-white);
+  --vz-header-item-color: var(--nack-navy);
+  --vz-topbar-search-bg: var(--nack-bg);
+  --vz-topbar-user-bg: var(--nack-light-blue);
+  --vz-footer-bg: var(--nack-white);
+  --vz-footer-color: var(--nack-text-secondary);
+
+  --vz-vertical-menu-bg: var(--nack-white);
+  --vz-vertical-menu-item-color: var(--nack-navy);
+  --vz-vertical-menu-item-hover-color: var(--nack-blue);
+  --vz-vertical-menu-item-active-color: var(--nack-blue);
+  --vz-vertical-menu-sub-item-color: var(--nack-text-secondary);
+  --vz-vertical-menu-sub-item-hover-color: var(--nack-blue);
+  --vz-vertical-menu-sub-item-active-color: var(--nack-blue);
+  --vz-vertical-menu-title-color: var(--nack-text-secondary);
+}
+
+/* Dark Mode Overrides */
+html[data-layout-mode="dark"] {
+  --nack-surface: #132240;
+  --nack-surface-subtle: #0D1830;
+  --nack-heading: var(--nack-white);
+  --nack-text: #F1F5F9;
+  --nack-text-muted: #94A3B8;
+  --nack-border-subtle: #243860;
+  --nack-focus-ring: rgba(var(--nack-blue-rgb), 0.35);
+
+  --vz-body-bg: #081228;
+  --vz-body-bg-rgb: 8, 18, 40;
+  --vz-boxed-body-bg: #081228;
+  --vz-body-color: var(--nack-text);
+  --vz-body-color-rgb: 241, 245, 249;
+  --vz-heading-color: var(--nack-white);
+  --vz-text-muted: var(--nack-text-muted);
+  --vz-link-color: #60A5FA;
+  --vz-link-hover-color: var(--nack-orange);
+  --vz-border-color: var(--nack-border-subtle);
+  --vz-light: #172A4D;
+  --vz-light-rgb: 23, 42, 77;
+  --vz-card-bg-custom: var(--nack-surface);
+  --vz-list-group-hover-bg: #1B3159;
+
+  --vz-header-bg: var(--nack-surface);
+  --vz-header-item-color: var(--nack-white);
+  --vz-topbar-user-bg: #1B3159;
+  --vz-topbar-search-bg: var(--nack-surface-subtle);
+  --vz-footer-bg: var(--nack-surface);
+  --vz-footer-color: var(--nack-text-muted);
+
+  --vz-vertical-menu-bg: var(--nack-navy);
+  --vz-vertical-menu-item-color: #CBD5E1;
+  --vz-vertical-menu-item-hover-color: var(--nack-white);
+  --vz-vertical-menu-item-active-color: var(--nack-orange);
+  --vz-vertical-menu-sub-item-color: #94A3B8;
+  --vz-vertical-menu-sub-item-hover-color: var(--nack-white);
+  --vz-vertical-menu-sub-item-active-color: var(--nack-orange);
+
+  --vz-input-bg: var(--nack-surface-subtle);
+  --vz-input-border: var(--nack-border-subtle);
+  --vz-input-focus-border: var(--nack-blue);
+  --vz-input-disabled-bg: #172A4D;
+  --vz-input-group-addon-bg: #172A4D;
+}
+
+/* ==========================================================================
+   Core Layout, Cards, Header & Sidebar Surfaces
+   ========================================================================== */
+
+body {
+  background-color: var(--vz-body-bg);
+  color: var(--vz-body-color);
+}
+
+a {
+  color: var(--vz-link-color);
+}
+
+a:hover {
+  color: var(--vz-link-hover-color);
+}
+
+#page-topbar {
+  background-color: var(--vz-header-bg);
+  border-bottom: 1px solid var(--vz-border-color);
+}
+
+.navbar-menu {
+  background: var(--vz-vertical-menu-bg);
+  border-right: 1px solid var(--vz-border-color);
+}
+
+.footer {
+  background-color: var(--vz-footer-bg);
+  color: var(--vz-footer-color);
+  border-top: 1px solid var(--vz-border-color);
+}
+
+.card {
+  background-color: var(--vz-card-bg-custom);
+  border: 1px solid var(--vz-border-color);
+}
+
+.card-header,
+.card-footer {
+  background-color: transparent;
+  border-color: var(--vz-border-color);
+}
+
+.page-title-box h4,
+.card-title,
+h1, h2, h3, h4, h5, h6 {
+  color: var(--vz-heading-color);
+}
+
+.text-muted {
+  color: var(--vz-text-muted) !important;
+}
+
+.page-title-box .breadcrumb-item > a {
+  color: var(--vz-link-color);
+}
+
+.page-title-box .breadcrumb-item.active {
+  color: var(--vz-text-muted);
+}
+
+/* Dropdowns */
+.dropdown-menu {
+  background-color: var(--vz-card-bg-custom);
+  border-color: var(--vz-border-color);
+}
+
+.dropdown-item {
+  color: var(--vz-body-color);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: var(--nack-light-blue);
+  color: var(--nack-navy);
+}
+
+html[data-layout-mode="dark"] .dropdown-item:hover,
+html[data-layout-mode="dark"] .dropdown-item:focus {
+  background-color: #1B3159;
+  color: var(--nack-white);
+}
+
+/* ==========================================================================
+   Buttons (Solid, Outline & Soft Variants)
+   ========================================================================== */
+
+.btn-primary {
+  --vz-btn-color: var(--nack-white);
+  --vz-btn-bg: var(--nack-blue);
+  --vz-btn-border-color: var(--nack-blue);
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-blue-hover);
+  --vz-btn-hover-border-color: var(--nack-blue-hover);
+  --vz-btn-active-color: var(--nack-white);
+  --vz-btn-active-bg: var(--nack-blue-active);
+  --vz-btn-active-border-color: var(--nack-blue-active);
+  --vz-btn-focus-shadow-rgb: var(--nack-blue-rgb);
+  --vz-btn-disabled-color: var(--nack-white);
+  --vz-btn-disabled-bg: var(--nack-blue);
+  --vz-btn-disabled-border-color: var(--nack-blue);
+}
+
+.btn-secondary {
+  --vz-btn-color: var(--nack-white);
+  --vz-btn-bg: var(--nack-navy);
+  --vz-btn-border-color: var(--nack-navy);
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-navy-hover);
+  --vz-btn-hover-border-color: var(--nack-navy-hover);
+  --vz-btn-active-color: var(--nack-white);
+  --vz-btn-active-bg: var(--nack-navy-hover);
+  --vz-btn-active-border-color: var(--nack-navy-hover);
+  --vz-btn-focus-shadow-rgb: var(--nack-navy-rgb);
+}
+
+.btn-outline-secondary {
+  --vz-btn-color: var(--nack-navy);
+  --vz-btn-border-color: var(--nack-border);
+  --vz-btn-hover-color: var(--nack-navy);
+  --vz-btn-hover-bg: var(--nack-light-blue);
+  --vz-btn-hover-border-color: var(--nack-blue);
+  --vz-btn-active-color: var(--nack-white);
+  --vz-btn-active-bg: var(--nack-navy);
+  --vz-btn-active-border-color: var(--nack-navy);
+}
+
+html[data-layout-mode="dark"] .btn-outline-secondary {
+  --vz-btn-color: var(--nack-text);
+  --vz-btn-border-color: var(--nack-border-subtle);
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: #1B3159;
+}
+
+.btn-success {
+  --vz-btn-color: var(--nack-white);
+  --vz-btn-bg: var(--nack-success);
+  --vz-btn-border-color: var(--nack-success);
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-success-hover);
+  --vz-btn-hover-border-color: var(--nack-success-hover);
+  --vz-btn-active-bg: var(--nack-success-hover);
+  --vz-btn-active-border-color: var(--nack-success-hover);
+  --vz-btn-focus-shadow-rgb: var(--nack-success-rgb);
+}
+
+.btn-danger {
+  --vz-btn-color: var(--nack-white);
+  --vz-btn-bg: var(--nack-danger);
+  --vz-btn-border-color: var(--nack-danger);
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-danger-hover);
+  --vz-btn-hover-border-color: var(--nack-danger-hover);
+  --vz-btn-active-bg: var(--nack-danger-hover);
+  --vz-btn-active-border-color: var(--nack-danger-hover);
+  --vz-btn-focus-shadow-rgb: var(--nack-danger-rgb);
+}
+
+.btn-warning {
+  --vz-btn-color: var(--nack-text-primary);
+  --vz-btn-bg: var(--nack-warning);
+  --vz-btn-border-color: var(--nack-warning);
+  --vz-btn-hover-color: var(--nack-text-primary);
+  --vz-btn-hover-bg: var(--nack-orange);
+  --vz-btn-hover-border-color: var(--nack-orange);
+  --vz-btn-active-color: var(--nack-text-primary);
+  --vz-btn-active-bg: var(--nack-orange-hover);
+  --vz-btn-active-border-color: var(--nack-orange-hover);
+  --vz-btn-focus-shadow-rgb: var(--nack-orange-rgb);
+}
+
+.btn-info {
+  --vz-btn-color: var(--nack-white);
+  --vz-btn-bg: var(--nack-info);
+  --vz-btn-border-color: var(--nack-info);
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-info-hover);
+  --vz-btn-hover-border-color: var(--nack-info-hover);
+  --vz-btn-focus-shadow-rgb: var(--nack-info-rgb);
+}
+
+.btn-soft-primary {
+  --vz-btn-color: var(--nack-blue);
+  --vz-btn-bg: var(--nack-light-blue);
+  --vz-btn-border-color: transparent;
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-blue);
+  --vz-btn-hover-border-color: transparent;
+  --vz-btn-active-color: var(--nack-white);
+  --vz-btn-active-bg: var(--nack-blue-active);
+}
+
+.btn-soft-secondary {
+  --vz-btn-color: var(--nack-navy);
+  --vz-btn-bg: rgba(var(--nack-navy-rgb), 0.1);
+  --vz-btn-border-color: transparent;
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-navy);
+  --vz-btn-hover-border-color: transparent;
+}
+
+.btn-soft-success {
+  --vz-btn-color: var(--nack-success);
+  --vz-btn-bg: rgba(var(--nack-success-rgb), 0.12);
+  --vz-btn-border-color: transparent;
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-success);
+  --vz-btn-hover-border-color: transparent;
+}
+
+.btn-soft-warning {
+  --vz-btn-color: var(--nack-warning-ink);
+  --vz-btn-bg: var(--nack-light-orange);
+  --vz-btn-border-color: transparent;
+  --vz-btn-hover-color: var(--nack-text-primary);
+  --vz-btn-hover-bg: var(--nack-orange);
+  --vz-btn-hover-border-color: transparent;
+}
+
+.btn-soft-danger {
+  --vz-btn-color: var(--nack-danger);
+  --vz-btn-bg: rgba(var(--nack-danger-rgb), 0.12);
+  --vz-btn-border-color: transparent;
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-danger);
+  --vz-btn-hover-border-color: transparent;
+}
+
+.btn-soft-info {
+  --vz-btn-color: var(--nack-info);
+  --vz-btn-bg: rgba(var(--nack-info-rgb), 0.12);
+  --vz-btn-border-color: transparent;
+  --vz-btn-hover-color: var(--nack-white);
+  --vz-btn-hover-bg: var(--nack-info);
+  --vz-btn-hover-border-color: transparent;
+}
+
+/* ==========================================================================
+   Badges, Alerts, Tables, Forms & Pagination
+   ========================================================================== */
+
+.badge-soft-primary {
+  color: var(--nack-blue);
+  background-color: var(--nack-light-blue);
+}
+
+.badge-soft-secondary {
+  color: var(--nack-navy);
+  background-color: rgba(var(--nack-navy-rgb), 0.1);
+}
+
+.badge-soft-success {
+  color: var(--nack-success);
+  background-color: rgba(var(--nack-success-rgb), 0.12);
+}
+
+.badge-soft-warning {
+  color: var(--nack-warning-ink);
+  background-color: var(--nack-light-orange);
+}
+
+.badge-soft-danger {
+  color: var(--nack-danger);
+  background-color: rgba(var(--nack-danger-rgb), 0.12);
+}
+
+.badge-soft-info {
+  color: var(--nack-info);
+  background-color: rgba(var(--nack-info-rgb), 0.12);
+}
+
+.alert-primary {
+  background-color: var(--nack-light-blue);
+  border-color: rgba(var(--nack-blue-rgb), 0.25);
+  color: var(--nack-navy);
+}
+
+.alert-warning {
+  background-color: var(--nack-light-orange);
+  border-color: rgba(var(--nack-orange-rgb), 0.35);
+  color: var(--nack-warning-ink);
+}
+
+.alert-danger {
+  background-color: rgba(var(--nack-danger-rgb), 0.1);
+  border-color: rgba(var(--nack-danger-rgb), 0.3);
+  color: var(--nack-danger-hover);
+}
+
+.alert-success {
+  background-color: rgba(var(--nack-success-rgb), 0.1);
+  border-color: rgba(var(--nack-success-rgb), 0.3);
+  color: var(--nack-success-hover);
+}
+
+.alert-info {
+  background-color: rgba(var(--nack-info-rgb), 0.1);
+  border-color: rgba(var(--nack-info-rgb), 0.3);
+  color: var(--nack-info-hover);
+}
+
+.table {
+  --vz-table-color: var(--vz-body-color);
+  --vz-table-border-color: var(--vz-border-color);
+  --vz-table-hover-bg: var(--nack-light-blue);
+}
+
+html[data-layout-mode="dark"] .table {
+  --vz-table-hover-bg: #1B3159;
+}
+
+.table > thead.table-light,
+.table thead.table-light th {
+  background-color: var(--nack-surface-subtle);
+  color: var(--nack-heading);
+  border-color: var(--vz-border-color);
+}
+
+.form-control,
+.form-select {
+  background-color: var(--vz-input-bg);
+  color: var(--vz-body-color);
+  border-color: var(--vz-input-border);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--nack-blue);
+  box-shadow: 0 0 0 0.2rem var(--nack-focus-ring);
+}
+
+.form-check-input:checked {
+  background-color: var(--nack-blue);
+  border-color: var(--nack-blue);
+}
+
+.pagination .page-link {
+  color: var(--nack-navy);
+  border-color: var(--vz-border-color);
+  background-color: var(--vz-card-bg-custom);
+}
+
+.pagination .page-link:hover {
+  background-color: var(--nack-light-blue);
+  color: var(--nack-blue);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--nack-blue);
+  border-color: var(--nack-blue);
+  color: var(--nack-white);
+}
+
+html[data-layout-mode="dark"] .pagination .page-link {
+  color: var(--nack-text);
+}
+
+/* Scroll-to-Top Accent Button */
+#back-to-top {
+  background-color: var(--nack-orange);
+  border-color: var(--nack-orange);
+  color: var(--nack-navy);
+}
+
+#back-to-top:hover {
+  background-color: var(--nack-orange-hover);
+  border-color: var(--nack-orange-hover);
+  color: var(--nack-navy);
+}
+
+/* ==========================================================================
+   Shared Auth Portal Styling (Admin & End-User Website)
+   ========================================================================== */
+
+.nack-auth-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(var(--nack-blue-rgb), 0.08), transparent 45%),
+    radial-gradient(circle at bottom right, rgba(var(--nack-orange-rgb), 0.08), transparent 45%),
+    var(--nack-bg);
+}
+
+.nack-auth-hero {
+  background: linear-gradient(135deg, var(--nack-navy) 0%, var(--nack-blue) 100%);
+  color: var(--nack-white);
+}
+
+.nack-auth-title {
+  color: var(--nack-navy);
+}
+
+.nack-auth-divider {
+  width: 64px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--nack-navy), var(--nack-blue), var(--nack-orange));
+  margin: 10px auto;
+  border-radius: 10px;
+}
+
+.nack-link {
+  color: var(--nack-blue);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nack-link:hover {
+  color: var(--nack-navy);
+  text-decoration: underline;
+}
+
+.nack-btn-brand {
+  background: linear-gradient(135deg, var(--nack-navy) 0%, var(--nack-blue) 100%);
+  border: none;
+  color: var(--nack-white);
+}
+
+.nack-btn-brand:hover,
+.nack-btn-brand:focus {
+  background: linear-gradient(135deg, var(--nack-navy-hover) 0%, var(--nack-blue-hover) 100%);
+  color: var(--nack-white);
+}
+
+.nack-btn-brand:disabled {
+  opacity: 0.7;
+  color: var(--nack-white);
+}
+
+.nack-success-badge {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(var(--nack-success-rgb), 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nack-success-icon {
+  font-size: 48px;
+  color: var(--nack-success);
+}

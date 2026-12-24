@@ -40,7 +40,29 @@ function App() {
 
   return (
     <>
-      <Toaster position="top-center" reverseOrder={false} />
+      <Toaster
+        position="top-center"
+        reverseOrder={false}
+        toastOptions={{
+          style: {
+            background: "var(--nack-surface)",
+            color: "var(--nack-text)",
+            border: "1px solid var(--nack-border-subtle)",
+          },
+          success: {
+            iconTheme: {
+              primary: "#16A34A",
+              secondary: "#FFFFFF",
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: "#DC2626",
+              secondary: "#FFFFFF",
+            },
+          },
+        }}
+      />
 
       <ErrorBoundary>
         <Suspense fallback={<Loader />}>

@@ -70,20 +70,12 @@ const ResetPassword = () => {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "linear-gradient(135deg, #00AEEF10, #00C85310)",
-      }}
-    >
+    <div className="nack-auth-shell">
       <Container fluid>
         <Row className="min-vh-100">
           <Col
             md={6}
-            className="d-none d-md-flex align-items-center justify-content-center text-white"
-            style={{
-              background: "linear-gradient(135deg, #00AEEF, #00C853)",
-            }}
+            className="d-none d-md-flex align-items-center justify-content-center text-white nack-auth-hero"
           >
             <motion.div
               className="text-center px-5"
@@ -96,13 +88,13 @@ const ResetPassword = () => {
                 transition={{ repeat: Infinity, duration: 3 }}
               >
                 <svg width="260" height="200" viewBox="0 0 260 200">
-                  <rect x="20" y="20" width="220" height="150" rx="12" fill="#ffffff" opacity="0.95" />
-                  <line x1="40" y1="60" x2="200" y2="60" stroke="#cbd5e1" strokeWidth="2" />
-                  <line x1="40" y1="90" x2="200" y2="90" stroke="#cbd5e1" strokeWidth="2" />
-                  <line x1="40" y1="120" x2="140" y2="120" stroke="#cbd5e1" strokeWidth="2" />
-                  <path d="M60 140 Q90 120 120 140 T180 140" stroke="#00AEEF" strokeWidth="3" fill="none" />
-                  <circle cx="200" cy="140" r="12" fill="#00C853" />
-                  <path d="M195 140 L200 145 L210 135" stroke="#fff" strokeWidth="2" fill="none" />
+                  <rect x="20" y="20" width="220" height="150" rx="12" fill="var(--nack-white)" opacity="0.96" />
+                  <line x1="40" y1="60" x2="200" y2="60" stroke="var(--nack-border)" strokeWidth="2" />
+                  <line x1="40" y1="90" x2="200" y2="90" stroke="var(--nack-border)" strokeWidth="2" />
+                  <line x1="40" y1="120" x2="140" y2="120" stroke="var(--nack-border)" strokeWidth="2" />
+                  <path d="M60 140 Q90 120 120 140 T180 140" stroke="var(--nack-blue)" strokeWidth="3" fill="none" />
+                  <circle cx="200" cy="140" r="12" fill="var(--nack-orange)" />
+                  <path d="M195 140 L200 145 L210 135" stroke="var(--nack-white)" strokeWidth="2" fill="none" />
                 </svg>
               </motion.div>
 
@@ -139,19 +131,11 @@ const ResetPassword = () => {
                       transition={{ duration: 0.6 }}
                     />
 
-                    <h3 className="fw-bold" style={{ color: "#00AEEF" }}>
+                    <h3 className="fw-bold nack-auth-title">
                       Create new password
                     </h3>
 
-                    <div
-                      style={{
-                        width: "60px",
-                        height: "3px",
-                        background: "linear-gradient(90deg, #00AEEF, #F9A825, #00C853)",
-                        margin: "10px auto",
-                        borderRadius: "10px",
-                      }}
-                    />
+                    <div className="nack-auth-divider" />
 
                     <p className="text-muted mb-0">
                       Choose a strong password and confirm it below
@@ -257,12 +241,7 @@ const ResetPassword = () => {
                             type="submit"
                             size="lg"
                             disabled={isSubmitting}
-                            style={{
-                              background: "linear-gradient(135deg, #00AEEF, #00C853)",
-                              border: "none",
-                              color: "#fff",
-                            }}
-                            className="rounded-3"
+                            className="rounded-3 nack-btn-brand"
                           >
                             {isSubmitting && (
                               <span className="spinner-border spinner-border-sm me-2"></span>
@@ -276,7 +255,7 @@ const ResetPassword = () => {
 
                   <div className="text-center mt-4">
                     <span className="text-muted">Remember your password?</span>{" "}
-                    <Link to={`${portalBase}/login`} style={{ color: "#00AEEF" }}>
+                    <Link to={`${portalBase}/login`} className="nack-link">
                       Sign In
                     </Link>
                   </div>

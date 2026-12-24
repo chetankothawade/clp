@@ -15,7 +15,7 @@ const RegisterSuccess = () => {
       }, [navigate, portalBase]);
 
     return (
-        <div className="min-vh-100 d-flex align-items-center">
+        <div className="min-vh-100 d-flex align-items-center nack-auth-shell">
 
             <Container fluid>
                 <Row className="min-vh-100">
@@ -23,10 +23,7 @@ const RegisterSuccess = () => {
                     {/* Left Side Illustration */}
                     <Col
                         md={6}
-                        className="d-none d-md-flex align-items-center justify-content-center p-5 text-white"
-                        style={{
-                            background: "linear-gradient(140deg, #0d6efd 0%, #0bb783 100%)",
-                        }}
+                        className="d-none d-md-flex align-items-center justify-content-center p-5 text-white nack-auth-hero"
                     >
                         <motion.div
                             initial={{ opacity: 0, x: -60 }}
@@ -68,21 +65,8 @@ const RegisterSuccess = () => {
                                         transition={{ duration: 0.5 }}
                                         className="d-flex justify-content-center mb-3"
                                     >
-                                        <div
-                                            style={{
-                                                width: "80px",
-                                                height: "80px",
-                                                borderRadius: "50%",
-                                                background: "#0bb78322",
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                            }}
-                                        >
-                                            <i
-                                                className="ri-checkbox-circle-fill"
-                                                style={{ fontSize: "48px", color: "#0bb783" }}
-                                            ></i>
+                                        <div className="nack-success-badge">
+                                            <i className="ri-checkbox-circle-fill nack-success-icon" />
                                         </div>
                                     </motion.div>
 
