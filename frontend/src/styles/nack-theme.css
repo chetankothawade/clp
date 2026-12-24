@@ -197,10 +197,32 @@ a:hover {
   border-right: 1px solid var(--vz-border-color);
 }
 
+.main-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content > .page-content {
+  flex: 1 0 auto;
+  padding-bottom: 1.5rem;
+}
+
 .footer {
   background-color: var(--vz-footer-bg);
   color: var(--vz-footer-color);
   border-top: 1px solid var(--vz-border-color);
+}
+
+.main-content > .footer {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: auto;
+  min-height: 60px;
+  padding-right: 3.5rem;
 }
 
 .card {
