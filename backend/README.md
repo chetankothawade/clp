@@ -319,6 +319,7 @@ The `infra/k8s/` folder is reserved for future Kubernetes manifests and deployme
 
 ## Documentation
 
+- `docs/architecture.md` — developer onboarding guide covering service boundaries, request lifecycle, JWT/RBAC, and data flows.
 - `docs/microservices-migration-guide.md` — architecture plan and migration strategy.
 - `docs/loyalty-program.md` — loyalty program domain details.
 - `docs/testing-and-operations.md` — testing and operating the services.
