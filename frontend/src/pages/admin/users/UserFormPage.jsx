@@ -62,12 +62,14 @@ const UserFormPage = ({ mode = "edit" }) => {
   const fetchUser = useCallback(
     async (signal) => {
       try {
-        const response = await userService.get(uuid, { signal });
+        const response = isProfileMode
+          ? await userService.getMe({ signal })
+          : await userService.get(uuid, { signal });
 
         if (isApiSuccess(response)) {
           const user = response.data?.data?.user || response.data?.data;
           ["name", "email", "phone", "role", "status"].forEach((field) =>
-            setValue(field, user?.[field])
+            setValue(field, user?.[field] ?? "")
           );
         } else {
           toast.error(t("toast.user_not_found"));
@@ -85,7 +87,7 @@ const UserFormPage = ({ mode = "edit" }) => {
         }
       }
     },
-    [uuid, setValue, t]
+    [isProfileMode, uuid, setValue, t]
   );
 
   useEffect(() => {
@@ -97,7 +99,16 @@ const UserFormPage = ({ mode = "edit" }) => {
   const updateUser = async (formData) => {
     clearErrors();
     try {
-      const response = await userService.update(uuid, formData);
+      const response = isProfileMode
+        ? await userService.updateMe({
+            name: formData.name?.trim(),
+            email: formData.email?.trim(),
+            ...(formData.phone?.trim() ? { phone: formData.phone.trim() } : {}),
+            ...(showPasswordFields && formData.password
+              ? { password: formData.password }
+              : {}),
+          })
+        : await userService.update(uuid, formData);
 
       if (isApiSuccess(response)) {
         const updatedUser = response.data?.data?.user || response.data?.data;
@@ -109,6 +120,13 @@ const UserFormPage = ({ mode = "edit" }) => {
         navigate(isProfileMode ? dashboardPath : `/admin/user?page=${page}`);
       }
     } catch (error) {
+      if (error?.response?.status === 409) {
+        setError("email", {
+          type: "server",
+          message: error?.response?.data?.message || t("validation.email_invalid"),
+        });
+        return;
+      }
       applyServerValidationErrors(error, setError);
     }
   };
@@ -187,11 +205,16 @@ const UserFormPage = ({ mode = "edit" }) => {
                         name: "phone",
                         label: t("form.phone"),
                         placeholder: t("placeholder.phone"),
-                        rules: {
-                          required: t("validation.phone_required"),
-                          validate: (v) =>
-                            isValidPhone(v) || t("validation.phone_invalid"),
-                        },
+                        rules: isProfileMode
+                          ? {
+                              validate: (v) =>
+                                !v || isValidPhone(v) || t("validation.phone_invalid"),
+                            }
+                          : {
+                              required: t("validation.phone_required"),
+                              validate: (v) =>
+                                isValidPhone(v) || t("validation.phone_invalid"),
+                            },
                       }}
                       {...{ control, register, errors, touchedFields }}
                     />
@@ -255,7 +278,10 @@ const UserFormPage = ({ mode = "edit" }) => {
                           rules: {
                             required: t("validation.role_required"),
                           },
-                          options: [{ value: "admin", label: t("role.admin") }],
+                          options: [
+                            { value: "user", label: t("role.user") },
+                            { value: "admin", label: t("role.admin") },
+                          ],
                         }}
                         {...{ control, register, errors, touchedFields }}
                       />

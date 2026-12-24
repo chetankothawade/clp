@@ -10,6 +10,7 @@ const validateRequest = jest.fn(() => (req, res, next) => next());
 const uploadImageSingle = jest.fn(() => (req, res, next) => next());
 
 const getMe = jest.fn((req, res) => res.status(200).json({ ok: "me" }));
+const updateMe = jest.fn((req, res) => res.status(200).json({ ok: "updateMe" }));
 const updateMyProfile = jest.fn((req, res) => res.status(200).json({ ok: "profile" }));
 const changeMyPassword = jest.fn((req, res) => res.status(200).json({ ok: "password" }));
 const listUser = jest.fn((req, res) => res.status(200).json({ ok: "list" }));
@@ -39,6 +40,7 @@ jest.unstable_mockModule("../../../src/utils/multer.js", () => ({
 
 jest.unstable_mockModule("../../../src/controllers/user.controller.js", () => ({
   getMe,
+  updateMe,
   updateMyProfile,
   changeMyPassword,
   listUser,
@@ -73,6 +75,18 @@ describe("user.route integration", () => {
     expect(response.status).toBe(200);
     expect(response.data).toEqual({ ok: "me" });
     expect(isAuthenticated).toHaveBeenCalled();
+  });
+
+  it("PUT /api/v1/user/me should call updateMe handler", async () => {
+    const response = await client.request({
+      method: "PUT",
+      path: "/api/v1/user/me",
+      body: { name: "Neo", email: "neo@example.com" },
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.data).toEqual({ ok: "updateMe" });
+    expect(updateMe).toHaveBeenCalled();
   });
 
   it("POST /api/v1/user/create should run upload+validation and call controller", async () => {

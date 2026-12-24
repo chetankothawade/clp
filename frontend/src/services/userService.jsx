@@ -7,6 +7,8 @@ const userService = {
 
   getMe: (config = {}) => http.get("user/me", config),
 
+  updateMe: (data) => http.put("user/me", data),
+
   create: (data) => http.post("user/create", data),
 
   update: (uuid, data) => http.put(`user/update/${uuid}`, data),

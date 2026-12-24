@@ -26,7 +26,11 @@ const RightSidebar = () => {
       aria-label="Scroll to top"
       className="btn btn-danger btn-icon"
       id="back-to-top"
-      style={{ display: visible ? "block" : "none" }}
+      style={{
+        display: visible ? "inline-flex" : "none",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
     >
       <i className="ri-arrow-up-line" />
     </button>

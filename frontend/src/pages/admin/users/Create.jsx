@@ -200,8 +200,8 @@ const Create = () => {
                           required: t("validation.role_required"),
                         },
                         options: [
+                          { value: "user", label: t("role.user") },
                           { value: "admin", label: t("role.admin") },
-                          // { value: "editor", label: t("role.editor") },
                         ],
                       }}
                       {...{ control, register, errors, touchedFields }}
@@ -209,7 +209,7 @@ const Create = () => {
 
          
                     {/* ACTION BUTTONS */}
-                    <div className="position-sticky bottom-0 py-2 text-end border-top bg-body border-body-tertiary">
+                    <div className="text-end pt-3 mt-2 border-top">
                       <Button
                         type="submit"
                         variant="success"

@@ -22,6 +22,21 @@ const phoneField = requiredString(
     .regex(/^[+0-9\s()-]+$/, { message: "validation.phone_invalid" })
 );
 
+const optionalPhoneField = z.preprocess(
+  (value) => (value === undefined || value === null || String(value).trim() === "" ? undefined : String(value).trim()),
+  z
+    .string()
+    .min(8, { message: "validation.min" })
+    .max(20, { message: "validation.max" })
+    .regex(/^[+0-9\s()-]+$/, { message: "validation.phone_invalid" })
+    .optional()
+);
+
+const optionalPasswordField = z.preprocess(
+  (value) => (value === undefined || value === null || String(value).trim() === "" ? undefined : String(value)),
+  z.string().min(8, { message: "validation.min" }).max(255, { message: "validation.max" }).optional()
+);
+
 const roleField = z.preprocess(
   (value) => value ?? "",
   z.enum(USER_ROLES, { message: "validation.in" })
@@ -79,6 +94,12 @@ const userRules = {
   }),
 
   me: z.object({}).passthrough(),
+  updateMe: z.object({
+    name: requiredString(z.string().min(2, { message: "validation.min" }).max(100, { message: "validation.max" })),
+    email: emailField,
+    phone: optionalPhoneField,
+    password: optionalPasswordField,
+  }),
   getList: z.object({}).passthrough(),
   exportCsv: z.object({}).passthrough(),
 };

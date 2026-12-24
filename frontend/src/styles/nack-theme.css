@@ -533,6 +533,11 @@ html[data-layout-mode="dark"] .pagination .page-link {
   background-color: var(--nack-orange);
   border-color: var(--nack-orange);
   color: var(--nack-navy);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(var(--nack-navy-rgb), 0.18);
 }
 
 #back-to-top:hover {

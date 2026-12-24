@@ -221,6 +221,45 @@ export const userService = {
     return user;
   },
 
+  async updateMe({ userId, body, file }) {
+    const isUuid = UUID_REGEX.test(String(userId || ""));
+    const user = isUuid
+      ? await userRepository.findByUuid(String(userId))
+      : await userRepository.findByPk(userId);
+    if (!user || user.status === "suspended") {
+      BaseService.throwError(404, "error.not_found");
+    }
+    if (user.status !== "active") {
+      BaseService.throwError(401, "auth.login.account_inactive");
+    }
+
+    const emailTaken = await userRepository.findByEmailExcludingId(body.email, user.id);
+    if (emailTaken) {
+      BaseService.throwError(409, "validation.email_already_exists");
+    }
+
+    const previousAvatar = user.avatar;
+    if (file) {
+      user.avatar = buildAvatarUrl(file.filename);
+    }
+
+    user.name = body.name;
+    user.email = body.email;
+    if (body.phone !== undefined) {
+      user.phone = body.phone;
+    }
+    if (body.password) {
+      user.password = body.password;
+    }
+    await user.save();
+
+    if (file && previousAvatar) {
+      await removeAvatarFromDisk(previousAvatar);
+    }
+
+    return user;
+  },
+
   getAdminUsers() {
     return userRepository.listAdmins(USER_LIST_ATTRIBUTES);
   },

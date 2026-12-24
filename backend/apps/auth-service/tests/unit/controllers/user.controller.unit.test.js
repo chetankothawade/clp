@@ -13,6 +13,7 @@ const userService = {
   getUser: jest.fn(),
   updateUserStatus: jest.fn(),
   getMe: jest.fn(),
+  updateMe: jest.fn(),
   getAdminUsers: jest.fn(),
   getUsersForCsv: jest.fn(),
 };

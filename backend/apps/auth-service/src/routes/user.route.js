@@ -1,6 +1,6 @@
 //routes/user.route.js
 import express from "express";
-import { getMe, listUser, createUser, updateUser, deleteUser, getUser, userStatus, getUserList, exportUsersCSV } from "../controllers/user.controller.js";
+import { getMe, updateMe, listUser, createUser, updateUser, deleteUser, getUser, userStatus, getUserList, exportUsersCSV } from "../controllers/user.controller.js";
 import authorizeRoles from "../middlewares/authorizeRoles.js";
 import isAuthenticated from "../middlewares/isAuthenticated.js";
 import { validateRequest } from "../middlewares/validateRequest.js";
@@ -10,7 +10,10 @@ import verifyUploadedImage from "../middlewares/verifyUploadedImage.js";
 const router = express.Router();
 const adminOnly = [isAuthenticated, authorizeRoles("admin", "super_admin")];
 
-router.route("/me").get(isAuthenticated, validateRequest("user.me"), getMe);
+router
+  .route("/me")
+  .get(isAuthenticated, validateRequest("user.me"), getMe)
+  .put(isAuthenticated, uploadImage.single("avatar"), verifyUploadedImage, validateRequest("user.updateMe"), updateMe);
 router.route("/list").get(...adminOnly, validateRequest("user.list"), listUser);
 router.route("/create").post(...adminOnly, uploadImage.single("avatar"), verifyUploadedImage, validateRequest("user.create"), createUser);
 router.route("/update/:uuid").put(...adminOnly, uploadImage.single("avatar"), verifyUploadedImage, validateRequest("user.update"), updateUser);

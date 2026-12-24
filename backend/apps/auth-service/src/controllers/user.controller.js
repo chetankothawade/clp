@@ -118,6 +118,24 @@ export const getMe = async (req, res) => {
 };
 
 /**
+ * @desc Update current authenticated user profile
+ * @route PUT /user/me
+ * @access Authenticated
+ */
+export const updateMe = async (req, res) => {
+  try {
+    const user = await userService.updateMe({
+      userId: req.user.uuid || req.user.id,
+      body: req.validated || req.body,
+      file: req.file,
+    });
+    return sendResponse(res, 200, true, "user.update.success", { user });
+  } catch (error) {
+    return handleError(req, res, error, { logPrefix: "Update me error:" });
+  }
+};
+
+/**
  * @desc Get admin user list
  * @route GET /user/getList
  * @access Authenticated

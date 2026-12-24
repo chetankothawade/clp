@@ -237,7 +237,8 @@ html[data-layout-mode="dark"] {
 
 /* Back-to-top button spacing */
 #back-to-top {
-  bottom: 50px !important;
+  bottom: 16px !important;
+  right: 14px !important;
 }
 
 /* Hoverable table cells */
