@@ -27,13 +27,13 @@ The architecture follows a **gateway-first** microservices pattern:
 ```text
 backend/
   apps/
-    api-gateway/          # Public API gateway
+    api-gateway/          # Public API gateway (src/proxy/, src/middlewares/, src/utils/)
     auth-service/         # Authentication & auth database
     product-service/      # Products & categories
     loyalty-service/      # Purchases, rewards, redemptions
     admin-service/        # CMS / editor / admin
   packages/
-    shared/               # @loyalty/shared cross-cutting utilities
+    shared/               # @loyalty/shared utilities, middlewares & app/server bootstrap
   infra/
     docker/               # docker-compose.yml
     k8s/                  # Kubernetes manifests (reserved)
@@ -43,22 +43,24 @@ backend/
 ```
 
 - `apps/` — runnable domain services.
-- `packages/shared/` — shared logger, response helpers, error handling, token utilities, pagination, base classes, and middleware factories.
+- `packages/shared/` — shared logger, response helpers, error handling, token utilities, pagination, base classes, middleware factories, and app/server bootstrap helpers.
 - `infra/` — deployment and environment configuration.
 - `docs/` — migration guide, loyalty program details, and testing/operations notes.
 
 ### Shared package (`@loyalty/shared`)
 
-`packages/shared` exports common utilities and middleware factories used across services:
+`packages/shared` exports common utilities, middleware factories, and service bootstrap helpers used across services:
 
-- `logger` / `getServiceEnv`
+- `logger` / `getServiceEnv` (Pino logger with sensitive-field redaction)
 - `sendResponse`, `sendListResponse`, `handleError`
 - `asyncHandler`, `requestId`
-- `signToken`, `verifyToken`
+- `signToken`, `verifyToken` (with production `RS256`/`ES256` enforcement and bounded asymmetric verification cache)
 - `BaseService`, `BaseRepository`
 - `getPaginationParams`, `buildPaginationMeta`
 - `getAppTimezone`, `initializeAppTimezone`
 - `createIsAuthenticated`, `authorizeRoles`, `createErrorHandler`, `createValidateRequest`
+- Individual middleware helpers: `createCorsOptions`, `createCompressionMiddleware`, `createRateLimiter`, `createRequestLogger`, `createI18nMiddleware`, `apiCacheHeaders`, `verifyUploadedImage`
+- App & lifecycle helpers: `createServiceApp`, `configureHttpServer`, `startService`
 
 ## Prerequisites
 
@@ -184,13 +186,21 @@ Common environment variables across services:
 | `DB_USER` / `DB_USERNAME` | Database user | `postgres` |
 | `DB_PASS` / `DB_PASSWORD` | Database password | `postgres` |
 | `DB_DIALECT` | Sequelize dialect | `postgres` |
-| `DB_LOGGING` | Enable SQL logging (`true`/`false`) | `false` |
-| `CLIENT_ORIGIN` | Allowed CORS origin(s), comma-separated | — |
+| `DB_LOGGING` | Enable SQL logging (`true`/`false`, disabled in production) | `false` |
+| `DB_SSL` / `DB_SSL_REJECT_UNAUTHORIZED` | Enable PostgreSQL TLS (defaults on in production) | `false` (dev) / `true` (prod) |
+| `DB_STATEMENT_TIMEOUT_MS` | PostgreSQL query statement timeout (ms) | `15000` |
+| `DB_IDLE_TX_TIMEOUT_MS` | PostgreSQL idle-in-transaction timeout (ms) | `30000` |
+| `CLIENT_ORIGIN` | Allowed CORS origin(s), comma-separated (required outside dev/test) | `http://localhost:5173` (dev/test) |
 | `JWT_EXPIRES_IN` | Access token lifetime | `15m` |
-| `MAIL_HOST` / `MAIL_USER` / `MAIL_PASS` | SMTP settings for email | — |
-| `UPLOAD_PATH` | Static uploads directory | `uploads` |
+| `RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX` | Service rate limit (15m window) / auth endpoint limit (15m window) | `300` / `20` |
+| `HTTP_KEEP_ALIVE_TIMEOUT_MS` / `HTTP_HEADERS_TIMEOUT_MS` | Node HTTP server keep-alive & header timeouts (ms) | `65000` / `66000` |
+| `ENABLE_SERVICE_COMPRESSION` | Enable compression on downstream services (gateway compresses at edge) | `false` |
+| `MAIL_HOST` / `MAIL_USER` / `MAIL_PASS` / `MAIL_SECURE` / `MAIL_REQUIRE_TLS` | SMTP settings for email | — |
+| `UPLOAD_PATH` | Static uploads directory (`auth-service` & `admin-service` only) | `uploads` |
 | `PUBLIC_BASE_URL` | Public base URL for uploaded media links (falls back to relative paths) | — |
-| `INTERNAL_SERVICE_KEY` | Shared key for internal service-to-service calls (required in production) | — |
+| `INTERNAL_SERVICE_KEY` | Shared key for internal service-to-service calls (required, non-placeholder) | — |
+| `ALLOW_CUSTOMER_MANUAL_PURCHASES` | Allow customer `POST /api/v1/purchases` in production (`loyalty-service`) | `false` (prod) |
+| `ALLOW_PROD_SEED` | Explicit override to allow demo user seeding in production | `false` |
 
 ### Gateway-specific variables
 
@@ -202,12 +212,15 @@ Common environment variables across services:
 | `ADMIN_SERVICE_URL` | Admin service URL | `http://127.0.0.1:8004` |
 | `JWT_PUBLIC_KEY` / `JWT_PRIVATE_KEY` / `SECRET_KEY` | JWT verification/signing key | — |
 | `JWT_ALGORITHM` | JWT algorithm (`HS256`/`RS256`/`ES256`) | `HS256` (or `RS256` if public key set) |
-| `DOWNSTREAM_TIMEOUT_MS` | Downstream request timeout | `5000` |
-| `DOWNSTREAM_READ_RETRIES` | Retries for idempotent reads | `1` |
+| `TRUST_PROXY` | Express `trust proxy` setting (`true` or hop count) | `false` |
+| `GATEWAY_RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX` | Gateway 1m limit / auth route 15m limit | `120` / `20` |
+| `DOWNSTREAM_TIMEOUT_MS` | Downstream request deadline budget (ms) | `5000` |
+| `DOWNSTREAM_READ_RETRIES` | Retries for idempotent reads (with jittered backoff) | `1` |
 | `DOWNSTREAM_CIRCUIT_FAILURES` | Failures before circuit opens | `3` |
 | `DOWNSTREAM_CIRCUIT_OPEN_MS` | Circuit-open duration | `30000` |
+| `MAX_PROXY_RESPONSE_BYTES` | Maximum streamed downstream response size (bytes) | `10485760` |
 
-> In production the gateway requires `JWT_ALGORITHM=RS256` or `ES256`.
+> In production, `JWT_ALGORITHM=RS256` or `ES256` (with `JWT_PUBLIC_KEY` on gateway/downstream services and `JWT_PRIVATE_KEY` on `auth-service`) and explicit `DB_USER` / `DB_PASS` credentials are enforced at startup.
 
 ## API Gateway
 
@@ -220,7 +233,7 @@ The gateway exposes the public `/api/v1` routes and proxies them to the right se
 | `/api/v1/purchases`, `/api/v1/rewards`, `/api/v1/redemptions`, `/api/v1/dashboard` | `loyalty-service` |
 | `/api/v1/cms`, `/api/v1/editor` | `admin-service` |
 
-Public (unauthenticated) paths: `/api/v1/register`, `/api/v1/login`, `/api/v1/forgot-password`, and `/api/v1/reset-password/*`.
+Public (unauthenticated) paths: `/api/v1/register`, `/api/v1/login`, `/api/v1/forgot-password`, and `PUT`/`POST /api/v1/reset-password` (or `/api/v1/reset-password/:token`).
 
 The gateway also provides health endpoints:
 
@@ -231,16 +244,15 @@ GET /ready    -> { status: "ready", ... }
 
 ### Gateway & Service behavior
 
-- **JWT verification** — protected routes require a `Bearer` token; the gateway validates it and forwards trusted headers (`X-User-Id`, `X-User-Role`, `X-User-Permissions`) to downstream services.
-- **Role-based access & self-registration** — `POST /api/v1/register` always creates customer accounts (`role: "user"`). Customers can browse active products (`GET /api/v1/products`), active rewards (`GET /api/v1/rewards`), purchases, redemptions, and their loyalty dashboard (`GET /api/v1/dashboard`, including `pointsByItemType` and `redemptionsByType` summaries). Administrative mutations (`users`, `modules`, `role-modules`, `user-permissions`, `products`, `categories`, `rewards`, `cms`, `editor`) require `admin` or `super_admin`.
-- **Idempotency & snapshots** — `POST /api/v1/purchases` requires an `Idempotency-Key` header, rejects payload mismatches on reused keys (`409`), and snapshots product name, SKU, item type (`itemType`), price, and points.
-- **Multipart uploads** — the gateway streams non-JSON request bodies (such as `multipart/form-data` for avatars and editor images) directly to downstream services.
-- **Request ID** — injects/forwards `X-Request-Id` for correlation.
-- **Rate limiting** — 120 requests/minute per IP by default.
-- **Circuit breaker** — opens after repeated downstream failures and returns `503`.
-- **Timeouts** — returns `504` on timeout, `502` on other downstream failures.
+- **JWT verification & trust boundary** — protected routes require a `Bearer` token; the gateway validates it and forwards `X-User-Id`, `X-User-Role`, and `X-User-Permissions` to downstream services. Downstream `isAuthenticated` re-verifies the token, confirms `X-User-Id` and `X-User-Role` match the token claims, and derives `req.user` strictly from the verified token.
+- **Role-based access & self-registration** — `POST /api/v1/register` always creates customer accounts (`role: "user"`). Customers can browse active products (`GET /api/v1/products`), active categories (`GET /api/v1/category/*`), active CMS pages (`GET /api/v1/cms/*`), active rewards (`GET /api/v1/rewards`), purchases, redemptions, and their loyalty dashboard (`GET /api/v1/dashboard`, including `pointsByItemType` and `redemptionsByType` summaries). Administrative mutations require `admin` or `super_admin`, while managing `super_admin` accounts or `super_admin` role-modules requires `super_admin`.
+- **Idempotency & snapshots** — `POST /api/v1/purchases` requires a valid `Idempotency-Key` header, rejects payload mismatches on reused keys (`409`, including concurrent races), uses integer-cent arithmetic, and snapshots product name, SKU, item type (`itemType`), price, and points.
+- **Streaming, compression & uploads** — the gateway compresses edge responses, streams downstream responses (guarded by `MAX_PROXY_RESPONSE_BYTES`), and streams non-JSON request bodies (such as `multipart/form-data`) directly to downstream services. Uploaded images in `auth-service` and `admin-service` undergo magic-byte validation (`verifyUploadedImage`) and are served with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'`.
+- **Path & error protection** — the gateway blocks path-traversal sequences (`..`, encoded slashes/dots) and `/internal/` routes, applies `Cache-Control: no-store` on `/api` routes, and handles CORS/JSON/payload errors with structured JSON responses including `X-Request-Id`.
+- **Rate limiting** — gateway limits to `120` req/min globally and `20` req/15m on auth routes by default; downstream services default to `300` req/15m (`20` req/15m on `auth-service` auth routes).
+- **Circuit breaker, timeouts & graceful shutdown** — opens after repeated downstream failures (`503`), enforces deadline-bounded jittered read retries (`504`/`502`), sets `keepAliveTimeout` (`65s`), and drains HTTP + Sequelize connections on `SIGTERM`/`SIGINT`.
 - **Readiness checks** — downstream `/ready` endpoints verify PostgreSQL connectivity (`503` when unreachable).
-- **Security** — Helmet, `CLIENT_ORIGIN`-restricted CORS (when configured), and JSON body limits.
+- **Security & logging** — Helmet, `CLIENT_ORIGIN`-restricted CORS, CMS HTML sanitization, Pino redaction of auth headers/secrets, query-string & reset-token redaction in HTTP logs, and `1MB` body limits.
 
 If an endpoint returns `Downstream service temporarily unavailable`, the gateway circuit breaker is open for that target service. Confirm the downstream service health endpoint returns `200`, then wait `DOWNSTREAM_CIRCUIT_OPEN_MS` (default `30000`) or restart the gateway to clear the in-memory circuit state.
 
@@ -290,7 +302,7 @@ cd infra/docker
 docker-compose up
 ```
 
-This starts a `postgres:16-alpine` container along with `api-gateway` (`8000`), `auth-service` (`8001`), `product-service` (`8002`), `loyalty-service` (`8003`), and `admin-service` (`8004`), mounting the repository into Node 20 Alpine containers.
+This starts `postgres:16-alpine` along with `api-gateway` (published on port `8000`) and the internal services `auth-service`, `product-service`, `loyalty-service`, and `admin-service` (exposed only on the internal Docker network on ports `8001`–`8004`), mounting the repository into Node 20 Alpine containers.
 
 ## Kubernetes
 

@@ -1,10 +1,4 @@
 import rateLimit from "express-rate-limit";
+import { createRateLimiter } from "@loyalty/shared";
 
-const limiter = rateLimit({
-  windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000),
-  max: Number(process.env.RATE_LIMIT_MAX || 300),
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-export default limiter;
+export default createRateLimiter(rateLimit);

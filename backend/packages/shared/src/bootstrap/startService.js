@@ -1,0 +1,52 @@
+export function configureHttpServer(server, { logger = console, onClose, serviceName = "service" } = {}) {
+  server.keepAliveTimeout = Number(process.env.HTTP_KEEP_ALIVE_TIMEOUT_MS || 65000);
+  server.headersTimeout = Number(process.env.HTTP_HEADERS_TIMEOUT_MS || 66000);
+
+  const shutdown = (signal) => {
+    if (typeof logger.info === "function") {
+      logger.info({ signal, serviceName }, "Shutting down gracefully");
+    }
+    server.close(async () => {
+      try {
+        if (onClose) await onClose();
+        process.exit(0);
+      } catch (err) {
+        if (typeof logger.error === "function") {
+          logger.error({ err, serviceName }, "Error during graceful shutdown");
+        }
+        process.exit(1);
+      }
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  return server;
+}
+
+export async function startService({ app, port, logger, db, ensureDatabase }) {
+  try {
+    if (ensureDatabase) {
+      const { database, created } = await ensureDatabase();
+      logger.info(
+        { database },
+        created ? "Database created because it did not exist" : "Database already exists"
+      );
+    }
+    await db.sequelize.authenticate();
+    logger.info("Database connection established");
+  } catch (err) {
+    logger.error({ err }, "Unable to connect to the database");
+    process.exit(1);
+  }
+
+  const server = app.listen(port, () => {
+    logger.info({ port }, "Server is running");
+  });
+
+  return configureHttpServer(server, {
+    logger,
+    onClose: () => db.sequelize.close(),
+  });
+}

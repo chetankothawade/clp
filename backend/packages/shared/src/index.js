@@ -15,6 +15,15 @@ export { createIsAuthenticated } from "./middlewares/isAuthenticated.js";
 export { authorizeRoles } from "./middlewares/authorizeRoles.js";
 export { createErrorHandler } from "./middlewares/errorHandler.js";
 export { createValidateRequest } from "./middlewares/validateRequest.js";
+export { createCorsOptions } from "./middlewares/cors.js";
+export { createCompressionMiddleware } from "./middlewares/compression.js";
+export { createRateLimiter } from "./middlewares/limiter.js";
+export { createRequestLogger } from "./middlewares/requestLogger.js";
+export { createI18nMiddleware } from "./middlewares/i18n.js";
+export { apiCacheHeaders } from "./middlewares/apiCacheHeaders.js";
+export { verifyUploadedImage } from "./middlewares/verifyUploadedImage.js";
+export { createServiceApp } from "./bootstrap/createServiceApp.js";
+export { configureHttpServer, startService } from "./bootstrap/startService.js";
 
 export const sharedHelpers = {
   createRequestId() {
