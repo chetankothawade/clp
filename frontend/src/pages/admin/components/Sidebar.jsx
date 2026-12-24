@@ -48,6 +48,14 @@ const SUPER_ADMIN_FALLBACK_MENU = [
   { id: "fallback-rewards", name: "Rewards", url: "/rewards", icon: "Gift", children: [] },
 ];
 
+const CUSTOMER_MENU_ITEMS = [
+  { id: "customer-dashboard", name: "Dashboard", url: "/dashboard", icon: "Home", children: [] },
+  { id: "customer-purchases", name: "Purchases & Points", url: "/purchases", icon: "ShoppingBag", children: [] },
+  { id: "customer-rewards", name: "Rewards Catalog", url: "/rewards", icon: "Gift", children: [] },
+  { id: "customer-redemptions", name: "My Redemptions", url: "/redemptions", icon: "Award", children: [] },
+  { id: "customer-guides", name: "Program Info", url: "/guides", icon: "FileText", children: [] },
+];
+
 const resolveMenuUrl = (rawUrl, pathname) => {
   const normalized = ROUTE_ALIASES[rawUrl] || rawUrl || "/dashboard";
   return withPortalPrefix(normalized, pathname);
@@ -134,8 +142,9 @@ const Sidebar = () => {
   const { list, loading } = useSelector((state) => state.modules);
 
   const menuItems = useMemo(() => {
+    if (!isAdminPortal) return CUSTOMER_MENU_ITEMS;
     if (Array.isArray(list) && list.length > 0) return list;
-    if (isAdminPortal && String(authUserRole).toLowerCase() === "super_admin") {
+    if (String(authUserRole).toLowerCase() === "super_admin") {
       return SUPER_ADMIN_FALLBACK_MENU;
     }
     return [];
@@ -174,7 +183,7 @@ const Sidebar = () => {
 
         <SimpleBar id="scrollbar" className="h-100">
           <Container fluid>
-            {loading ? (
+            {isAdminPortal && loading ? (
               <SidebarSkeleton count={menuItems.length || 7} />
             ) : (
               <ul className="navbar-nav nav" id="navbar-nav">

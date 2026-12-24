@@ -15,7 +15,7 @@ const showToastOnce = (message) => {
   }
 };
 
-const PUBLIC_AUTH_PATHS = new Set([
+const PUBLIC_AUTH_PATHS = [
   "/login",
   "/register",
   "/forgot-password",
@@ -26,7 +26,12 @@ const PUBLIC_AUTH_PATHS = new Set([
   "/admin/forgot-password",
   "/admin/reset-password",
   "/admin/register-success",
-]);
+];
+
+const isPublicAuthRoute = (pathname = "") =>
+  PUBLIC_AUTH_PATHS.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
 
 export const setupAxiosInterceptors = (store) => {
   http.interceptors.request.use(
@@ -64,7 +69,7 @@ export const setupAxiosInterceptors = (store) => {
 
           if (portalAuth?.token) {
             store.dispatch(logout({ role: isAdminPortal ? "admin" : "user" }));
-            if (!PUBLIC_AUTH_PATHS.has(pathname)) {
+            if (!isPublicAuthRoute(pathname)) {
               window.location.replace(isAdminPortal ? "/admin/login" : "/login");
             }
           }

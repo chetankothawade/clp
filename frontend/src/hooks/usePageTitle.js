@@ -7,7 +7,11 @@ const APP_SUFFIX = " | Customer Loyalty Program";
 const pageTitleConfig = [
   // End User Routes (baseURL/)
   { path: "/", title: "Customer Loyalty Program : Home" },
-  { path: "/dashboard", title: "Dashboard" },
+  { path: "/dashboard", title: "Loyalty Dashboard" },
+  { path: "/purchases", title: "Purchases & Points" },
+  { path: "/rewards", title: "Rewards Catalog" },
+  { path: "/redemptions", title: "My Redemptions" },
+  { path: "/guides", title: "Program Info & Guides" },
   { path: "/login", title: "Login" },
   { path: "/register", title: "Register" },
   { path: "/forgot-password", title: "Forgot Password" },
