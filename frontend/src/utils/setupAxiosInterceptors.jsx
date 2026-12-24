@@ -4,6 +4,7 @@ import http from "./http";
 import i18n from "../i18n";
 import { logout, selectPortalAuth } from "../redux/authSlice";
 import { isAdminPath } from "./portal";
+import { isUsableToken } from "./token";
 
 let toastShown = false;
 const showToastOnce = (message) => {
@@ -34,20 +35,48 @@ const isPublicAuthRoute = (pathname = "") =>
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
+const isAllowedApiRequestUrl = (url = "", baseURL = "") => {
+  const target = String(url || "").trim();
+  if (!target.startsWith("http://") && !target.startsWith("https://") && !target.startsWith("//")) {
+    return true;
+  }
+
+  try {
+    const resolvedTarget = new URL(target, window.location.origin);
+    const resolvedBase = new URL(baseURL || "/", window.location.origin);
+    return resolvedTarget.origin === resolvedBase.origin;
+  } catch {
+    return false;
+  }
+};
+
 export const setupAxiosInterceptors = (store) => {
   http.interceptors.request.use(
     (config) => {
-      const isAdminPortal = isAdminPath(window.location.pathname);
+      const pathname = window.location.pathname;
+      const isAdminPortal = isAdminPath(pathname);
       const state = store.getState();
       const portalAuth = selectPortalAuth(state, isAdminPortal);
       const token = portalAuth?.token;
 
       if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+        if (!isUsableToken(token)) {
+          store.dispatch(logout({ role: isAdminPortal ? "admin" : "user" }));
+          if (!isPublicAuthRoute(pathname)) {
+            window.location.replace(isAdminPortal ? "/admin/login" : "/login");
+          }
+          return Promise.reject(new axios.Cancel("Session token expired"));
+        }
+
+        if (isAllowedApiRequestUrl(config.url, config.baseURL)) {
+          config.headers = config.headers || {};
+          config.headers.Authorization = `Bearer ${token}`;
+        }
       }
 
       const activeLanguage = i18n?.resolvedLanguage || i18n?.language;
       if (activeLanguage) {
+        config.headers = config.headers || {};
         config.headers["Accept-Language"] = activeLanguage;
       }
 

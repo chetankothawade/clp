@@ -1,4 +1,5 @@
 import http from "../utils/http";
+import { encodePathSegment } from "../utils/helpers";
 
 export const createIdempotencyKey = () => {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -10,7 +11,7 @@ export const createIdempotencyKey = () => {
 const purchaseService = {
   list: (params = {}, config = {}) => http.get("purchases", { params, ...config }),
 
-  get: (uuid, config = {}) => http.get(`purchases/${uuid}`, config),
+  get: (uuid, config = {}) => http.get(`purchases/${encodePathSegment(uuid)}`, config),
 
   create: (data, idempotencyKey = createIdempotencyKey()) =>
     http.post("purchases", data, {

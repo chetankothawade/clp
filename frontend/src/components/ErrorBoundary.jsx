@@ -12,7 +12,10 @@ class ErrorBoundary extends React.Component {
   static getDerivedStateFromError(error) {
     return {
       hasError: true,
-      errorMessage: error?.message || i18n.t("errors.generic"),
+      errorMessage:
+        import.meta.env.DEV && error?.message
+          ? error.message
+          : i18n.t("errors.generic"),
     };
   }
 
@@ -29,7 +32,9 @@ class ErrorBoundary extends React.Component {
         <Container className="py-5">
           <Alert variant="danger" className="shadow-sm">
             <Alert.Heading>{i18n.t("errors.generic")}</Alert.Heading>
-            <p className="mb-3">{this.state.errorMessage}</p>
+            {import.meta.env.DEV && this.state.errorMessage && (
+              <p className="mb-3">{this.state.errorMessage}</p>
+            )}
             <Button variant="primary" size="sm" onClick={this.handleReload}>
               {i18n.t("errors.return_dashboard")}
             </Button>

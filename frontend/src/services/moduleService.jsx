@@ -1,4 +1,5 @@
 import http from "../utils/http";
+import { encodePathSegment } from "../utils/helpers";
 
 export const normalizeModule = (mod) => {
   if (!mod || typeof mod !== "object") return mod;
@@ -19,19 +20,22 @@ export const normalizeModule = (mod) => {
 
 const moduleService = {
   list: (parentId = null, params = {}, config = {}) => {
-    const endpoint = parentId ? `module/list/${parentId}` : "module/list";
+    const endpoint = parentId
+      ? `module/list/${encodePathSegment(parentId)}`
+      : "module/list";
     return http.get(endpoint, { params, ...config });
   },
 
-  get: (uuid, config = {}) => http.get(`module/get/${uuid}`, config),
+  get: (uuid, config = {}) => http.get(`module/get/${encodePathSegment(uuid)}`, config),
 
   create: (data) => http.post("module/create", data),
 
-  update: (uuid, data) => http.put(`module/update/${uuid}`, data),
+  update: (uuid, data) => http.put(`module/update/${encodePathSegment(uuid)}`, data),
 
-  delete: (uuid) => http.delete(`module/delete/${uuid}`),
+  delete: (uuid) => http.delete(`module/delete/${encodePathSegment(uuid)}`),
 
-  updateStatus: (uuid, status) => http.put(`module/status/${uuid}`, { status }),
+  updateStatus: (uuid, status) =>
+    http.put(`module/status/${encodePathSegment(uuid)}`, { status }),
 
   getList: (config = {}) => http.get("module/getList", config),
 };

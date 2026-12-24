@@ -1,7 +1,7 @@
 // src/App.jsx
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Toaster } from "react-hot-toast";
 
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -9,8 +9,9 @@ import Loader from "./components/Loader";
 import { PrivateRoute } from "./components/PrivateRoute";
 import { PublicRoute } from "./components/PublicRoute";
 import usePageTitle from "./hooks/usePageTitle";
-import { selectAdminAuth, selectUserAuth } from "./redux/authSlice";
+import { initAuth, selectAdminAuth, selectUserAuth } from "./redux/authSlice";
 import { isAdminRole } from "./utils/portal";
+import { isUsableToken } from "./utils/token";
 
 const AuthRoutes = React.lazy(() => import("./routes/AuthRoutes"));
 const AdminRoutes = React.lazy(() => import("./routes/AdminRoutes"));
@@ -25,16 +26,32 @@ const AUTH_PAGES = [
 ];
 
 function App() {
+  const dispatch = useDispatch();
   const adminAuth = useSelector(selectAdminAuth);
   const userAuth = useSelector(selectUserAuth);
 
+  useEffect(() => {
+    const handleStorageSync = (event) => {
+      if (
+        !event.key ||
+        event.key.startsWith("admin_") ||
+        event.key.startsWith("customer_")
+      ) {
+        dispatch(initAuth());
+      }
+    };
+
+    window.addEventListener("storage", handleStorageSync);
+    return () => window.removeEventListener("storage", handleStorageSync);
+  }, [dispatch]);
+
   const adminToken = adminAuth?.token || localStorage.getItem("admin_auth_token");
   const adminRole = adminAuth?.role || adminAuth?.user?.role || localStorage.getItem("admin_role");
-  const isAdminAuthenticated = Boolean(adminToken) && isAdminRole(adminRole);
+  const isAdminAuthenticated = isUsableToken(adminToken) && isAdminRole(adminRole);
 
   const userToken = userAuth?.token || localStorage.getItem("customer_auth_token");
   const userRole = userAuth?.role || userAuth?.user?.role || localStorage.getItem("customer_role");
-  const isUserAuthenticated = Boolean(userToken) && !isAdminRole(userRole);
+  const isUserAuthenticated = isUsableToken(userToken) && !isAdminRole(userRole);
 
   usePageTitle("Customer Loyalty Program");
 

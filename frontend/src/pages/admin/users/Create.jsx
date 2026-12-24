@@ -46,7 +46,15 @@ const Create = () => {
   const createUser = async (formData) => {
     clearErrors();
     try {
-      const response = await userService.create(formData);
+      const payload = {
+        name: formData.name?.trim(),
+        email: formData.email?.trim(),
+        phone: formData.phone?.trim(),
+        password: formData.password,
+        status: formData.status,
+        role: formData.role,
+      };
+      const response = await userService.create(payload);
       if (isApiSuccess(response)) {
         toast.success(t("toast.user_created"));
         reset();

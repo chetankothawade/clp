@@ -99,6 +99,16 @@ const UserFormPage = ({ mode = "edit" }) => {
   const updateUser = async (formData) => {
     clearErrors();
     try {
+      const adminPayload = {
+        name: formData.name?.trim(),
+        email: formData.email?.trim(),
+        ...(formData.phone?.trim() ? { phone: formData.phone.trim() } : {}),
+        ...(formData.role ? { role: formData.role } : {}),
+        ...(showPasswordFields && formData.password
+          ? { password: formData.password }
+          : {}),
+      };
+
       const response = isProfileMode
         ? await userService.updateMe({
             name: formData.name?.trim(),
@@ -108,11 +118,11 @@ const UserFormPage = ({ mode = "edit" }) => {
               ? { password: formData.password }
               : {}),
           })
-        : await userService.update(uuid, formData);
+        : await userService.update(uuid, adminPayload);
 
       if (isApiSuccess(response)) {
         const updatedUser = response.data?.data?.user || response.data?.data;
-        if (isOwnProfile && updatedUser) {
+        if ((isProfileMode || isOwnProfile) && updatedUser) {
           handleLoginAuth(updatedUser, null, updatedUser.role);
         }
 

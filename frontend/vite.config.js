@@ -1,12 +1,20 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 3060,
     open: true,
+    headers: SECURITY_HEADERS,
     proxy: {
       "/uploads": {
         target: "http://localhost:8000",
@@ -18,7 +26,11 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    headers: SECURITY_HEADERS,
+  },
   build: {
+    sourcemap: false,
     rollupOptions: {
       output: {
         codeSplitting: {

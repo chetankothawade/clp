@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import http from "../utils/http";
+import { isSafeUrl } from "../utils/helpers";
 
 const READ_ONLY_LOCK_ID = "custom-editor-readonly";
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 // Custom upload adapter for CKEditor image uploads
 class UploadAdapter {
@@ -15,6 +24,16 @@ class UploadAdapter {
     return this.loader.file.then(
       (file) =>
         new Promise((resolve, reject) => {
+          if (!file || !ALLOWED_IMAGE_TYPES.has(String(file.type || "").toLowerCase())) {
+            reject(new Error("Only PNG, JPG, GIF, or WEBP images are allowed."));
+            return;
+          }
+
+          if (file.size > MAX_UPLOAD_BYTES) {
+            reject(new Error("Image size must not exceed 5 MB."));
+            return;
+          }
+
           const formData = new FormData();
           formData.append("image", file);
 
@@ -26,8 +45,8 @@ class UploadAdapter {
             .then((res) => {
               const imageUrl = res?.data?.data?.url || res?.data?.url;
 
-              if (!imageUrl) {
-                reject(new Error(res?.data?.message || "Image upload response missing URL"));
+              if (!imageUrl || !isSafeUrl(imageUrl)) {
+                reject(new Error(res?.data?.message || "Invalid image upload URL"));
                 return;
               }
 
@@ -134,10 +153,9 @@ const CustomEditor = ({
           onChangeRef.current?.(created.getData());
         });
       })
-      .catch((error) => {
+      .catch(() => {
         if (!cancelled) {
-          console.error("Failed to initialize CKEditor:", error);
-          setInitError(error?.message || "Rich text editor failed to load.");
+          setInitError("Rich text editor failed to load.");
         }
       });
 

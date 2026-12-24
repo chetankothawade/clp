@@ -1,6 +1,7 @@
 // src/redux/authSlice.jsx
 import { createSlice } from "@reduxjs/toolkit";
 import { isAdminRole } from "../utils/portal";
+import { isUsableToken } from "../utils/token";
 
 const prefixForRole = (role) => (isAdminRole(role) ? "admin" : "customer");
 
@@ -26,12 +27,29 @@ const clearStorageBucket = (prefix) => {
   localStorage.removeItem(`${prefix}_is_auth`);
 };
 
-const getAuthFromStorage = (prefix) => ({
-  user: safeParse(localStorage.getItem(`${prefix}_user`)),
-  token: localStorage.getItem(`${prefix}_auth_token`),
-  role: localStorage.getItem(`${prefix}_role`),
-  isAuth: localStorage.getItem(`${prefix}_is_auth`) === "true",
-});
+const getAuthFromStorage = (prefix) => {
+  const token = localStorage.getItem(`${prefix}_auth_token`);
+  const role = localStorage.getItem(`${prefix}_role`);
+  const user = safeParse(localStorage.getItem(`${prefix}_user`));
+  const isAuthFlag = localStorage.getItem(`${prefix}_is_auth`) === "true";
+
+  const roleMatchesBucket =
+    Boolean(role) && (prefix === "admin" ? isAdminRole(role) : !isAdminRole(role));
+
+  if (!isAuthFlag || !isUsableToken(token) || !roleMatchesBucket) {
+    if (token || user || role || isAuthFlag) {
+      clearStorageBucket(prefix);
+    }
+    return emptyAuthBucket();
+  }
+
+  return {
+    user,
+    token,
+    role,
+    isAuth: true,
+  };
+};
 
 const initialState = {
   admin: getAuthFromStorage("admin"),
@@ -55,6 +73,17 @@ const authSlice = createSlice({
       const resolvedRole = role || user?.role || "user";
       const prefix = prefixForRole(resolvedRole);
       const target = prefix === "admin" ? state.admin : state.user;
+
+      if (token && !isUsableToken(token)) {
+        clearStorageBucket(prefix);
+        if (prefix === "admin") {
+          state.admin = emptyAuthBucket();
+        } else {
+          state.user = emptyAuthBucket();
+        }
+        state.loading = false;
+        return;
+      }
 
       target.user = user;
       target.role = resolvedRole;

@@ -1,11 +1,12 @@
 import http from "../utils/http";
+import { encodePathSegment } from "../utils/helpers";
 
 const permissionService = {
   getModuleAccess: (userUuid, config = {}) =>
-    http.get(`user-permissions/module-access/${userUuid}`, config),
+    http.get(`user-permissions/module-access/${encodePathSegment(userUuid)}`, config),
 
   getUserPermissionMatrix: (userUuid, config = {}) =>
-    http.get(`user-permissions/getAll/${userUuid}`, config),
+    http.get(`user-permissions/getAll/${encodePathSegment(userUuid)}`, config),
 
   toggleUserPermission: ({ userId, modulePermissionId, isChecked }) =>
     http.post("user-permissions/toggle", {

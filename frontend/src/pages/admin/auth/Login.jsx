@@ -42,10 +42,13 @@ const Login = () => {
     localStorage.removeItem("remembered_admin");
     localStorage.removeItem("remembered_email");
     const rememberedEmail = localStorage.getItem(rememberedEmailKey);
-    if (rememberedEmail) {
-      setValue("email", rememberedEmail);
+    if (rememberedEmail && emailPattern.test(rememberedEmail.trim())) {
+      setValue("email", rememberedEmail.trim());
       setValue("remember", true);
     } else {
+      if (rememberedEmail) {
+        localStorage.removeItem(rememberedEmailKey);
+      }
       setValue("email", "");
       setValue("remember", false);
     }
