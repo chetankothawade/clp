@@ -17,6 +17,16 @@ const ViewModule = lazy(() => import("../pages/admin/modules/View"));
 const ModuleAccess = lazy(() => import("../pages/admin/modules/ModuleAccess"));
 const RoleModuleAccess = lazy(() => import("../pages/admin/modules/RoleModuleAccess"));
 
+const ListCategory = lazy(() => import("../pages/admin/categories/List"));
+const CreateCategory = lazy(() => import("../pages/admin/categories/Create"));
+const EditCategory = lazy(() => import("../pages/admin/categories/Edit"));
+const ViewCategory = lazy(() => import("../pages/admin/categories/View"));
+
+const ListCms = lazy(() => import("../pages/admin/cms/List"));
+const CreateCms = lazy(() => import("../pages/admin/cms/Create"));
+const EditCms = lazy(() => import("../pages/admin/cms/Edit"));
+const ViewCms = lazy(() => import("../pages/admin/cms/View"));
+
 function AdminRoutes() {
   return (
     <Routes>
@@ -40,6 +50,18 @@ function AdminRoutes() {
       <Route path="/module/permission" element={<ProtectedRoute element={<ModuleAccess />} allowedRoles={["super_admin"]} />} />
       <Route path="/module/permission/:uuid" element={<ProtectedRoute element={<ModuleAccess />} allowedRoles={["super_admin"]} />} />
       <Route path="/module/permission/role" element={<ProtectedRoute element={<RoleModuleAccess />} allowedRoles={["super_admin"]} />} />
+
+      <Route path="/categories" element={<ProtectedRoute element={<ListCategory />} permission="view" module="Categories" />} />
+      <Route path="/category" element={<Navigate to="/admin/categories" replace />} />
+      <Route path="/categories/create" element={<ProtectedRoute element={<CreateCategory />} permission="create" module="Categories" />} />
+      <Route path="/categories/edit/:uuid" element={<ProtectedRoute element={<EditCategory />} permission="edit" module="Categories" />} />
+      <Route path="/categories/view/:uuid" element={<ProtectedRoute element={<ViewCategory />} permission="view" module="Categories" />} />
+      <Route path="/categories/:parentId" element={<ProtectedRoute element={<ListCategory />} permission="view" module="Categories" />} />
+
+      <Route path="/cms" element={<ProtectedRoute element={<ListCms />} permission="view" module="CMS" />} />
+      <Route path="/cms/create" element={<ProtectedRoute element={<CreateCms />} permission="create" module="CMS" />} />
+      <Route path="/cms/edit/:uuid" element={<ProtectedRoute element={<EditCms />} permission="edit" module="CMS" />} />
+      <Route path="/cms/view/:uuid" element={<ProtectedRoute element={<ViewCms />} permission="view" module="CMS" />} />
 
       <Route path="/server_error" element={<Page500 />} />
       <Route path="/forbidden" element={<Page403 />} />

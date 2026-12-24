@@ -33,12 +33,15 @@ const ICON_ALIASES = {
 const ROUTE_ALIASES = {
   "/users": "/user",
   "/modules": "/module",
+  "/category": "/categories",
 };
 
 const SUPER_ADMIN_FALLBACK_MENU = [
   { id: "fallback-dashboard", name: "Dashboard", url: "/dashboard", icon: "Home", children: [] },
   { id: "fallback-users", name: "Users", url: "/user", icon: "Users", children: [] },
   { id: "fallback-modules", name: "Modules", url: "/module", icon: "Grid", children: [] },
+  { id: "fallback-categories", name: "Categories", url: "/categories", icon: "Tag", children: [] },
+  { id: "fallback-cms", name: "CMS", url: "/cms", icon: "FileText", children: [] },
 ];
 
 const resolveMenuUrl = (rawUrl, pathname) => {

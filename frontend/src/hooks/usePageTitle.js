@@ -40,6 +40,18 @@ const pageTitleConfig = [
   { path: "/admin/module/permission", title: "Admin : Module Access" },
   { path: /^\/admin\/module\/permission\/[a-zA-Z0-9-]+$/, title: "Admin : Module Access" },
   { path: "/admin/module/permission/role", title: "Admin : Role Module Access" },
+
+  { path: "/admin/categories", title: "Admin : Category List" },
+  { path: "/admin/categories/create", title: "Admin : Create Category" },
+  { path: /^\/admin\/categories\/edit\/[a-zA-Z0-9-]+$/, title: "Admin : Edit Category" },
+  { path: /^\/admin\/categories\/view\/[a-zA-Z0-9-]+$/, title: "Admin : View Category" },
+  { path: /^\/admin\/categories\/[a-zA-Z0-9-]+$/, title: "Admin : Sub Category List" },
+
+  { path: "/admin/cms", title: "Admin : CMS Pages" },
+  { path: "/admin/cms/create", title: "Admin : Create CMS Page" },
+  { path: /^\/admin\/cms\/edit\/[a-zA-Z0-9-]+$/, title: "Admin : Edit CMS Page" },
+  { path: /^\/admin\/cms\/view\/[a-zA-Z0-9-]+$/, title: "Admin : View CMS Page" },
+
   { path: "/admin/server_error", title: "Admin : Server Error" },
   { path: "/admin/forbidden", title: "Admin : Access Forbidden" },
 ];

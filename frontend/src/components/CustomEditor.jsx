@@ -1,69 +1,183 @@
-// components/CustomEditor.js
-import React from "react";
-import { CKEditor } from "@ckeditor/ckeditor5-react";
+import { useEffect, useRef, useState } from "react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import http from "../utils/http";
 
-// 🔹 Custom upload adapter
+const READ_ONLY_LOCK_ID = "custom-editor-readonly";
+
+// Custom upload adapter for CKEditor image uploads
 class UploadAdapter {
-    constructor(loader) {
-        this.loader = loader;
-    }
-    // Starts the upload
-    upload() {
-        return this.loader.file.then(
-            (file) =>
-                new Promise((resolve, reject) => {
-                    const formData = new FormData();
-                    formData.append("image", file);
+  constructor(loader) {
+    this.loader = loader;
+    this.abortController = new AbortController();
+  }
 
-                    http.post(`editor/upload`, formData, {
-                        headers: { 'Content-Type': 'multipart/form-data' },
-                    })
-                    .then((res) => {
-                        const imageUrl = res?.data?.data?.url || res?.data?.url;
+  upload() {
+    return this.loader.file.then(
+      (file) =>
+        new Promise((resolve, reject) => {
+          const formData = new FormData();
+          formData.append("image", file);
 
-                        if (!imageUrl) {
-                            reject(new Error(res?.data?.message || "Image upload response missing URL"));
-                            return;
-                        }
+          http
+            .post("editor/upload", formData, {
+              headers: { "Content-Type": "multipart/form-data" },
+              signal: this.abortController.signal,
+            })
+            .then((res) => {
+              const imageUrl = res?.data?.data?.url || res?.data?.url;
 
-                        resolve({
-                            default: imageUrl, // URL returned from server
-                        });
-                    })
-                    .catch((err) => {
-                        reject(err);
-                    });
-                })
-        );
-    }
-    abort() {
-        // Reject promise if user cancels
-    }
+              if (!imageUrl) {
+                reject(new Error(res?.data?.message || "Image upload response missing URL"));
+                return;
+              }
+
+              resolve({
+                default: imageUrl,
+              });
+            })
+            .catch((err) => {
+              reject(err);
+            });
+        })
+    );
+  }
+
+  abort() {
+    this.abortController.abort();
+  }
 }
 
 function CustomUploadPlugin(editor) {
-    editor.plugins.get("FileRepository").createUploadAdapter = (loader) => {
-        return new UploadAdapter(loader);
-    };
+  editor.plugins.get("FileRepository").createUploadAdapter = (loader) => {
+    return new UploadAdapter(loader);
+  };
 }
 
-const CustomEditor = ({ value, onChange, editorMinHeight = "260px" }) => {
+const CustomEditor = ({
+  value = "",
+  onChange,
+  readOnly = false,
+  editorMinHeight = "260px",
+}) => {
+  const containerRef = useRef(null);
+  const editorRef = useRef(null);
+  const lifecycleQueueRef = useRef(Promise.resolve());
+  const onChangeRef = useRef(onChange);
+  const initialValueRef = useRef(value || "");
+  const readOnlyRef = useRef(Boolean(readOnly));
+  const [initError, setInitError] = useState(null);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    initialValueRef.current = value || "";
+    const editor = editorRef.current;
+    if (!editor || editor.state === "destroyed") return;
+
+    const nextValue = value || "";
+    if (editor.getData() !== nextValue) {
+      editor.setData(nextValue);
+    }
+  }, [value]);
+
+  useEffect(() => {
+    readOnlyRef.current = Boolean(readOnly);
+    const editor = editorRef.current;
+    if (!editor || editor.state === "destroyed") return;
+
+    if (readOnly) {
+      editor.enableReadOnlyMode(READ_ONLY_LOCK_ID);
+    } else {
+      editor.disableReadOnlyMode(READ_ONLY_LOCK_ID);
+    }
+  }, [readOnly]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    let cancelled = false;
+    let instance = null;
+    const EditorConstructor = ClassicEditor?.default || ClassicEditor;
+
+    lifecycleQueueRef.current = lifecycleQueueRef.current
+      .catch(() => {})
+      .then(async () => {
+        if (cancelled) return;
+
+        container.innerHTML = "";
+        const host = document.createElement("div");
+        container.appendChild(host);
+
+        const created = await EditorConstructor.create(host, {
+          licenseKey: "GPL",
+          initialData: initialValueRef.current,
+          extraPlugins: [CustomUploadPlugin],
+        });
+
+        if (cancelled) {
+          await created.destroy().catch(() => {});
+          container.innerHTML = "";
+          return;
+        }
+
+        instance = created;
+        editorRef.current = created;
+
+        if (readOnlyRef.current) {
+          created.enableReadOnlyMode(READ_ONLY_LOCK_ID);
+        }
+
+        created.model.document.on("change:data", () => {
+          onChangeRef.current?.(created.getData());
+        });
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Failed to initialize CKEditor:", error);
+          setInitError(error?.message || "Rich text editor failed to load.");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      const toDestroy = instance;
+      editorRef.current = null;
+      lifecycleQueueRef.current = lifecycleQueueRef.current
+        .catch(() => {})
+        .then(async () => {
+          if (toDestroy && toDestroy.state !== "destroyed") {
+            await toDestroy.destroy().catch(() => {});
+          }
+          container.innerHTML = "";
+        });
+    };
+  }, []);
+
+  if (initError) {
     return (
-        <div style={{ "--editor-min-height": editorMinHeight }}>
-            <CKEditor
-                editor={ClassicEditor}
-                data={value}
-                config={{
-                    extraPlugins: [CustomUploadPlugin],
-                }}
-                onChange={(event, editor) => {
-                    const data = editor.getData();
-                    onChange(data);
-                }}
-            />
-        </div>
+      <div>
+        <textarea
+          className="form-control"
+          style={{ minHeight: editorMinHeight }}
+          value={value || ""}
+          readOnly={readOnly}
+          onChange={(e) => onChange?.(e.target.value)}
+        />
+        <small className="text-muted d-block mt-1">
+          Rich text toolbar unavailable ({initError}). Using plain HTML/text fallback.
+        </small>
+      </div>
     );
+  }
+
+  return (
+    <div style={{ "--editor-min-height": editorMinHeight }}>
+      <div ref={containerRef} />
+    </div>
+  );
 };
+
 export default CustomEditor;
