@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import {
   Row,
   Col,
@@ -20,14 +21,10 @@ import productService from "../../../services/productService";
 import useTableQueryState from "../../../hooks/useTableQueryState";
 import useAccess from "../../../hooks/useAccess";
 import { extractPagination, isApiSuccess } from "../../../utils/apiResponse";
-import { formatDisplayDate } from "../../../utils/helpers";
-
-const formatPrice = (value) => {
-  const num = Number(value);
-  return Number.isFinite(num) ? `₹${num.toFixed(2)}` : "-";
-};
+import { formatCurrency, formatDisplayDate } from "../../../utils/helpers";
 
 const ProductList = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -97,11 +94,11 @@ const ProductList = () => {
   const toggleStatus = useCallback(async (uuid, status) => {
     const next = status === "active" ? "inactive" : "active";
     const confirm = await Swal.fire({
-      title: "Are you sure?",
-      text: `Mark product as ${next}?`,
+      title: t("swal.confirm_title"),
+      text: t("swal.status_text", { status: next }),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes",
+      confirmButtonText: t("swal.confirm"),
     });
 
     if (!confirm.isConfirmed) return;
@@ -115,7 +112,7 @@ const ProductList = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to update status");
     }
-  }, []);
+  }, [t]);
 
   return (
     <LayoutWrapper>
@@ -128,14 +125,14 @@ const ProductList = () => {
           <Row>
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">Products</h4>
+                <h4 className="mb-0">{t("products.title")}</h4>
 
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
-                    <li className="breadcrumb-item active">Products</li>
+                    <li className="breadcrumb-item active">{t("products.title")}</li>
                   </ol>
                 </div>
               </div>
@@ -152,7 +149,7 @@ const ProductList = () => {
                         <Form.Control
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Search by name or SKU..."
+                          placeholder={t("products.search_placeholder")}
                         />
                         <i className="ri-search-line search-icon" />
                       </div>
@@ -167,9 +164,9 @@ const ProductList = () => {
                         }}
                         aria-label="Filter products by status"
                       >
-                        <option value="">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="">{t("placeholder.all_statuses")}</option>
+                        <option value="active">{t("status.active")}</option>
+                        <option value="inactive">{t("status.inactive")}</option>
                       </Form.Select>
                     </Col>
 
@@ -177,7 +174,7 @@ const ProductList = () => {
                       {canCreate && (
                         <Link to="/admin/products/create" className="btn btn-soft-success">
                           <i className="ri-add-line me-1 align-bottom" />
-                          Add Product
+                          {t("products.add")}
                         </Link>
                       )}
                     </Col>
@@ -191,8 +188,8 @@ const ProductList = () => {
                         <tr>
                           <th style={{ width: "5%" }}>#</th>
                           {[
-                            { label: "Name", field: "name" },
-                            { label: "SKU", field: "sku" },
+                            { label: t("table.name"), field: "name" },
+                            { label: t("products.sku_label"), field: "sku" },
                           ].map((col) => (
                             <th
                               key={col.field}
@@ -202,12 +199,12 @@ const ProductList = () => {
                               {col.label} {renderSortingIcon(col.field)}
                             </th>
                           ))}
-                          <th>Category</th>
+                          <th>{t("products.category_label")}</th>
                           {[
-                            { label: "Price", field: "price" },
-                            { label: "Points", field: "loyalty_points" },
-                            { label: "Created", field: "createdAt" },
-                            { label: "Status", field: "status" },
+                            { label: t("products.price_label"), field: "price" },
+                            { label: t("products.points_label"), field: "loyalty_points" },
+                            { label: t("table.created"), field: "createdAt" },
+                            { label: t("table.status"), field: "status" },
                           ].map((col) => (
                             <th
                               key={col.field}
@@ -217,7 +214,7 @@ const ProductList = () => {
                               {col.label} {renderSortingIcon(col.field)}
                             </th>
                           ))}
-                          <th>Action</th>
+                          <th>{t("table.action")}</th>
                         </tr>
                       </thead>
 
@@ -225,7 +222,7 @@ const ProductList = () => {
                         {products.length === 0 ? (
                           <tr>
                             <td colSpan={9} className="text-center text-muted py-5">
-                              No products found.
+                              {t("products.empty")}
                             </td>
                           </tr>
                         ) : (
@@ -247,7 +244,7 @@ const ProductList = () => {
                                   <span className="text-muted">-</span>
                                 )}
                               </td>
-                              <td>{formatPrice(product.price)}</td>
+                              <td>{formatCurrency(product.price)}</td>
                               <td>
                                 <span className="badge badge-soft-warning">
                                   {product.loyalty_points ?? 0} pts

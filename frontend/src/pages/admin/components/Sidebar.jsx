@@ -5,6 +5,7 @@ import * as FeatherIcons from "react-feather";
 import { Container, Nav } from "react-bootstrap";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import SidebarSkeleton from "../../../components/Skeleton/SidebarSkeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
 import { getPortalBase, withPortalPrefix } from "../../../utils/portal";
@@ -39,21 +40,21 @@ const ROUTE_ALIASES = {
 };
 
 const SUPER_ADMIN_FALLBACK_MENU = [
-  { id: "fallback-dashboard", name: "Dashboard", url: "/dashboard", icon: "Home", children: [] },
-  { id: "fallback-users", name: "Users", url: "/user", icon: "Users", children: [] },
-  { id: "fallback-modules", name: "Modules", url: "/module", icon: "Grid", children: [] },
-  { id: "fallback-categories", name: "Categories", url: "/categories", icon: "Tag", children: [] },
-  { id: "fallback-cms", name: "CMS", url: "/cms", icon: "FileText", children: [] },
-  { id: "fallback-products", name: "Products", url: "/products", icon: "Package", children: [] },
-  { id: "fallback-rewards", name: "Rewards", url: "/rewards", icon: "Gift", children: [] },
+  { id: "fallback-dashboard", name: "Dashboard", labelKey: "nav.dashboard", url: "/dashboard", icon: "Home", children: [] },
+  { id: "fallback-users", name: "Users", labelKey: "nav.users", url: "/user", icon: "Users", children: [] },
+  { id: "fallback-modules", name: "Modules", labelKey: "nav.modules", url: "/module", icon: "Grid", children: [] },
+  { id: "fallback-categories", name: "Categories", labelKey: "nav.categories", url: "/categories", icon: "Tag", children: [] },
+  { id: "fallback-cms", name: "CMS", labelKey: "nav.cms", url: "/cms", icon: "FileText", children: [] },
+  { id: "fallback-products", name: "Products", labelKey: "nav.products", url: "/products", icon: "Package", children: [] },
+  { id: "fallback-rewards", name: "Rewards", labelKey: "nav.rewards", url: "/rewards", icon: "Gift", children: [] },
 ];
 
 const CUSTOMER_MENU_ITEMS = [
-  { id: "customer-dashboard", name: "Dashboard", url: "/dashboard", icon: "Home", children: [] },
-  { id: "customer-purchases", name: "Purchases & Points", url: "/purchases", icon: "ShoppingBag", children: [] },
-  { id: "customer-rewards", name: "Rewards Catalog", url: "/rewards", icon: "Gift", children: [] },
-  { id: "customer-redemptions", name: "My Redemptions", url: "/redemptions", icon: "Award", children: [] },
-  { id: "customer-guides", name: "Program Info", url: "/guides", icon: "FileText", children: [] },
+  { id: "customer-dashboard", name: "Dashboard", labelKey: "nav.dashboard", url: "/dashboard", icon: "Home", children: [] },
+  { id: "customer-purchases", name: "Purchases & Points", labelKey: "nav.purchases_points", url: "/purchases", icon: "ShoppingBag", children: [] },
+  { id: "customer-rewards", name: "Rewards Catalog", labelKey: "nav.rewards_catalog", url: "/rewards", icon: "Gift", children: [] },
+  { id: "customer-redemptions", name: "My Redemptions", labelKey: "nav.my_redemptions", url: "/redemptions", icon: "Award", children: [] },
+  { id: "customer-guides", name: "Program Info", labelKey: "nav.program_info", url: "/guides", icon: "FileText", children: [] },
 ];
 
 const resolveMenuUrl = (rawUrl, pathname) => {
@@ -80,8 +81,10 @@ const renderIcon = (iconName) => {
 };
 
 const SimpleMenuItem = ({ mod, pathname, portalBase }) => {
+  const { t } = useTranslation();
   const targetUrl = resolveMenuUrl(mod.url, pathname);
   const dashboardUrl = `${portalBase}/dashboard`;
+  const label = mod.labelKey ? t(mod.labelKey, { defaultValue: mod.name }) : mod.name;
 
   return (
     <li className="nav-item">
@@ -94,7 +97,7 @@ const SimpleMenuItem = ({ mod, pathname, portalBase }) => {
         }
       >
         {renderIcon(mod.icon)}
-        <span>{mod.name}</span>
+        <span>{label}</span>
       </NavLink>
     </li>
   );

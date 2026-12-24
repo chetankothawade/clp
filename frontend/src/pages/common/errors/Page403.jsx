@@ -1,12 +1,14 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import ErrorPage from "./ErrorPage";
 
 function Page403() {
+  const { t } = useTranslation();
   return (
     <ErrorPage
       code={403}
-      heading="Page 403 | Forbidden"
-      message="Access Denied."
+      heading={t("errors.403_heading")}
+      message={t("errors.403_message")}
     />
   );
 }

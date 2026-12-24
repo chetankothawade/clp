@@ -3,6 +3,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Alert, Button, Form, InputGroup } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
 import authService from "../../../services/authService";
@@ -11,6 +12,7 @@ import { passwordPattern } from "../../../utils/helpers";
 import { getPortalBase, isAdminPath } from "../../../utils/portal";
 
 const ResetPassword = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { token: paramToken } = useParams();
@@ -69,16 +71,16 @@ const ResetPassword = () => {
   return (
     <AuthLayout
       isAdminPortal={isAdminPortal}
-      heroTitle="Set a New Password"
-      heroSubtitle="Choose a strong password to protect your loyalty points and account profile."
-      title="Create New Password"
-      subtitle="Enter a strong new password below"
+      heroTitle={t("auth.reset.hero_title")}
+      heroSubtitle={t("auth.reset.hero_subtitle")}
+      title={t("auth.reset.title")}
+      subtitle={t("auth.reset.subtitle")}
     >
       {!urlToken && (
         <Alert variant="warning" className="small mb-3">
-          No reset token detected in the URL. Paste your reset token below or{" "}
+          {t("auth.reset.missing_token_notice")}{" "}
           <Link to={`${portalBase}/forgot-password`} className="alert-link">
-            request a new reset link
+            {t("auth.reset.request_new_link")}
           </Link>
           .
         </Alert>
@@ -89,10 +91,10 @@ const ResetPassword = () => {
           <input type="hidden" {...register("token", { required: "Reset token is required" })} />
         ) : (
           <Form.Group className="mb-3" controlId="reset-token">
-            <Form.Label>Reset Token</Form.Label>
+            <Form.Label>{t("auth.reset.token_label")}</Form.Label>
             <Form.Control
               type="text"
-              placeholder="Paste your password reset token"
+              placeholder={t("auth.reset.token_placeholder")}
               isInvalid={!!errors.token}
               isValid={touchedFields.token && !errors.token}
               {...register("token", {
@@ -110,20 +112,20 @@ const ResetPassword = () => {
         )}
 
         <Form.Group className="mb-3" controlId="reset-password">
-          <Form.Label>New Password</Form.Label>
+          <Form.Label>{t("auth.reset.new_password")}</Form.Label>
           <InputGroup hasValidation>
             <Form.Control
               type={showPassword ? "text" : "password"}
-              placeholder="At least 8 chars with A-Z, a-z, 0-9"
+              placeholder={t("validation.password_pattern")}
               autoComplete="new-password"
               isInvalid={!!errors.password}
               isValid={touchedFields.password && !errors.password}
               onPaste={(e) => e.preventDefault()}
               {...register("password", {
-                required: "Password is required",
+                required: t("validation.password_required"),
                 pattern: {
                   value: passwordPattern,
-                  message: "Must be 8+ chars and include uppercase, lowercase, and a number",
+                  message: t("validation.password_pattern"),
                 },
               })}
             />
@@ -142,18 +144,18 @@ const ResetPassword = () => {
         </Form.Group>
 
         <Form.Group className="mb-3" controlId="reset-confirm-password">
-          <Form.Label>Confirm Password</Form.Label>
+          <Form.Label>{t("auth.reset.confirm_password")}</Form.Label>
           <InputGroup hasValidation>
             <Form.Control
               type={showConfirmPassword ? "text" : "password"}
-              placeholder="Confirm new password"
+              placeholder={t("placeholder.confirm_password")}
               autoComplete="new-password"
               isInvalid={!!errors.password_confirmation}
               isValid={touchedFields.password_confirmation && !errors.password_confirmation}
               onPaste={(e) => e.preventDefault()}
               {...register("password_confirmation", {
-                required: "Please confirm your password",
-                validate: (value) => value === passwordValue || "Passwords do not match",
+                required: t("validation.confirm_password_required"),
+                validate: (value) => value === passwordValue || t("validation.password_mismatch"),
               })}
             />
             <Button
@@ -178,15 +180,15 @@ const ResetPassword = () => {
             className="rounded-3 nack-btn-brand"
           >
             {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
-            Reset Password
+            {t("auth.reset.submit")}
           </Button>
         </div>
       </Form>
 
       <div className="text-center mt-4 pt-3 border-top small">
-        <span className="text-muted">Remember your password? </span>
+        <span className="text-muted">{t("auth.reset.remember_password")} </span>
         <Link to={`${portalBase}/login`} className="nack-link">
-          Sign In
+          {t("auth.reset.signin_link")}
         </Link>
       </div>
     </AuthLayout>

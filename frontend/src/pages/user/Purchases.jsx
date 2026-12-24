@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import {
   Badge,
   Button,
@@ -26,14 +27,10 @@ import {
   extractPagination,
   isApiSuccess,
 } from "../../utils/apiResponse";
-import { formatDisplayDate } from "../../utils/helpers";
-
-const formatCurrency = (value) => {
-  const num = Number(value);
-  return Number.isFinite(num) ? `₹${num.toFixed(2)}` : "₹0.00";
-};
+import { formatCurrency, formatDisplayDate } from "../../utils/helpers";
 
 const Purchases = () => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
   const [products, setProducts] = useState([]);
@@ -209,18 +206,18 @@ const Purchases = () => {
         <Col>
           <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-              <h4 className="mb-1">Purchases &amp; Earn Points</h4>
+              <h4 className="mb-1">{t("purchases.title")}</h4>
               <div className="text-muted small">
-                Record a product purchase to earn loyalty points and view your purchase history.
+                {t("purchases.subtitle")}
               </div>
             </div>
             <div className="d-flex align-items-center gap-2">
               <span className="badge badge-soft-success fs-6 px-3 py-2">
                 <i className="ri-coin-line me-1" />
-                Available: {availablePoints} pts
+                {t("purchases.available_badge", { points: availablePoints })}
               </span>
               <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
-                Browse Rewards
+                {t("purchases.browse_rewards")}
               </Button>
             </div>
           </div>
@@ -231,7 +228,7 @@ const Purchases = () => {
         <Col lg={12}>
           <Card className="shadow-sm">
             <Card.Header>
-              <h5 className="mb-0">Record Manual Purchase</h5>
+              <h5 className="mb-0">{t("purchases.record_heading")}</h5>
             </Card.Header>
             <Card.Body>
               <Form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -239,7 +236,7 @@ const Purchases = () => {
                   <Col md={5}>
                     <Form.Group controlId="purchase-product">
                       <Form.Label>
-                        Product <span className="text-danger">*</span>
+                        {t("purchases.product_label")} <span className="text-danger">*</span>
                       </Form.Label>
                       <Form.Select
                         isInvalid={!!errors.product_uuid}
@@ -248,7 +245,7 @@ const Purchases = () => {
                           onChange: () => setIdempotencyKey(createIdempotencyKey()),
                         })}
                       >
-                        <option value="">-- Select a product --</option>
+                        <option value="">{t("purchases.select_product")}</option>
                         {products.map((item) => (
                           <option key={item.uuid} value={item.uuid}>
                             {item.name} ({item.sku}) — {formatCurrency(item.price)} (+
@@ -265,7 +262,7 @@ const Purchases = () => {
                   <Col md={2}>
                     <Form.Group controlId="purchase-quantity">
                       <Form.Label>
-                        Quantity <span className="text-danger">*</span>
+                        {t("purchases.quantity_label")} <span className="text-danger">*</span>
                       </Form.Label>
                       <Form.Control
                         type="number"
@@ -294,11 +291,11 @@ const Purchases = () => {
                   <Col md={3}>
                     <div className="p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
                       <div>
-                        <div className="text-muted small">Estimated Total</div>
+                        <div className="text-muted small">{t("purchases.estimated_total")}</div>
                         <div className="fw-bold">{formatCurrency(preview.totalAmount)}</div>
                       </div>
                       <div className="text-end">
-                        <div className="text-muted small">Points Earned</div>
+                        <div className="text-muted small">{t("purchases.points_earned")}</div>
                         <div className="fw-bold text-success">+{preview.pointsEarned} pts</div>
                       </div>
                     </div>
@@ -313,12 +310,12 @@ const Purchases = () => {
                       {isSubmitting ? (
                         <>
                           <Spinner animation="border" size="sm" className="me-1" />
-                          Saving...
+                          {t("purchases.saving")}
                         </>
                       ) : (
                         <>
                           <i className="ri-add-circle-line me-1" />
-                          Record
+                          {t("purchases.record_button")}
                         </>
                       )}
                     </Button>
@@ -334,7 +331,7 @@ const Purchases = () => {
         <Col>
           <Card className="shadow-sm">
             <Card.Header>
-              <h5 className="mb-0">Purchase History</h5>
+              <h5 className="mb-0">{t("purchases.history_heading")}</h5>
             </Card.Header>
             <Card.Body>
               <div className="table-responsive table-card">
@@ -342,22 +339,22 @@ const Purchases = () => {
                   <thead className="table-light">
                     <tr>
                       <th style={{ width: "5%" }}>#</th>
-                      <th>Product</th>
-                      <th>Category</th>
-                      <th>Qty</th>
+                      <th>{t("purchases.product_label")}</th>
+                      <th>{t("products.category_label")}</th>
+                      <th>{t("purchases.quantity_label")}</th>
                       <th className="sort" onClick={() => handleSortByColumn("totalAmount")}>
-                        Total Amount {renderSortingIcon("totalAmount")}
+                        {t("purchases.estimated_total")} {renderSortingIcon("totalAmount")}
                       </th>
                       <th className="sort" onClick={() => handleSortByColumn("pointsEarned")}>
-                        Points Earned {renderSortingIcon("pointsEarned")}
+                        {t("purchases.points_earned")} {renderSortingIcon("pointsEarned")}
                       </th>
                       <th className="sort" onClick={() => handleSortByColumn("purchaseDate")}>
-                        Purchase Date {renderSortingIcon("purchaseDate")}
+                        {t("table.created")} {renderSortingIcon("purchaseDate")}
                       </th>
                       <th className="sort" onClick={() => handleSortByColumn("status")}>
-                        Status {renderSortingIcon("status")}
+                        {t("table.status")} {renderSortingIcon("status")}
                       </th>
-                      <th>Action</th>
+                      <th>{t("table.action")}</th>
                     </tr>
                   </thead>
 
@@ -365,7 +362,7 @@ const Purchases = () => {
                     {purchases.length === 0 ? (
                       <tr>
                         <td colSpan={9} className="text-center text-muted py-5">
-                          No purchases recorded yet.
+                          {t("purchases.empty")}
                         </td>
                       </tr>
                     ) : (
@@ -428,7 +425,7 @@ const Purchases = () => {
 
       <Modal show={!!selectedPurchase} onHide={() => setSelectedPurchase(null)} centered>
         <Modal.Header closeButton>
-          <Modal.Title className="fs-6 fw-bold">Purchase Details</Modal.Title>
+          <Modal.Title className="fs-6 fw-bold">{t("purchases.details_title")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {modalLoading ? (
@@ -484,7 +481,7 @@ const Purchases = () => {
         </Modal.Body>
         <Modal.Footer>
           <Button size="sm" variant="secondary" onClick={() => setSelectedPurchase(null)}>
-            Close
+            {t("button.close")}
           </Button>
         </Modal.Footer>
       </Modal>

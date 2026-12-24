@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import {
   Row,
   Col,
@@ -23,6 +24,7 @@ import { extractPagination, isApiSuccess } from "../../../utils/apiResponse";
 import { formatDisplayDate } from "../../../utils/helpers";
 
 const CategoryList = () => {
+  const { t } = useTranslation();
   const { parentId } = useParams();
   const navigate = useNavigate();
 
@@ -90,11 +92,11 @@ const CategoryList = () => {
 
   const deleteCategory = useCallback(async (uuid) => {
     const confirm = await Swal.fire({
-      title: "Are you sure?",
-      text: "This action cannot be undone!",
+      title: t("swal.confirm_title"),
+      text: t("swal.delete_text"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete!",
+      confirmButtonText: t("swal.confirm_delete"),
     });
 
     if (!confirm.isConfirmed) return;
@@ -108,16 +110,16 @@ const CategoryList = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to delete category");
     }
-  }, []);
+  }, [t]);
 
   const toggleStatus = useCallback(async (uuid, status) => {
     const next = status === "active" ? "inactive" : "active";
     const confirm = await Swal.fire({
-      title: "Are you sure?",
-      text: `Mark category as ${next}?`,
+      title: t("swal.confirm_title"),
+      text: t("swal.status_text", { status: next }),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes",
+      confirmButtonText: t("swal.confirm"),
     });
 
     if (!confirm.isConfirmed) return;
@@ -131,7 +133,7 @@ const CategoryList = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to update status");
     }
-  }, []);
+  }, [t]);
 
   return (
     <LayoutWrapper>
@@ -145,21 +147,21 @@ const CategoryList = () => {
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
                 <h4 className="mb-0">
-                  {parentId ? "Sub Categories" : "Categories"}
+                  {parentId ? t("categories.sub_title") : t("categories.title")}
                 </h4>
 
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     {parentId && (
                       <li className="breadcrumb-item">
-                        <Link to="/admin/categories">Categories</Link>
+                        <Link to="/admin/categories">{t("categories.title")}</Link>
                       </li>
                     )}
                     <li className="breadcrumb-item active">
-                      {parentId ? "Sub Categories" : "Categories"}
+                      {parentId ? t("categories.sub_title") : t("categories.title")}
                     </li>
                   </ol>
                 </div>
@@ -177,7 +179,7 @@ const CategoryList = () => {
                         <Form.Control
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Search..."
+                          placeholder={t("placeholder.search")}
                         />
                         <i className="ri-search-line search-icon" />
                       </div>
@@ -194,7 +196,7 @@ const CategoryList = () => {
                           className="btn btn-soft-success"
                         >
                           <i className="ri-add-line me-1 align-bottom" />
-                          {parentId ? "Add Sub Category" : "Add Category"}
+                          {parentId ? t("categories.add_sub") : t("categories.add")}
                         </Link>
                       )}
 
@@ -204,7 +206,7 @@ const CategoryList = () => {
                           onClick={() => navigate("/admin/categories")}
                         >
                           <i className="ri-arrow-go-back-line me-1" />
-                          Back
+                          {t("button.back")}
                         </Button>
                       )}
                     </Col>
@@ -218,8 +220,8 @@ const CategoryList = () => {
                         <tr>
                           <th style={{ width: "5%" }}>#</th>
                           {[
-                            { label: "Name", field: "name", width: "30%" },
-                            { label: "Created", field: "createdAt", width: "20%" },
+                            { label: t("table.name"), field: "name", width: "30%" },
+                            { label: t("table.created"), field: "createdAt", width: "20%" },
                           ].map((col) => (
                             <th
                               key={col.field}
@@ -230,9 +232,9 @@ const CategoryList = () => {
                               {col.label} {renderSortingIcon(col.field)}
                             </th>
                           ))}
-                          {!parentId && <th>Sub Categories</th>}
-                          <th>Status</th>
-                          <th>Action</th>
+                          {!parentId && <th>{t("categories.sub_count_header")}</th>}
+                          <th>{t("table.status")}</th>
+                          <th>{t("table.action")}</th>
                         </tr>
                       </thead>
 
@@ -240,7 +242,7 @@ const CategoryList = () => {
                         {categories.length === 0 ? (
                           <tr>
                             <td colSpan={parentId ? 5 : 6} className="text-center text-muted py-5">
-                              No categories found.
+                              {t("categories.empty")}
                             </td>
                           </tr>
                         ) : (

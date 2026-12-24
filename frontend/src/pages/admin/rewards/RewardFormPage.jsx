@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -21,6 +22,7 @@ const toDateString = (value) => {
 };
 
 const RewardFormPage = ({ mode = "create" }) => {
+  const { t } = useTranslation();
   const isEditMode = mode === "edit";
   const navigate = useNavigate();
   const { uuid } = useParams();
@@ -128,18 +130,18 @@ const RewardFormPage = ({ mode = "create" }) => {
             <Col>
               <div className="page-title-box d-sm-flex align-items-center justify-content-between">
                 <h4 className="mb-0">
-                  {isEditMode ? "Edit Reward" : "Create Reward"}
+                  {isEditMode ? t("rewards.edit_title") : t("rewards.create_title")}
                 </h4>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={cancelPath}>Rewards</Link>
+                      <Link to={cancelPath}>{t("rewards.title")}</Link>
                     </li>
                     <li className="breadcrumb-item active">
-                      {isEditMode ? "Edit" : "Create"}
+                      {isEditMode ? t("breadcrumb.edit") : t("breadcrumb.create")}
                     </li>
                   </ol>
                 </div>
@@ -157,11 +159,11 @@ const RewardFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "text",
                           name: "name",
-                          label: "Reward Name",
-                          placeholder: "Enter reward name",
+                          label: t("rewards.name_label"),
+                          placeholder: t("placeholder.name"),
                           col: { md: 6 },
                           rules: {
-                            required: "Reward name is required",
+                            required: t("validation.name_required"),
                             minLength: {
                               value: 2,
                               message: "Reward name must be at least 2 characters",
@@ -179,7 +181,7 @@ const RewardFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "text",
                           name: "reward_type",
-                          label: "Reward Type",
+                          label: t("rewards.type_label"),
                           placeholder: "e.g. voucher, gift, discount, cashback",
                           col: { md: 6 },
                           rules: {
@@ -197,7 +199,7 @@ const RewardFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "number",
                           name: "points_required",
-                          label: "Points Required",
+                          label: t("rewards.points_required_label"),
                           placeholder: "100",
                           step: "1",
                           min: "1",
@@ -224,7 +226,7 @@ const RewardFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "number",
                           name: "stock",
-                          label: "Stock",
+                          label: t("rewards.stock_label"),
                           placeholder: "0",
                           step: "1",
                           min: "0",
@@ -251,8 +253,8 @@ const RewardFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "date",
                           name: "expiry_date",
-                          label: "Expiry Date (Optional)",
-                          placeholder: "Select expiry date",
+                          label: t("rewards.expiry_label"),
+                          placeholder: t("rewards.expiry_col"),
                           col: { md: 4 },
                         }}
                         {...{ control, register, errors, touchedFields }}
@@ -262,8 +264,8 @@ const RewardFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "textarea",
                           name: "description",
-                          label: "Description",
-                          placeholder: "Optional reward description",
+                          label: t("rewards.description_label"),
+                          placeholder: t("rewards.description_label"),
                           col: 12,
                           rules: {
                             maxLength: {
@@ -286,12 +288,12 @@ const RewardFormPage = ({ mode = "create" }) => {
                         {isSubmitting ? (
                           <>
                             <Spinner animation="border" size="sm" className="me-2" />
-                            {isEditMode ? "Updating..." : "Creating..."}
+                            {isEditMode ? t("button.updating") : t("button.creating")}
                           </>
                         ) : isEditMode ? (
-                          "Update"
+                          t("button.update")
                         ) : (
-                          "Create"
+                          t("button.create")
                         )}
                       </Button>
 
@@ -300,7 +302,7 @@ const RewardFormPage = ({ mode = "create" }) => {
                         variant="secondary"
                         onClick={() => navigate(cancelPath)}
                       >
-                        Cancel
+                        {t("button.cancel")}
                       </Button>
                     </div>
                   </Card.Body>

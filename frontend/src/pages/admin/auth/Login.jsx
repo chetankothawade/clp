@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { Button, Form, InputGroup } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
 import { useAuthHandlers } from "../../../redux/authHelpers";
@@ -14,6 +15,7 @@ import { applyServerValidationErrors, isApiSuccess } from "../../../utils/apiRes
 import { getPortalBase, isAdminPath, isAdminRole } from "../../../utils/portal";
 
 const Login = () => {
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const { pathname } = useLocation();
@@ -54,7 +56,7 @@ const Login = () => {
         const { user, token } = result.data.data;
 
         if (isAdminPortal && !isAdminRole(user?.role)) {
-          toast.error("Access denied. Admin credentials are required for this portal.");
+          toast.error(t("auth.admin_access_required"));
           return;
         }
 
@@ -79,22 +81,22 @@ const Login = () => {
   return (
     <AuthLayout
       isAdminPortal={isAdminPortal}
-      heroTitle={isAdminPortal ? "Loyalty Program Control Center" : "Earn & Redeem with NACK"}
+      heroTitle={isAdminPortal ? t("auth.login.admin_hero_title") : t("auth.login.user_hero_title")}
       heroSubtitle={
         isAdminPortal
-          ? "Manage members, catalog products, loyalty rewards, CMS content, and role permissions."
-          : "Track your purchase points, monitor your available balance, and unlock exclusive rewards."
+          ? t("auth.login.admin_hero_subtitle")
+          : t("auth.login.user_hero_subtitle")
       }
-      title={isAdminPortal ? "Admin Sign In" : "Welcome Back"}
+      title={isAdminPortal ? t("auth.login.admin_title") : t("auth.login.user_title")}
       subtitle={
         isAdminPortal
-          ? "Sign in with your administrator credentials"
-          : "Sign in to view your loyalty points and rewards"
+          ? t("auth.login.admin_subtitle")
+          : t("auth.login.user_subtitle")
       }
     >
       <Form onSubmit={handleSubmit(onSubmit)} noValidate>
         <Form.Group className="mb-3" controlId="login-email">
-          <Form.Label>Email Address</Form.Label>
+          <Form.Label>{t("auth.login.email_label")}</Form.Label>
           <Form.Control
             type="email"
             placeholder="name@example.com"
@@ -102,10 +104,10 @@ const Login = () => {
             isInvalid={!!errors.email}
             isValid={touchedFields.email && !errors.email}
             {...register("email", {
-              required: "Email is required",
+              required: t("validation.email_required"),
               pattern: {
                 value: emailPattern,
-                message: "Please enter a valid email address",
+                message: t("validation.email_invalid_address"),
               },
             })}
           />
@@ -116,21 +118,21 @@ const Login = () => {
 
         <Form.Group className="mb-3" controlId="login-password">
           <div className="d-flex justify-content-between align-items-center mb-1">
-            <Form.Label className="mb-0">Password</Form.Label>
+            <Form.Label className="mb-0">{t("auth.login.password_label")}</Form.Label>
             <Link to={`${portalBase}/forgot-password`} className="nack-link small">
-              Forgot password?
+              {t("auth.login.forgot_link")}
             </Link>
           </div>
 
           <InputGroup hasValidation>
             <Form.Control
               type={showPassword ? "text" : "password"}
-              placeholder="Enter password"
+              placeholder={t("placeholder.password")}
               autoComplete="current-password"
               isInvalid={!!errors.password}
               isValid={touchedFields.password && !errors.password}
               {...register("password", {
-                required: "Password is required",
+                required: t("validation.password_required"),
               })}
             />
             <Button
@@ -151,7 +153,7 @@ const Login = () => {
           id="login-remember"
           {...register("remember")}
           type="checkbox"
-          label="Remember my email"
+          label={t("auth.login.remember_me")}
           className="mb-3"
         />
 
@@ -163,36 +165,36 @@ const Login = () => {
             className="rounded-3 nack-btn-brand"
           >
             {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
-            Sign In
+            {t("auth.login.submit")}
           </Button>
         </div>
       </Form>
 
       <div className="text-center mt-3 small text-muted d-flex align-items-center justify-content-center gap-1">
         <i className="ri-lock-2-line" />
-        <span>Protected by JWT & role-based access control</span>
+        <span>{t("auth.protected_jwt")}</span>
       </div>
 
       <div className="text-center mt-4 pt-3 border-top small">
         {isAdminPortal ? (
           <>
             <div className="text-muted mb-1">
-              Admin accounts are provisioned by your system administrator.
+              {t("auth.login.admin_provisioned_note")}
             </div>
             <Link to="/login" className="nack-link">
-              Customer Portal Sign In
+              {t("auth.login.customer_portal_link")}
             </Link>
           </>
         ) : (
           <>
             <div className="mb-2">
-              <span className="text-muted">New to NACK Rewards? </span>
+              <span className="text-muted">{t("auth.login.new_to_rewards")} </span>
               <Link to="/register" className="nack-link">
-                Create a loyalty account
+                {t("auth.login.create_account_link")}
               </Link>
             </div>
             <Link to="/admin/login" className="text-muted text-decoration-none">
-              Administrator Sign In <i className="ri-arrow-right-line align-middle" />
+              {t("auth.login.admin_console_link")} <i className="ri-arrow-right-line align-middle" />
             </Link>
           </>
         )}

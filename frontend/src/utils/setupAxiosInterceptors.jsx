@@ -1,6 +1,7 @@
 import axios from "axios";
 import toast from "react-hot-toast";
 import http from "./http";
+import i18n from "../i18n";
 import { logout, selectPortalAuth } from "../redux/authSlice";
 import { isAdminPath } from "./portal";
 
@@ -45,6 +46,11 @@ export const setupAxiosInterceptors = (store) => {
         config.headers.Authorization = `Bearer ${token}`;
       }
 
+      const activeLanguage = i18n?.resolvedLanguage || i18n?.language;
+      if (activeLanguage) {
+        config.headers["Accept-Language"] = activeLanguage;
+      }
+
       return config;
     },
     (error) => Promise.reject(error)
@@ -61,7 +67,7 @@ export const setupAxiosInterceptors = (store) => {
         const { status, data } = error.response;
 
         if (status === 401) {
-          showToastOnce(data?.message || "Session expired. Please login again.");
+          showToastOnce(data?.message || i18n.t("toast.session_expired"));
           const pathname = window.location.pathname;
           const isAdminPortal = isAdminPath(pathname);
           const state = store.getState();
@@ -74,12 +80,12 @@ export const setupAxiosInterceptors = (store) => {
             }
           }
         } else if (status === 403) {
-          showToastOnce(data?.message || "Forbidden. No access rights.");
+          showToastOnce(data?.message || i18n.t("toast.forbidden_access"));
         } else if (status >= 500) {
-          showToastOnce("Server error. Try again later.");
+          showToastOnce(i18n.t("toast.server_error"));
         }
       } else {
-        showToastOnce("Network error. Check your connection.");
+        showToastOnce(i18n.t("toast.network_error"));
       }
 
       return Promise.reject(error);

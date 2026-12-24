@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import {
   Row,
   Col,
@@ -23,6 +24,7 @@ import { extractPagination, isApiSuccess } from "../../../utils/apiResponse";
 import { formatDisplayDate } from "../../../utils/helpers";
 
 const RewardList = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -92,11 +94,11 @@ const RewardList = () => {
   const toggleStatus = useCallback(async (uuid, status) => {
     const next = status === "active" ? "inactive" : "active";
     const confirm = await Swal.fire({
-      title: "Are you sure?",
-      text: `Mark reward as ${next}?`,
+      title: t("swal.confirm_title"),
+      text: t("swal.status_text", { status: next }),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes",
+      confirmButtonText: t("swal.confirm"),
     });
 
     if (!confirm.isConfirmed) return;
@@ -110,7 +112,7 @@ const RewardList = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to update status");
     }
-  }, []);
+  }, [t]);
 
   return (
     <LayoutWrapper>
@@ -123,14 +125,14 @@ const RewardList = () => {
           <Row>
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">Rewards</h4>
+                <h4 className="mb-0">{t("rewards.title")}</h4>
 
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
-                    <li className="breadcrumb-item active">Rewards</li>
+                    <li className="breadcrumb-item active">{t("rewards.title")}</li>
                   </ol>
                 </div>
               </div>
@@ -147,7 +149,7 @@ const RewardList = () => {
                         <Form.Control
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Search by name or type..."
+                          placeholder={t("rewards.search_placeholder")}
                         />
                         <i className="ri-search-line search-icon" />
                       </div>
@@ -162,9 +164,9 @@ const RewardList = () => {
                         }}
                         aria-label="Filter rewards by status"
                       >
-                        <option value="">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="">{t("placeholder.all_statuses")}</option>
+                        <option value="active">{t("status.active")}</option>
+                        <option value="inactive">{t("status.inactive")}</option>
                       </Form.Select>
                     </Col>
 
@@ -172,7 +174,7 @@ const RewardList = () => {
                       {canCreate && (
                         <Link to="/admin/rewards/create" className="btn btn-soft-success">
                           <i className="ri-add-line me-1 align-bottom" />
-                          Add Reward
+                          {t("rewards.add")}
                         </Link>
                       )}
                     </Col>
@@ -186,12 +188,12 @@ const RewardList = () => {
                         <tr>
                           <th style={{ width: "5%" }}>#</th>
                           {[
-                            { label: "Name", field: "name" },
-                            { label: "Type", field: "rewardType" },
-                            { label: "Points Required", field: "pointsRequired" },
-                            { label: "Stock", field: "stock" },
-                            { label: "Expiry Date", field: "expiryDate" },
-                            { label: "Status", field: "status" },
+                            { label: t("table.name"), field: "name" },
+                            { label: t("rewards.type_label"), field: "rewardType" },
+                            { label: t("rewards.points_required_label"), field: "pointsRequired" },
+                            { label: t("rewards.stock_label"), field: "stock" },
+                            { label: t("rewards.expiry_col"), field: "expiryDate" },
+                            { label: t("table.status"), field: "status" },
                           ].map((col) => (
                             <th
                               key={col.field}
@@ -201,7 +203,7 @@ const RewardList = () => {
                               {col.label} {renderSortingIcon(col.field)}
                             </th>
                           ))}
-                          <th>Action</th>
+                          <th>{t("table.action")}</th>
                         </tr>
                       </thead>
 
@@ -209,7 +211,7 @@ const RewardList = () => {
                         {rewards.length === 0 ? (
                           <tr>
                             <td colSpan={8} className="text-center text-muted py-5">
-                              No rewards found.
+                              {t("rewards.empty")}
                             </td>
                           </tr>
                         ) : (
@@ -237,7 +239,7 @@ const RewardList = () => {
                                 </td>
                                 <td>{reward.stock ?? 0}</td>
                                 <td className="text-muted">
-                                  {expiryDate ? formatDisplayDate(expiryDate) : "No expiry"}
+                                  {expiryDate ? formatDisplayDate(expiryDate) : t("rewards.no_expiry")}
                                 </td>
                                 <td>
                                   <span

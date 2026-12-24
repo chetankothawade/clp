@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, Col, Row, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import { DashboardSkeleton } from "../../../components/Skeleton";
@@ -22,6 +23,7 @@ const EMPTY_ADMIN_SUMMARY = {
 };
 
 const Dashboard = () => {
+  const { t } = useTranslation();
   const { authUserName, authUserRole } = useAuthContext();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -33,7 +35,7 @@ const Dashboard = () => {
       setSummary(data);
     } catch (error) {
       if (error?.code === "ERR_CANCELED") return;
-      toast.error(error?.response?.data?.message || "Failed to load admin overview");
+      toast.error(error?.response?.data?.message || t("dashboard.admin.load_failed"));
     } finally {
       if (!signal?.aborted) {
         if (silent) {
@@ -43,7 +45,7 @@ const Dashboard = () => {
         }
       }
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -54,7 +56,7 @@ const Dashboard = () => {
       })
       .catch((error) => {
         if (error?.code === "ERR_CANCELED") return;
-        toast.error(error?.response?.data?.message || "Failed to load admin overview");
+        toast.error(error?.response?.data?.message || t("dashboard.admin.load_failed"));
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -63,44 +65,44 @@ const Dashboard = () => {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [t]);
 
   const kpiCards = useMemo(
     () => [
       {
-        label: "Total Users",
+        label: t("dashboard.admin.total_users"),
         value: summary.kpis.totalUsers,
-        hint: "Registered customer & admin accounts",
+        hint: t("dashboard.admin.total_users_hint"),
         variant: "primary",
         icon: "ri-team-line",
         to: "/admin/user",
       },
       {
-        label: "Navigation Modules",
+        label: t("dashboard.admin.navigation_modules"),
         value: summary.kpis.totalModules,
-        hint: "Configured portal modules",
+        hint: t("dashboard.admin.navigation_modules_hint"),
         variant: "info",
         icon: "ri-apps-2-line",
         to: "/admin/module",
       },
       {
-        label: "Catalog Products",
+        label: t("dashboard.admin.catalog_products"),
         value: summary.kpis.totalProducts,
-        hint: "Active & inactive loyalty products",
+        hint: t("dashboard.admin.catalog_products_hint"),
         variant: "success",
         icon: "ri-shopping-bag-3-line",
         to: "/admin/products",
       },
       {
-        label: "Loyalty Rewards",
+        label: t("dashboard.admin.loyalty_rewards"),
         value: summary.kpis.totalRewards,
-        hint: "Configured redemption rewards",
+        hint: t("dashboard.admin.loyalty_rewards_hint"),
         variant: "warning",
         icon: "ri-gift-line",
         to: "/admin/rewards",
       },
     ],
-    [summary.kpis]
+    [summary.kpis, t]
   );
 
   if (loading) {
@@ -119,16 +121,16 @@ const Dashboard = () => {
         <Col>
           <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-              <h4 className="mb-1">Admin Dashboard</h4>
+              <h4 className="mb-1">{t("dashboard.admin.title")}</h4>
               <div className="text-muted small">
-                Welcome back, {authUserName}. Customer Loyalty Program overview.
+                {t("dashboard.admin.welcome", { name: authUserName })}
               </div>
             </div>
 
             <div className="d-flex align-items-center gap-2">
               {authUserRole === "super_admin" && (
                 <Button as={Link} to="/admin/module/permission/role" size="sm" variant="outline-secondary">
-                  Role Access
+                  {t("dashboard.admin.role_access")}
                 </Button>
               )}
               <Button
@@ -140,7 +142,7 @@ const Dashboard = () => {
                   loadSummary({ silent: true });
                 }}
               >
-                {refreshing ? "Refreshing..." : "Refresh"}
+                {refreshing ? t("button.refreshing") : t("button.refresh")}
               </Button>
             </div>
           </div>
@@ -159,9 +161,9 @@ const Dashboard = () => {
         <Col xl={7}>
           <Card className="shadow-sm h-100">
             <Card.Header className="d-flex align-items-center justify-content-between">
-              <h5 className="mb-0">Recent Users</h5>
+              <h5 className="mb-0">{t("dashboard.admin.recent_users")}</h5>
               <Button as={Link} to="/admin/user" size="sm" className="btn-soft-primary">
-                View All
+                {t("button.view_all")}
               </Button>
             </Card.Header>
             <Card.Body className="p-0">
@@ -169,18 +171,18 @@ const Dashboard = () => {
                 <Table hover className="align-middle mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Role</th>
-                      <th>Status</th>
-                      <th>Created</th>
+                      <th>{t("table.name")}</th>
+                      <th>{t("table.email")}</th>
+                      <th>{t("table.role")}</th>
+                      <th>{t("table.status")}</th>
+                      <th>{t("table.created")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {summary.recentUsers.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="text-center text-muted py-4">
-                          No users found.
+                          {t("dashboard.admin.no_users")}
                         </td>
                       </tr>
                     ) : (
@@ -217,9 +219,9 @@ const Dashboard = () => {
         <Col xl={5}>
           <Card className="shadow-sm h-100">
             <Card.Header className="d-flex align-items-center justify-content-between">
-              <h5 className="mb-0">Rewards Catalog Snapshot</h5>
+              <h5 className="mb-0">{t("dashboard.admin.rewards_snapshot")}</h5>
               <Button as={Link} to="/admin/rewards" size="sm" className="btn-soft-primary">
-                View All
+                {t("button.view_all")}
               </Button>
             </Card.Header>
             <Card.Body className="p-0">
@@ -227,17 +229,17 @@ const Dashboard = () => {
                 <Table hover className="align-middle mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Reward</th>
-                      <th>Points</th>
-                      <th>Stock</th>
-                      <th>Status</th>
+                      <th>{t("rewards.title")}</th>
+                      <th>{t("rewards.points_required_label")}</th>
+                      <th>{t("rewards.stock_label")}</th>
+                      <th>{t("table.status")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {summary.recentRewards.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="text-center text-muted py-4">
-                          No rewards available.
+                          {t("dashboard.admin.no_rewards")}
                         </td>
                       </tr>
                     ) : (

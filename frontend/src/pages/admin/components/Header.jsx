@@ -2,6 +2,7 @@
 import React, { useCallback } from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { useAuthHandlers } from "../../../redux/authHelpers";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
@@ -11,6 +12,7 @@ import { formatString } from "../../../utils/helpers";
 import LightDark from "./LightDark";
 
 const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
+  const { t } = useTranslation();
   const { handleLogout } = useAuthHandlers();
 
   const {
@@ -82,7 +84,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
             <button
               onClick={toggleMenu}
               type="button"
-              aria-label="Toggle navigation menu"
+              aria-label={t("header.toggle_menu")}
               className="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger"
               id="topnav-hamburger-icon"
             >
@@ -126,14 +128,14 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
 
                 <Dropdown.Menu>
                   <h6 className="dropdown-header">
-                    Welcome {authUserName}!
+                    {t("header.welcome", { name: authUserName })}
                   </h6>
 
                   {/* Profile */}
                   {profilePath && (
                     <Dropdown.Item as={Link} to={profilePath}>
                       <i className="mdi mdi-account-circle text-muted fs-16 me-1" />
-                      Profile
+                      {t("header.profile")}
                     </Dropdown.Item>
                   )}
 
@@ -141,7 +143,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   {isAdminPortal && authUserRole === "super_admin" && (
                     <Dropdown.Item as={Link} to="/admin/module/permission">
                       <i className="mdi mdi-shield-key text-muted fs-16 me-1" />
-                      Module Access Permissions
+                      {t("header.module_permissions")}
                     </Dropdown.Item>
                   )}
 
@@ -149,7 +151,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   {isAdminPortal && authUserRole === "super_admin" && (
                     <Dropdown.Item as={Link} to="/admin/module/permission/role">
                       <i className="mdi mdi-shield-lock text-muted fs-16 me-1" />
-                      Role Module Access
+                      {t("header.role_module_access")}
                     </Dropdown.Item>
                   )}
 
@@ -158,7 +160,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   {/* Logout */}
                   <Dropdown.Item as="button" onClick={onLogout}>
                     <i className="mdi mdi-logout text-muted fs-16 me-1" />
-                    Logout
+                    {t("header.logout")}
                   </Dropdown.Item>
                 </Dropdown.Menu>
               </Dropdown>

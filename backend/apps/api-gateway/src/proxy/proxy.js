@@ -23,7 +23,7 @@ export function createProxy({ services, timeoutMs, readRetryCount, maxResponseBy
     }
 
     const headers = { "X-Request-Id": req.requestId };
-    for (const key of ["content-type", "authorization", "idempotency-key"]) {
+    for (const key of ["content-type", "authorization", "idempotency-key", "accept-language"]) {
       const value = req.get(key);
       if (value) headers[key] = value;
     }

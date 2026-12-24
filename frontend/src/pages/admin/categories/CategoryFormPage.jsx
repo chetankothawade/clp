@@ -7,6 +7,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -16,6 +17,7 @@ import categoryService from "../../../services/categoryService";
 import { applyServerValidationErrors, isApiSuccess } from "../../../utils/apiResponse";
 
 const CategoryFormPage = ({ mode = "create" }) => {
+  const { t } = useTranslation();
   const isEditMode = mode === "edit";
   const navigate = useNavigate();
   const { uuid } = useParams();
@@ -140,18 +142,18 @@ const CategoryFormPage = ({ mode = "create" }) => {
             <Col>
               <div className="page-title-box d-sm-flex align-items-center justify-content-between">
                 <h4 className="mb-0">
-                  {isEditMode ? "Edit Category" : "Create Category"}
+                  {isEditMode ? t("categories.edit_title") : t("categories.create_title")}
                 </h4>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={cancelPath}>Categories</Link>
+                      <Link to={cancelPath}>{t("categories.title")}</Link>
                     </li>
                     <li className="breadcrumb-item active">
-                      {isEditMode ? "Edit" : "Create"}
+                      {isEditMode ? t("breadcrumb.edit") : t("breadcrumb.create")}
                     </li>
                   </ol>
                 </div>
@@ -168,10 +170,10 @@ const CategoryFormPage = ({ mode = "create" }) => {
                       field={{
                         type: "text",
                         name: "name",
-                        label: "Category Name",
-                        placeholder: "Enter category name",
+                        label: t("categories.name_label"),
+                        placeholder: t("placeholder.name"),
                         rules: {
-                          required: "Category name is required",
+                          required: t("validation.name_required"),
                           minLength: {
                             value: 2,
                             message: "Category name must be at least 2 characters",
@@ -189,8 +191,8 @@ const CategoryFormPage = ({ mode = "create" }) => {
                       field={{
                         type: "select",
                         name: "parentId",
-                        label: "Parent Category (Optional)",
-                        placeholder: "None (Top-Level Category)",
+                        label: t("categories.parent_label"),
+                        placeholder: t("categories.top_level"),
                         disabled: !isEditMode && parentIdFromUrl > 0,
                         options: parentOptions,
                       }}
@@ -207,11 +209,11 @@ const CategoryFormPage = ({ mode = "create" }) => {
                         {isSubmitting && (
                           <Spinner as="span" size="sm" animation="border" className="me-1" />
                         )}
-                        {isEditMode ? "Save Changes" : "Submit"}
+                        {isEditMode ? t("button.save_changes") : t("button.submit")}
                       </Button>
 
                       <Button as={Link} to={cancelPath} variant="secondary">
-                        Cancel
+                        {t("button.cancel")}
                       </Button>
                     </div>
                   </Card.Body>

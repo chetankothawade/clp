@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import {
   Row,
   Col,
@@ -23,6 +24,7 @@ import { extractPagination, isApiSuccess } from "../../../utils/apiResponse";
 import { formatDisplayDate } from "../../../utils/helpers";
 
 const CmsList = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -89,11 +91,11 @@ const CmsList = () => {
 
   const deleteCms = useCallback(async (uuid) => {
     const confirm = await Swal.fire({
-      title: "Are you sure?",
-      text: "This action cannot be undone!",
+      title: t("swal.confirm_title"),
+      text: t("swal.delete_text"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete!",
+      confirmButtonText: t("swal.confirm_delete"),
     });
 
     if (!confirm.isConfirmed) return;
@@ -107,16 +109,16 @@ const CmsList = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to delete CMS page");
     }
-  }, []);
+  }, [t]);
 
   const toggleStatus = useCallback(async (uuid, status) => {
     const next = status === "active" ? "inactive" : "active";
     const confirm = await Swal.fire({
-      title: "Are you sure?",
-      text: `Mark CMS page as ${next}?`,
+      title: t("swal.confirm_title"),
+      text: t("swal.status_text", { status: next }),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes",
+      confirmButtonText: t("swal.confirm"),
     });
 
     if (!confirm.isConfirmed) return;
@@ -130,7 +132,7 @@ const CmsList = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to update status");
     }
-  }, []);
+  }, [t]);
 
   return (
     <LayoutWrapper>
@@ -143,14 +145,14 @@ const CmsList = () => {
           <Row>
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">CMS Pages</h4>
+                <h4 className="mb-0">{t("cms.title")}</h4>
 
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
-                    <li className="breadcrumb-item active">CMS Pages</li>
+                    <li className="breadcrumb-item active">{t("cms.title")}</li>
                   </ol>
                 </div>
               </div>
@@ -167,7 +169,7 @@ const CmsList = () => {
                         <Form.Control
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Search..."
+                          placeholder={t("placeholder.search")}
                         />
                         <i className="ri-search-line search-icon" />
                       </div>
@@ -177,7 +179,7 @@ const CmsList = () => {
                       {canCreate && (
                         <Link to="/admin/cms/create" className="btn btn-soft-success">
                           <i className="ri-add-line me-1 align-bottom" />
-                          Add CMS Page
+                          {t("cms.add")}
                         </Link>
                       )}
                     </Col>
@@ -191,9 +193,9 @@ const CmsList = () => {
                         <tr>
                           <th style={{ width: "5%" }}>#</th>
                           {[
-                            { label: "Title", field: "title", width: "35%" },
-                            { label: "Created", field: "createdAt", width: "20%" },
-                            { label: "Status", field: "status", width: "15%" },
+                            { label: t("cms.page_title_label"), field: "title", width: "35%" },
+                            { label: t("table.created"), field: "createdAt", width: "20%" },
+                            { label: t("table.status"), field: "status", width: "15%" },
                           ].map((col) => (
                             <th
                               key={col.field}
@@ -204,7 +206,7 @@ const CmsList = () => {
                               {col.label} {renderSortingIcon(col.field)}
                             </th>
                           ))}
-                          <th>Action</th>
+                          <th>{t("table.action")}</th>
                         </tr>
                       </thead>
 
@@ -212,7 +214,7 @@ const CmsList = () => {
                         {cmsPages.length === 0 ? (
                           <tr>
                             <td colSpan={5} className="text-center text-muted py-5">
-                              No CMS pages found.
+                              {t("cms.empty")}
                             </td>
                           </tr>
                         ) : (

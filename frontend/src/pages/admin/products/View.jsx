@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Table, Button, Badge } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import { SkeletonLayout, SkeletonDetails } from "../../../components/Skeleton";
 import productService from "../../../services/productService";
 import { isApiSuccess } from "../../../utils/apiResponse";
-import { formatDisplayDate } from "../../../utils/helpers";
+import { formatCurrency, formatDisplayDate } from "../../../utils/helpers";
 
 const ViewProduct = () => {
+  const { t } = useTranslation();
   const { uuid } = useParams();
   const [searchParams] = useSearchParams();
   const page = searchParams.get("page") || "1";
@@ -47,8 +49,8 @@ const ViewProduct = () => {
   const backPath = `/admin/products?page=${page}`;
   const formattedPrice =
     product?.price != null && Number.isFinite(Number(product.price))
-      ? `₹${Number(product.price).toFixed(2)}`
-      : "N/A";
+      ? formatCurrency(product.price)
+      : t("common.na");
 
   return (
     <LayoutWrapper>
@@ -61,16 +63,16 @@ const ViewProduct = () => {
           <Row className="mb-3">
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">View Product</h4>
+                <h4 className="mb-0">{t("products.view_title")}</h4>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={backPath}>Products</Link>
+                      <Link to={backPath}>{t("products.title")}</Link>
                     </li>
-                    <li className="breadcrumb-item active">View</li>
+                    <li className="breadcrumb-item active">{t("breadcrumb.view")}</li>
                   </ol>
                 </div>
               </div>
@@ -85,29 +87,29 @@ const ViewProduct = () => {
                     <Table bordered responsive className="mb-0">
                       <tbody>
                         <tr>
-                          <th style={{ width: "25%" }}>Name</th>
-                          <td>{product.name || "N/A"}</td>
+                          <th style={{ width: "25%" }}>{t("table.name")}</th>
+                          <td>{product.name || t("common.na")}</td>
                         </tr>
                         <tr>
-                          <th>SKU</th>
+                          <th>{t("products.sku_label")}</th>
                           <td>
-                            <code>{product.sku || "N/A"}</code>
+                            <code>{product.sku || t("common.na")}</code>
                           </td>
                         </tr>
                         <tr>
-                          <th>Category</th>
-                          <td>{product.category?.name || "N/A"}</td>
+                          <th>{t("products.category_label")}</th>
+                          <td>{product.category?.name || t("common.na")}</td>
                         </tr>
                         <tr>
-                          <th>Price</th>
+                          <th>{t("products.price_label")}</th>
                           <td>{formattedPrice}</td>
                         </tr>
                         <tr>
-                          <th>Loyalty Points</th>
+                          <th>{t("products.points_label")}</th>
                           <td>{product.loyalty_points ?? 0}</td>
                         </tr>
                         <tr>
-                          <th>Status</th>
+                          <th>{t("table.status")}</th>
                           <td>
                             <Badge bg={product.status === "active" ? "success" : "secondary"}>
                               {product.status}
@@ -115,22 +117,22 @@ const ViewProduct = () => {
                           </td>
                         </tr>
                         <tr>
-                          <th>Description</th>
-                          <td>{product.description || "N/A"}</td>
+                          <th>{t("products.description_label")}</th>
+                          <td>{product.description || t("common.na")}</td>
                         </tr>
                         <tr>
-                          <th>Created At</th>
+                          <th>{t("table.created_at")}</th>
                           <td>{formatDisplayDate(product.createdAt || product.created_at)}</td>
                         </tr>
                       </tbody>
                     </Table>
                   ) : (
-                    <div className="text-center text-muted py-4">Product not found.</div>
+                    <div className="text-center text-muted py-4">{t("products.not_found")}</div>
                   )}
 
                   <div className="mt-4 d-flex justify-content-end">
                     <Button variant="secondary" onClick={() => navigate(backPath)}>
-                      Back to List
+                      {t("button.back_to_list")}
                     </Button>
                   </div>
                 </Card.Body>

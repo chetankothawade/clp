@@ -1,4 +1,5 @@
 // src/utils/helpers.jsx
+import i18n from "../i18n";
 
 /**
  * PHONE HELPERS
@@ -38,16 +39,35 @@ export const formatString = (str = "") =>
 
 export const currentYear = new Date().getFullYear();
 
-export const formatDisplayDate = (value) => {
+export const formatDisplayDate = (value, locale) => {
   if (!value) return "-";
   try {
-    return new Intl.DateTimeFormat("en-IN", {
+    const resolvedLocale =
+      locale || i18n?.resolvedLanguage || i18n?.language || undefined;
+    return new Intl.DateTimeFormat(resolvedLocale, {
       day: "2-digit",
       month: "short",
       year: "numeric",
     }).format(new Date(value));
   } catch {
     return String(value);
+  }
+};
+
+export const formatCurrency = (value, currency = "INR", locale) => {
+  const num = Number(value);
+  const safeNum = Number.isFinite(num) ? num : 0;
+  try {
+    const resolvedLocale =
+      locale || i18n?.resolvedLanguage || i18n?.language || undefined;
+    return new Intl.NumberFormat(resolvedLocale, {
+      style: "currency",
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(safeNum);
+  } catch {
+    return safeNum.toFixed(2);
   }
 };
 

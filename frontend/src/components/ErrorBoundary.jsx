@@ -1,5 +1,6 @@
 import React from "react";
 import { Alert, Button, Container } from "react-bootstrap";
+import i18n from "../i18n";
 import { isAdminPath } from "../utils/portal";
 
 class ErrorBoundary extends React.Component {
@@ -11,7 +12,7 @@ class ErrorBoundary extends React.Component {
   static getDerivedStateFromError(error) {
     return {
       hasError: true,
-      errorMessage: error?.message || "Unexpected application error.",
+      errorMessage: error?.message || i18n.t("errors.generic"),
     };
   }
 
@@ -27,10 +28,10 @@ class ErrorBoundary extends React.Component {
       return (
         <Container className="py-5">
           <Alert variant="danger" className="shadow-sm">
-            <Alert.Heading>Something went wrong</Alert.Heading>
+            <Alert.Heading>{i18n.t("errors.generic")}</Alert.Heading>
             <p className="mb-3">{this.state.errorMessage}</p>
             <Button variant="primary" size="sm" onClick={this.handleReload}>
-              Return to Dashboard
+              {i18n.t("errors.return_dashboard")}
             </Button>
           </Alert>
         </Container>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -11,6 +12,7 @@ import cmsService from "../../../services/cmsService";
 import { applyServerValidationErrors, isApiSuccess } from "../../../utils/apiResponse";
 
 const CmsFormPage = ({ mode = "create" }) => {
+  const { t } = useTranslation();
   const isEditMode = mode === "edit";
   const navigate = useNavigate();
   const { uuid } = useParams();
@@ -104,18 +106,18 @@ const CmsFormPage = ({ mode = "create" }) => {
             <Col>
               <div className="page-title-box d-sm-flex align-items-center justify-content-between">
                 <h4 className="mb-0">
-                  {isEditMode ? "Edit CMS Page" : "Create CMS Page"}
+                  {isEditMode ? t("cms.edit_title") : t("cms.create_title")}
                 </h4>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={cancelPath}>CMS Pages</Link>
+                      <Link to={cancelPath}>{t("cms.title")}</Link>
                     </li>
                     <li className="breadcrumb-item active">
-                      {isEditMode ? "Edit" : "Create"}
+                      {isEditMode ? t("breadcrumb.edit") : t("breadcrumb.create")}
                     </li>
                   </ol>
                 </div>
@@ -132,8 +134,8 @@ const CmsFormPage = ({ mode = "create" }) => {
                       field={{
                         type: "text",
                         name: "title",
-                        label: "Title",
-                        placeholder: "Enter page title",
+                        label: t("cms.page_title_label"),
+                        placeholder: t("cms.page_title_label"),
                         rules: {
                           required: "Title is required",
                           minLength: {
@@ -153,7 +155,7 @@ const CmsFormPage = ({ mode = "create" }) => {
                       field={{
                         type: "editor",
                         name: "content",
-                        label: "Content",
+                        label: t("cms.content_label"),
                         rules: {
                           required: "Content is required",
                         },
@@ -171,12 +173,12 @@ const CmsFormPage = ({ mode = "create" }) => {
                         {isSubmitting ? (
                           <>
                             <Spinner animation="border" size="sm" className="me-2" />
-                            {isEditMode ? "Updating..." : "Creating..."}
+                            {isEditMode ? t("button.updating") : t("button.creating")}
                           </>
                         ) : isEditMode ? (
-                          "Update"
+                          t("button.update")
                         ) : (
-                          "Create"
+                          t("button.create")
                         )}
                       </Button>
 
@@ -185,7 +187,7 @@ const CmsFormPage = ({ mode = "create" }) => {
                         variant="secondary"
                         onClick={() => navigate(cancelPath)}
                       >
-                        Cancel
+                        {t("button.cancel")}
                       </Button>
                     </div>
                   </Card.Body>

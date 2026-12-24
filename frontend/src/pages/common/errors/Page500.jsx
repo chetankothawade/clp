@@ -1,12 +1,14 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import ErrorPage from "./ErrorPage";
 
 function Page500() {
+  const { t } = useTranslation();
   return (
     <ErrorPage
       code={500}
-      heading="Internal Server Error!"
-      message="Server Error 500. We're not exactly sure what happened, but our servers say something is wrong."
+      heading={t("errors.500_heading")}
+      message={t("errors.500_message")}
       imageSrc="/assets/images/error500.png"
       imageAlt="500"
       imageClassName="img-fluid error-500-img error-img"

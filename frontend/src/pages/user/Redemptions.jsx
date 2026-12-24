@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Badge, Button, Card, Col, Modal, Row, Spinner, Table } from "react-bootstrap";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
@@ -12,6 +13,7 @@ import { extractPagination, isApiSuccess } from "../../utils/apiResponse";
 import { formatDisplayDate } from "../../utils/helpers";
 
 const Redemptions = () => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [redemptions, setRedemptions] = useState([]);
   const [pagination, setPagination] = useState({
@@ -100,14 +102,14 @@ const Redemptions = () => {
             <Col>
               <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div>
-                  <h4 className="mb-1">My Redemptions</h4>
+                  <h4 className="mb-1">{t("redemptions.title")}</h4>
                   <div className="text-muted small">
-                    View rewards redeemed with your loyalty points.
+                    {t("redemptions.subtitle")}
                   </div>
                 </div>
                 <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
                   <i className="ri-gift-line me-1" />
-                  Browse Rewards
+                  {t("redemptions.browse_rewards")}
                 </Button>
               </div>
             </Col>
@@ -122,18 +124,18 @@ const Redemptions = () => {
                       <thead className="table-light">
                         <tr>
                           <th style={{ width: "5%" }}>#</th>
-                          <th>Reward</th>
-                          <th>Type</th>
+                          <th>{t("rewards.title")}</th>
+                          <th>{t("rewards.type_label")}</th>
                           <th className="sort" onClick={() => handleSortByColumn("pointsUsed")}>
-                            Points Used {renderSortingIcon("pointsUsed")}
+                            {t("rewards.points_required_label")} {renderSortingIcon("pointsUsed")}
                           </th>
                           <th className="sort" onClick={() => handleSortByColumn("redeemedAt")}>
-                            Redeemed At {renderSortingIcon("redeemedAt")}
+                            {t("table.created")} {renderSortingIcon("redeemedAt")}
                           </th>
                           <th className="sort" onClick={() => handleSortByColumn("status")}>
-                            Status {renderSortingIcon("status")}
+                            {t("table.status")} {renderSortingIcon("status")}
                           </th>
-                          <th>Action</th>
+                          <th>{t("table.action")}</th>
                         </tr>
                       </thead>
 
@@ -141,7 +143,7 @@ const Redemptions = () => {
                         {redemptions.length === 0 ? (
                           <tr>
                             <td colSpan={7} className="text-center text-muted py-5">
-                              No redemptions yet. Visit Rewards Catalog to redeem points!
+                              {t("redemptions.empty")}
                             </td>
                           </tr>
                         ) : (
@@ -203,7 +205,7 @@ const Redemptions = () => {
 
           <Modal show={!!selectedRedemption} onHide={() => setSelectedRedemption(null)} centered>
             <Modal.Header closeButton>
-              <Modal.Title className="fs-6 fw-bold">Redemption Details</Modal.Title>
+              <Modal.Title className="fs-6 fw-bold">{t("redemptions.details_title")}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
               {modalLoading ? (
@@ -257,7 +259,7 @@ const Redemptions = () => {
             </Modal.Body>
             <Modal.Footer>
               <Button size="sm" variant="secondary" onClick={() => setSelectedRedemption(null)}>
-                Close
+                {t("button.close")}
               </Button>
             </Modal.Footer>
           </Modal>

@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Card, Col, Row, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
 import { DashboardSkeleton } from "../../components/Skeleton";
 import { MetricCard } from "../../components/DashboardWidgets";
-import { formatDisplayDate } from "../../utils/helpers";
+import { formatCurrency, formatDisplayDate } from "../../utils/helpers";
 import dashboardService from "../../services/dashboardService";
 import { useAuthContext } from "../../redux/hooks/useAuthContext";
 
@@ -26,12 +27,8 @@ const EMPTY_CUSTOMER_DASHBOARD = {
   availableRewards: 0,
 };
 
-const formatCurrency = (value) => {
-  const num = Number(value);
-  return Number.isFinite(num) ? `₹${num.toFixed(2)}` : "₹0.00";
-};
-
 const UserDashboard = () => {
+  const { t } = useTranslation();
   const { authUserName } = useAuthContext();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -43,7 +40,7 @@ const UserDashboard = () => {
       setDashboard(response?.data?.data || EMPTY_CUSTOMER_DASHBOARD);
     } catch (error) {
       if (error?.code === "ERR_CANCELED") return;
-      toast.error(error?.response?.data?.message || "Failed to load loyalty overview");
+      toast.error(error?.response?.data?.message || t("dashboard.user.load_failed"));
     } finally {
       if (!signal?.aborted) {
         if (silent) {
@@ -53,7 +50,7 @@ const UserDashboard = () => {
         }
       }
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,7 +61,7 @@ const UserDashboard = () => {
       })
       .catch((error) => {
         if (error?.code === "ERR_CANCELED") return;
-        toast.error(error?.response?.data?.message || "Failed to load loyalty overview");
+        toast.error(error?.response?.data?.message || t("dashboard.user.load_failed"));
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -73,45 +70,50 @@ const UserDashboard = () => {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [t]);
 
   const kpiCards = useMemo(() => {
     const s = dashboard.summary || EMPTY_CUSTOMER_DASHBOARD.summary;
     return [
       {
-        label: "Available Points",
+        label: t("dashboard.user.available_points"),
         value: s.availablePoints,
-        hint: `${s.totalPointsEarned} earned / ${s.totalPointsRedeemed} redeemed`,
+        hint: t("dashboard.user.available_points_hint", {
+          earned: s.totalPointsEarned,
+          redeemed: s.totalPointsRedeemed,
+        }),
         variant: "success",
         icon: "ri-coin-line",
         to: "/rewards",
       },
       {
-        label: "Total Purchases",
+        label: t("dashboard.user.total_purchases"),
         value: s.totalPurchases,
-        hint: `Total spent ${formatCurrency(s.totalAmountSpent)}`,
+        hint: t("dashboard.user.total_spent_hint", {
+          amount: formatCurrency(s.totalAmountSpent),
+        }),
         variant: "primary",
         icon: "ri-shopping-bag-3-line",
         to: "/purchases",
       },
       {
-        label: "Rewards Redeemed",
+        label: t("dashboard.user.rewards_redeemed"),
         value: s.totalRewardsRedeemed,
-        hint: `${s.totalPointsRedeemed} points used`,
+        hint: t("dashboard.user.points_used_hint", { points: s.totalPointsRedeemed }),
         variant: "info",
         icon: "ri-award-line",
         to: "/redemptions",
       },
       {
-        label: "Available Rewards",
+        label: t("dashboard.user.available_rewards"),
         value: dashboard.availableRewards,
-        hint: "Rewards ready to redeem",
+        hint: t("dashboard.user.ready_to_redeem"),
         variant: "warning",
         icon: "ri-gift-line",
         to: "/rewards",
       },
     ];
-  }, [dashboard.availableRewards, dashboard.summary]);
+  }, [dashboard.availableRewards, dashboard.summary, t]);
 
   if (loading) {
     return (
@@ -129,20 +131,20 @@ const UserDashboard = () => {
         <Col>
           <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-              <h4 className="mb-1">Loyalty Dashboard</h4>
+              <h4 className="mb-1">{t("dashboard.user.title")}</h4>
               <div className="text-muted small">
-                Welcome back, {authUserName}. Track your points, purchases, and rewards.
+                {t("dashboard.user.welcome", { name: authUserName })}
               </div>
             </div>
 
             <div className="d-flex flex-wrap align-items-center gap-2">
               <Button as={Link} to="/purchases" size="sm" variant="outline-primary">
                 <i className="ri-add-line me-1" />
-                Earn Points
+                {t("dashboard.user.earn_points")}
               </Button>
               <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
                 <i className="ri-gift-line me-1" />
-                Redeem Rewards
+                {t("dashboard.user.redeem_rewards")}
               </Button>
               <Button
                 size="sm"
@@ -153,7 +155,7 @@ const UserDashboard = () => {
                   loadDashboard({ silent: true });
                 }}
               >
-                {refreshing ? "Refreshing..." : "Refresh"}
+                {refreshing ? t("button.refreshing") : t("button.refresh")}
               </Button>
             </div>
           </div>
@@ -172,9 +174,9 @@ const UserDashboard = () => {
         <Col xl={7}>
           <Card className="shadow-sm h-100">
             <Card.Header className="d-flex align-items-center justify-content-between">
-              <h5 className="mb-0">Recent Purchases</h5>
+              <h5 className="mb-0">{t("dashboard.user.recent_purchases")}</h5>
               <Button as={Link} to="/purchases" size="sm" className="btn-soft-primary">
-                View All
+                {t("button.view_all")}
               </Button>
             </Card.Header>
             <Card.Body className="p-0">
@@ -182,19 +184,19 @@ const UserDashboard = () => {
                 <Table hover className="align-middle mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Product</th>
-                      <th>Category</th>
-                      <th>Qty</th>
-                      <th>Amount</th>
-                      <th>Points</th>
-                      <th>Date</th>
+                      <th>{t("purchases.product_label")}</th>
+                      <th>{t("products.category_label")}</th>
+                      <th>{t("purchases.quantity_label")}</th>
+                      <th>{t("purchases.estimated_total")}</th>
+                      <th>{t("purchases.points_earned")}</th>
+                      <th>{t("table.created")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {dashboard.recentPurchases.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="text-center text-muted py-4">
-                          No purchases yet. Record a purchase to start earning points!
+                          {t("dashboard.user.no_purchases")}
                         </td>
                       </tr>
                     ) : (
@@ -223,9 +225,9 @@ const UserDashboard = () => {
         <Col xl={5}>
           <Card className="shadow-sm h-100">
             <Card.Header className="d-flex align-items-center justify-content-between">
-              <h5 className="mb-0">Recent Redemptions</h5>
+              <h5 className="mb-0">{t("dashboard.user.recent_redemptions")}</h5>
               <Button as={Link} to="/redemptions" size="sm" className="btn-soft-primary">
-                View All
+                {t("button.view_all")}
               </Button>
             </Card.Header>
             <Card.Body className="p-0">
@@ -233,17 +235,17 @@ const UserDashboard = () => {
                 <Table hover className="align-middle mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Reward</th>
-                      <th>Type</th>
-                      <th>Points Used</th>
-                      <th>Date</th>
+                      <th>{t("rewards.title")}</th>
+                      <th>{t("rewards.type_label")}</th>
+                      <th>{t("rewards.points_required_label")}</th>
+                      <th>{t("table.created")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {dashboard.recentRedemptions.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="text-center text-muted py-4">
-                          No redemptions yet.
+                          {t("dashboard.user.no_redemptions")}
                         </td>
                       </tr>
                     ) : (
@@ -274,24 +276,24 @@ const UserDashboard = () => {
         <Col lg={6}>
           <Card className="shadow-sm h-100">
             <Card.Header>
-              <h5 className="mb-0">Points Earned by Category</h5>
+              <h5 className="mb-0">{t("dashboard.user.points_by_category")}</h5>
             </Card.Header>
             <Card.Body className="p-0">
               <div className="table-responsive">
                 <Table hover className="align-middle mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Item Classification</th>
-                      <th>Purchases</th>
-                      <th>Spent</th>
-                      <th>Points Earned</th>
+                      <th>{t("products.category_label")}</th>
+                      <th>{t("dashboard.user.total_purchases")}</th>
+                      <th>{t("purchases.estimated_total")}</th>
+                      <th>{t("purchases.points_earned")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {dashboard.pointsByItemType.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="text-center text-muted py-4">
-                          No category activity yet.
+                          {t("dashboard.user.no_category_activity")}
                         </td>
                       </tr>
                     ) : (
@@ -318,23 +320,23 @@ const UserDashboard = () => {
         <Col lg={6}>
           <Card className="shadow-sm h-100">
             <Card.Header>
-              <h5 className="mb-0">Redemption Summary by Reward Type</h5>
+              <h5 className="mb-0">{t("dashboard.user.redemptions_by_type")}</h5>
             </Card.Header>
             <Card.Body className="p-0">
               <div className="table-responsive">
                 <Table hover className="align-middle mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Reward Type</th>
-                      <th>Redemptions</th>
-                      <th>Points Used</th>
+                      <th>{t("rewards.type_label")}</th>
+                      <th>{t("dashboard.user.rewards_redeemed")}</th>
+                      <th>{t("rewards.points_required_label")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {dashboard.redemptionsByType.length === 0 ? (
                       <tr>
                         <td colSpan={3} className="text-center text-muted py-4">
-                          No reward redemptions yet.
+                          {t("dashboard.user.no_redemption_activity")}
                         </td>
                       </tr>
                     ) : (

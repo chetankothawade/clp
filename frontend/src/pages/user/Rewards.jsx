@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Badge, Button, Card, Col, Form, Row, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
@@ -15,6 +16,7 @@ import { extractPagination, isApiSuccess } from "../../utils/apiResponse";
 import { formatDisplayDate } from "../../utils/helpers";
 
 const Rewards = () => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
   const [redeemingUuid, setRedeemingUuid] = useState(null);
@@ -75,11 +77,11 @@ const Rewards = () => {
     async (reward) => {
       const pointsRequired = reward.pointsRequired ?? reward.points_required ?? 0;
       const confirm = await Swal.fire({
-        title: "Redeem Reward?",
-        text: `Redeem "${reward.name}" using ${pointsRequired} loyalty points?`,
+        title: t("rewards.confirm_redeem_title"),
+        text: t("rewards.confirm_redeem_text", { name: reward.name, points: pointsRequired }),
         icon: "question",
         showCancelButton: true,
-        confirmButtonText: "Yes, Redeem",
+        confirmButtonText: t("rewards.confirm_redeem_button"),
       });
 
       if (!confirm.isConfirmed) return;
@@ -88,7 +90,7 @@ const Rewards = () => {
       try {
         const response = await redemptionService.create({ reward_uuid: reward.uuid });
         if (isApiSuccess(response)) {
-          toast.success(`Successfully redeemed "${reward.name}"!`);
+          toast.success(t("rewards.redeem_success", { name: reward.name }));
           setReloadKey((k) => k + 1);
         }
       } catch (error) {
@@ -97,7 +99,7 @@ const Rewards = () => {
         setRedeemingUuid(null);
       }
     },
-    []
+    [t]
   );
 
   if (loading) {
@@ -116,19 +118,19 @@ const Rewards = () => {
         <Col>
           <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-              <h4 className="mb-1">Rewards Catalog</h4>
+              <h4 className="mb-1">{t("rewards.catalog_title")}</h4>
               <div className="text-muted small">
-                Redeem your earned loyalty points for available rewards.
+                {t("rewards.catalog_subtitle")}
               </div>
             </div>
 
             <div className="d-flex flex-wrap align-items-center gap-2">
               <span className="badge badge-soft-success fs-6 px-3 py-2">
                 <i className="ri-coin-line me-1" />
-                Available Points: {availablePoints}
+                {t("purchases.available_badge", { points: availablePoints })}
               </span>
               <Button as={Link} to="/redemptions" size="sm" variant="outline-primary">
-                My Redemptions
+                {t("nav.my_redemptions")}
               </Button>
             </div>
           </div>
@@ -141,7 +143,7 @@ const Rewards = () => {
             <Form.Control
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search rewards by name or type..."
+              placeholder={t("rewards.search_placeholder")}
             />
             <i className="ri-search-line search-icon" />
           </div>
@@ -151,7 +153,7 @@ const Rewards = () => {
       {rewards.length === 0 ? (
         <Card className="shadow-sm">
           <Card.Body className="text-center text-muted py-5">
-            No rewards are currently available to redeem.
+            {t("rewards.catalog_empty")}
           </Card.Body>
         </Card>
       ) : (
@@ -185,11 +187,11 @@ const Rewards = () => {
                     <div className="d-flex justify-content-between text-muted small mb-3 pt-2 border-top">
                       <span>
                         <i className="ri-stack-line me-1" />
-                        Stock: {reward.stock ?? 0}
+                        {t("rewards.stock_label")}: {reward.stock ?? 0}
                       </span>
                       <span>
                         <i className="ri-calendar-line me-1" />
-                        {expiryDate ? `Expires ${formatDisplayDate(expiryDate)}` : "No expiry"}
+                        {expiryDate ? formatDisplayDate(expiryDate) : t("rewards.no_expiry")}
                       </span>
                     </div>
 
@@ -203,15 +205,15 @@ const Rewards = () => {
                         {isRedeeming ? (
                           <>
                             <Spinner animation="border" size="sm" className="me-2" />
-                            Redeeming...
+                            {t("rewards.redeeming")}
                           </>
                         ) : canAfford ? (
                           <>
                             <i className="ri-gift-line me-1" />
-                            Redeem Reward
+                            {t("rewards.redeem_button")}
                           </>
                         ) : (
-                          `Need ${deficit} more pts`
+                          t("rewards.need_more_points", { count: deficit })
                         )}
                       </Button>
                     </div>

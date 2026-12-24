@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Button, Form } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
 import authService from "../../../services/authService";
@@ -11,6 +12,7 @@ import { emailPattern } from "../../../utils/helpers";
 import { getPortalBase, isAdminPath } from "../../../utils/portal";
 
 const ForgotPassword = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isAdminPortal = isAdminPath(pathname);
@@ -45,14 +47,14 @@ const ForgotPassword = () => {
   return (
     <AuthLayout
       isAdminPortal={isAdminPortal}
-      heroTitle="Recover Your Account"
-      heroSubtitle="Enter your registered email and we will send a time-limited password reset link."
-      title="Forgot Password"
-      subtitle="Reset links remain valid for 15 minutes"
+      heroTitle={t("auth.forgot.hero_title")}
+      heroSubtitle={t("auth.forgot.hero_subtitle")}
+      title={t("auth.forgot.title")}
+      subtitle={t("auth.forgot.subtitle")}
     >
       <Form onSubmit={handleSubmit(onSubmit)} noValidate>
         <Form.Group className="mb-3" controlId="forgot-email">
-          <Form.Label>Email Address</Form.Label>
+          <Form.Label>{t("auth.forgot.email")}</Form.Label>
           <Form.Control
             type="email"
             placeholder="name@example.com"
@@ -60,10 +62,10 @@ const ForgotPassword = () => {
             isInvalid={!!errors.email}
             isValid={touchedFields.email && !errors.email}
             {...register("email", {
-              required: "Email is required",
+              required: t("validation.email_required"),
               pattern: {
                 value: emailPattern,
-                message: "Please enter a valid email address",
+                message: t("validation.email_invalid_address"),
               },
             })}
           />
@@ -80,15 +82,15 @@ const ForgotPassword = () => {
             className="rounded-3 nack-btn-brand"
           >
             {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
-            Send Reset Link
+            {t("auth.forgot.submit")}
           </Button>
         </div>
       </Form>
 
       <div className="text-center mt-4 pt-3 border-top small">
-        <span className="text-muted">Remember your password? </span>
+        <span className="text-muted">{t("auth.forgot.remember_password")} </span>
         <Link to={`${portalBase}/login`} className="nack-link">
-          Sign In
+          {t("auth.forgot.signin_link")}
         </Link>
       </div>
     </AuthLayout>

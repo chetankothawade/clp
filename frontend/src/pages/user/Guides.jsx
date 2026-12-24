@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Card, Col, ListGroup, Row, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
@@ -9,6 +10,7 @@ import { isApiSuccess } from "../../utils/apiResponse";
 import { formatDisplayDate, sanitizeHtmlContent } from "../../utils/helpers";
 
 const Guides = () => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [pages, setPages] = useState([]);
   const [selectedUuid, setSelectedUuid] = useState(null);
@@ -88,9 +90,9 @@ const Guides = () => {
           <Row className="mb-3">
             <Col>
               <div className="page-title-box">
-                <h4 className="mb-1">Program Info &amp; Guides</h4>
+                <h4 className="mb-1">{t("guides.title")}</h4>
                 <div className="text-muted small">
-                  Read loyalty program rules, FAQs, and published guides.
+                  {t("guides.subtitle")}
                 </div>
               </div>
             </Col>
@@ -99,7 +101,7 @@ const Guides = () => {
           {pages.length === 0 ? (
             <Card className="shadow-sm">
               <Card.Body className="text-center text-muted py-5">
-                No program guides have been published yet.
+                {t("guides.empty")}
               </Card.Body>
             </Card>
           ) : (
@@ -107,7 +109,7 @@ const Guides = () => {
               <Col md={4} lg={3}>
                 <Card className="shadow-sm">
                   <Card.Header>
-                    <h6 className="mb-0">Topics</h6>
+                    <h6 className="mb-0">{t("guides.topics")}</h6>
                   </Card.Header>
                   <ListGroup variant="flush">
                     {pages.map((item) => (
@@ -145,11 +147,11 @@ const Guides = () => {
                             dangerouslySetInnerHTML={{ __html: safeHtml }}
                           />
                         ) : (
-                          <p className="text-muted mb-0">No content available.</p>
+                          <p className="text-muted mb-0">{t("cms.no_content")}</p>
                         )}
                       </>
                     ) : (
-                      <p className="text-muted mb-0">Select a topic to read.</p>
+                      <p className="text-muted mb-0">{t("guides.select_topic")}</p>
                     )}
                   </Card.Body>
                 </Card>

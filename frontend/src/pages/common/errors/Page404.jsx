@@ -1,14 +1,16 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import ErrorPage from "./ErrorPage";
 
 function Page404() {
+  const { t } = useTranslation();
   return (
     <ErrorPage
       code={404}
-      heading="Sorry, Page not Found"
-      message="The page you are looking for is not available!"
+      heading={t("errors.404_heading")}
+      message={t("errors.404_message")}
       imageSrc="/assets/images/error400-cover.png"
-      imageAlt="Page not found"
+      imageAlt={t("errors.404_heading")}
     />
   );
 }

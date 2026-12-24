@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Table, Button, Badge } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -10,6 +11,7 @@ import { isApiSuccess } from "../../../utils/apiResponse";
 import { formatDisplayDate, sanitizeHtmlContent } from "../../../utils/helpers";
 
 const ViewCms = () => {
+  const { t } = useTranslation();
   const { uuid } = useParams();
   const [searchParams] = useSearchParams();
   const page = searchParams.get("page") || "1";
@@ -58,16 +60,16 @@ const ViewCms = () => {
           <Row className="mb-3">
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">View CMS Page</h4>
+                <h4 className="mb-0">{t("cms.view_title")}</h4>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={backPath}>CMS Pages</Link>
+                      <Link to={backPath}>{t("cms.title")}</Link>
                     </li>
-                    <li className="breadcrumb-item active">View</li>
+                    <li className="breadcrumb-item active">{t("breadcrumb.view")}</li>
                   </ol>
                 </div>
               </div>
@@ -82,11 +84,11 @@ const ViewCms = () => {
                     <Table bordered responsive className="mb-0">
                       <tbody>
                         <tr>
-                          <th style={{ width: "20%" }}>Title</th>
-                          <td>{cms.title || "N/A"}</td>
+                          <th style={{ width: "20%" }}>{t("cms.page_title_label")}</th>
+                          <td>{cms.title || t("common.na")}</td>
                         </tr>
                         <tr>
-                          <th>Status</th>
+                          <th>{t("table.status")}</th>
                           <td>
                             <Badge bg={cms.status === "active" ? "success" : "secondary"}>
                               {cms.status}
@@ -94,11 +96,11 @@ const ViewCms = () => {
                           </td>
                         </tr>
                         <tr>
-                          <th>Created At</th>
+                          <th>{t("table.created_at")}</th>
                           <td>{formatDisplayDate(cms.createdAt || cms.created_at)}</td>
                         </tr>
                         <tr>
-                          <th>Content</th>
+                          <th>{t("cms.content_label")}</th>
                           <td>
                             {safeHtml ? (
                               <div
@@ -106,19 +108,19 @@ const ViewCms = () => {
                                 dangerouslySetInnerHTML={{ __html: safeHtml }}
                               />
                             ) : (
-                              <span className="text-muted">No content available.</span>
+                              <span className="text-muted">{t("cms.no_content")}</span>
                             )}
                           </td>
                         </tr>
                       </tbody>
                     </Table>
                   ) : (
-                    <div className="text-center text-muted py-4">CMS page not found.</div>
+                    <div className="text-center text-muted py-4">{t("cms.not_found")}</div>
                   )}
 
                   <div className="mt-4 d-flex justify-content-end">
                     <Button variant="secondary" onClick={() => navigate(backPath)}>
-                      Back to List
+                      {t("button.back_to_list")}
                     </Button>
                   </div>
                 </Card.Body>

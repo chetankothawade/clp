@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getPortalBase } from "../../../utils/portal";
 
 function ErrorPage({
@@ -10,6 +11,7 @@ function ErrorPage({
   imageAlt,
   imageClassName = "img-fluid",
 }) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const homePath = `${getPortalBase(pathname)}/dashboard`;
 
@@ -39,7 +41,7 @@ function ErrorPage({
                 )}
                 <Link to={homePath} className="btn btn-primary w-sm">
                   <i className="mdi mdi-home me-1" />
-                  Back to home
+                  {t("errors.back_to_home")}
                 </Link>
               </div>
             </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -12,6 +13,7 @@ import categoryService from "../../../services/categoryService";
 import { applyServerValidationErrors, isApiSuccess } from "../../../utils/apiResponse";
 
 const ProductFormPage = ({ mode = "create" }) => {
+  const { t } = useTranslation();
   const isEditMode = mode === "edit";
   const navigate = useNavigate();
   const { uuid } = useParams();
@@ -152,18 +154,18 @@ const ProductFormPage = ({ mode = "create" }) => {
             <Col>
               <div className="page-title-box d-sm-flex align-items-center justify-content-between">
                 <h4 className="mb-0">
-                  {isEditMode ? "Edit Product" : "Create Product"}
+                  {isEditMode ? t("products.edit_title") : t("products.create_title")}
                 </h4>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={cancelPath}>Products</Link>
+                      <Link to={cancelPath}>{t("products.title")}</Link>
                     </li>
                     <li className="breadcrumb-item active">
-                      {isEditMode ? "Edit" : "Create"}
+                      {isEditMode ? t("breadcrumb.edit") : t("breadcrumb.create")}
                     </li>
                   </ol>
                 </div>
@@ -181,11 +183,11 @@ const ProductFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "text",
                           name: "name",
-                          label: "Product Name",
-                          placeholder: "Enter product name",
+                          label: t("products.name_label"),
+                          placeholder: t("placeholder.name"),
                           col: { md: 6 },
                           rules: {
-                            required: "Product name is required",
+                            required: t("validation.name_required"),
                             minLength: {
                               value: 2,
                               message: "Product name must be at least 2 characters",
@@ -203,7 +205,7 @@ const ProductFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "text",
                           name: "sku",
-                          label: "SKU",
+                          label: t("products.sku_label"),
                           placeholder: "e.g. LOYALTY-COFFEE-01",
                           col: { md: 6 },
                           rules: {
@@ -221,8 +223,8 @@ const ProductFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "select",
                           name: "category_id",
-                          label: "Category",
-                          placeholder: "-- Select Category --",
+                          label: t("products.category_label"),
+                          placeholder: t("placeholder.select"),
                           col: { md: 4 },
                           options: categoryOptions,
                           rules: {
@@ -236,7 +238,7 @@ const ProductFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "number",
                           name: "price",
-                          label: "Price",
+                          label: t("products.price_label"),
                           placeholder: "0.00",
                           step: "0.01",
                           min: "0.01",
@@ -263,7 +265,7 @@ const ProductFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "number",
                           name: "loyalty_points",
-                          label: "Loyalty Points",
+                          label: t("products.points_label"),
                           placeholder: "0",
                           step: "1",
                           min: "0",
@@ -290,8 +292,8 @@ const ProductFormPage = ({ mode = "create" }) => {
                         field={{
                           type: "textarea",
                           name: "description",
-                          label: "Description",
-                          placeholder: "Optional product description",
+                          label: t("products.description_label"),
+                          placeholder: t("products.description_label"),
                           col: 12,
                           rules: {
                             maxLength: {
@@ -314,12 +316,12 @@ const ProductFormPage = ({ mode = "create" }) => {
                         {isSubmitting ? (
                           <>
                             <Spinner animation="border" size="sm" className="me-2" />
-                            {isEditMode ? "Updating..." : "Creating..."}
+                            {isEditMode ? t("button.updating") : t("button.creating")}
                           </>
                         ) : isEditMode ? (
-                          "Update"
+                          t("button.update")
                         ) : (
-                          "Create"
+                          t("button.create")
                         )}
                       </Button>
 
@@ -328,7 +330,7 @@ const ProductFormPage = ({ mode = "create" }) => {
                         variant="secondary"
                         onClick={() => navigate(cancelPath)}
                       >
-                        Cancel
+                        {t("button.cancel")}
                       </Button>
                     </div>
                   </Card.Body>

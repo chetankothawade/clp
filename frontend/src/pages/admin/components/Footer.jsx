@@ -1,21 +1,23 @@
 // src/components/Footer.jsx
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const { t } = useTranslation();
+  const year = new Date().getFullYear();
+  const site = import.meta.env.VITE_SITE_NAME || "Customer Loyalty Program";
+
   return (
     <footer className="footer">
       <div className="container-fluid">
         <div className="row align-items-center">
-
           <div className="col-sm-6">
-            © Copyrights {currentYear} {import.meta.env.VITE_SITE_NAME || "SCIP"}. All rights reserved.
+            {t("footer.copyright", { year, site })}
           </div>
 
           <div className="col-sm-6 text-end d-none d-sm-block">
-            Design &amp; Developed by {import.meta.env.VITE_SITE_NAME || "SCIP"}
+            {t("footer.developed_by", { site })}
           </div>
-
         </div>
       </div>
     </footer>

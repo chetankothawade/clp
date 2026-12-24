@@ -1,5 +1,6 @@
 import React from "react";
 import ReactPaginate from "react-paginate";
+import { useTranslation } from "react-i18next";
 
 const PaginateComponent =
   typeof ReactPaginate === "function" ? ReactPaginate : ReactPaginate?.default;
@@ -11,12 +12,13 @@ const PaginateComponent =
  * @param {function} handlePageClick - callback from hook
  */
 function Pagination({ totalPages, page, handlePageClick }) {
+  const { t } = useTranslation();
   if (totalPages <= 1 || !PaginateComponent) return null;
 
   return (
     <PaginateComponent
-      previousLabel={"← Previous"}
-      nextLabel={"Next →"}
+      previousLabel={t("pagination.previous")}
+      nextLabel={t("pagination.next")}
       breakLabel={"..."}
       pageCount={totalPages}
       marginPagesDisplayed={2}

@@ -1,18 +1,7 @@
 import React from "react";
 import { Card, Col, Container, Row } from "react-bootstrap";
 import { motion } from "framer-motion";
-
-const CUSTOMER_HIGHLIGHTS = [
-  { icon: "ri-coin-line", label: "Earn Points" },
-  { icon: "ri-line-chart-line", label: "Track Balance" },
-  { icon: "ri-gift-line", label: "Redeem Rewards" },
-];
-
-const ADMIN_HIGHLIGHTS = [
-  { icon: "ri-shield-check-line", label: "Role-Based Access" },
-  { icon: "ri-store-2-line", label: "Catalog & Rewards" },
-  { icon: "ri-lock-2-line", label: "Audited Security" },
-];
+import { useTranslation } from "react-i18next";
 
 const LoyaltyHeroIllustration = ({ isAdminPortal }) => (
   <svg width="290" height="190" viewBox="0 0 290 190" aria-hidden="true">
@@ -90,7 +79,18 @@ const AuthLayout = ({
   maxWidth = "470px",
   children,
 }) => {
-  const highlights = isAdminPortal ? ADMIN_HIGHLIGHTS : CUSTOMER_HIGHLIGHTS;
+  const { t } = useTranslation();
+  const highlights = isAdminPortal
+    ? [
+        { icon: "ri-shield-check-line", label: t("auth.loyalty_program") },
+        { icon: "ri-store-2-line", label: t("nav.products") },
+        { icon: "ri-lock-2-line", label: t("auth.admin_console") },
+      ]
+    : [
+        { icon: "ri-coin-line", label: t("auth.success.earn_points") },
+        { icon: "ri-line-chart-line", label: t("auth.success.track_balance") },
+        { icon: "ri-gift-line", label: t("auth.success.redeem_rewards") },
+      ];
 
   return (
     <div className="nack-auth-shell min-vh-100">
@@ -110,7 +110,7 @@ const AuthLayout = ({
               <div className="mb-4">
                 <span className="nack-auth-badge">
                   <i className={isAdminPortal ? "ri-admin-line" : "ri-award-line"} />
-                  {isAdminPortal ? "NACK Admin Console" : "NACK Loyalty Program"}
+                  {isAdminPortal ? t("auth.admin_console") : t("auth.loyalty_program")}
                 </span>
               </div>
 
@@ -163,7 +163,7 @@ const AuthLayout = ({
                             isAdminPortal ? "ri-shield-user-line" : "ri-vip-crown-line"
                           }
                         />
-                        {isAdminPortal ? "Administrator Portal" : "Customer Loyalty Portal"}
+                        {isAdminPortal ? t("auth.admin_portal") : t("auth.customer_portal")}
                       </span>
                     </div>
 

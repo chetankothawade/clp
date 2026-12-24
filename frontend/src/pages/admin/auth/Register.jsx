@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Alert, Button, Col, Form, InputGroup, Modal, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
 import authService from "../../../services/authService";
@@ -13,6 +14,7 @@ import { getPortalBase, isAdminPath } from "../../../utils/portal";
 const PHONE_REGEX = /^[0-9+\-() ]*$/;
 
 const Register = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isAdminPortal = isAdminPath(pathname);
@@ -47,24 +49,24 @@ const Register = () => {
     return (
       <AuthLayout
         isAdminPortal
-        heroTitle="Administrator Access"
-        heroSubtitle="Administrator roles are managed centrally for catalog, rewards, and security governance."
-        title="Admin Registration Restricted"
-        subtitle="Self-registration is available only for Customer Loyalty members"
+        heroTitle={t("auth.register.admin_restricted_hero_title")}
+        heroSubtitle={t("auth.register.admin_restricted_hero_subtitle")}
+        title={t("auth.register.admin_restricted_title")}
+        subtitle={t("auth.register.admin_restricted_subtitle")}
       >
         <Alert variant="warning" className="mb-4">
-          <div className="fw-semibold mb-1">Administrator Provisioning Required</div>
+          <div className="fw-semibold mb-1">{t("auth.register.admin_restricted_alert_title")}</div>
           <div className="small mb-0">
-            New admin accounts must be created by an existing Super Admin from the Users module.
+            {t("auth.register.admin_restricted_alert_body")}
           </div>
         </Alert>
 
         <div className="d-grid gap-2">
           <Button as={Link} to="/admin/login" size="lg" className="rounded-3 nack-btn-brand">
-            Go to Admin Sign In
+            {t("auth.register.go_admin_signin")}
           </Button>
           <Button as={Link} to="/register" variant="outline-secondary" className="rounded-3">
-            Join as Customer Member
+            {t("auth.register.join_customer")}
           </Button>
         </div>
       </AuthLayout>
@@ -104,25 +106,25 @@ const Register = () => {
   return (
     <>
       <AuthLayout
-        heroTitle="Join the NACK Loyalty Program"
-        heroSubtitle="Create your member account to earn points on purchases and redeem rewards."
-        title="Create Loyalty Account"
-        subtitle="Start earning and tracking rewards in seconds"
+        heroTitle={t("auth.register.hero_title")}
+        heroSubtitle={t("auth.register.hero_subtitle")}
+        title={t("auth.register.title")}
+        subtitle={t("auth.register.subtitle")}
         maxWidth="510px"
       >
         <Form onSubmit={handleSubmit(onSubmit)} noValidate>
           <Row>
             <Col sm={12}>
               <Form.Group className="mb-3" controlId="register-name">
-                <Form.Label>Full Name</Form.Label>
+                <Form.Label>{t("auth.register.full_name")}</Form.Label>
                 <Form.Control
                   type="text"
-                  placeholder="Enter your full name"
+                  placeholder={t("placeholder.name")}
                   autoComplete="name"
                   isInvalid={!!errors.name}
                   isValid={touchedFields.name && !errors.name}
                   {...register("name", {
-                    required: "Full name is required",
+                    required: t("validation.name_required"),
                     minLength: {
                       value: 2,
                       message: "Name must be at least 2 characters",
@@ -141,7 +143,7 @@ const Register = () => {
 
             <Col sm={6}>
               <Form.Group className="mb-3" controlId="register-email">
-                <Form.Label>Email Address</Form.Label>
+                <Form.Label>{t("auth.register.email")}</Form.Label>
                 <Form.Control
                   type="email"
                   placeholder="name@example.com"
@@ -149,10 +151,10 @@ const Register = () => {
                   isInvalid={!!errors.email}
                   isValid={touchedFields.email && !errors.email}
                   {...register("email", {
-                    required: "Email is required",
+                    required: t("validation.email_required"),
                     pattern: {
                       value: emailPattern,
-                      message: "Invalid email address",
+                      message: t("validation.email_invalid_address"),
                     },
                   })}
                 />
@@ -165,7 +167,7 @@ const Register = () => {
             <Col sm={6}>
               <Form.Group className="mb-3" controlId="register-phone">
                 <Form.Label>
-                  Phone Number <span className="text-muted small">(Optional)</span>
+                  {t("auth.register.phone")} <span className="text-muted small">{t("auth.register.optional")}</span>
                 </Form.Label>
                 <Form.Control
                   type="tel"
@@ -192,19 +194,19 @@ const Register = () => {
           </Row>
 
           <Form.Group className="mb-3" controlId="register-password">
-            <Form.Label>Password</Form.Label>
+            <Form.Label>{t("auth.register.password")}</Form.Label>
             <InputGroup hasValidation>
               <Form.Control
                 type={showPassword ? "text" : "password"}
-                placeholder="At least 8 chars with A-Z, a-z, 0-9"
+                placeholder={t("validation.password_pattern")}
                 autoComplete="new-password"
                 isInvalid={!!errors.password}
                 isValid={touchedFields.password && !errors.password}
                 {...register("password", {
-                  required: "Password is required",
+                  required: t("validation.password_required"),
                   pattern: {
                     value: passwordPattern,
-                    message: "Must be 8+ chars and include uppercase, lowercase, and a number",
+                    message: t("validation.password_pattern"),
                   },
                 })}
               />
@@ -223,17 +225,17 @@ const Register = () => {
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="register-confirm-password">
-            <Form.Label>Confirm Password</Form.Label>
+            <Form.Label>{t("auth.register.confirm_password")}</Form.Label>
             <InputGroup hasValidation>
               <Form.Control
                 type={showConfirmPassword ? "text" : "password"}
-                placeholder="Re-enter your password"
+                placeholder={t("placeholder.confirm_password")}
                 autoComplete="new-password"
                 isInvalid={!!errors.confirmPassword}
                 isValid={touchedFields.confirmPassword && !errors.confirmPassword}
                 {...register("confirmPassword", {
-                  required: "Please confirm your password",
-                  validate: (value) => value === passwordValue || "Passwords do not match",
+                  required: t("validation.confirm_password_required"),
+                  validate: (value) => value === passwordValue || t("validation.password_mismatch"),
                 })}
               />
               <Button
@@ -256,17 +258,17 @@ const Register = () => {
               isInvalid={!!errors.terms}
               label={
                 <>
-                  I agree to the{" "}
+                  {t("auth.register.agree_prefix")}{" "}
                   <button
                     type="button"
                     className="btn btn-link p-0 align-baseline nack-link"
                     onClick={() => setShowTermsModal(true)}
                   >
-                    Loyalty Program Terms
+                    {t("auth.register.terms_link")}
                   </button>
                 </>
               }
-              {...register("terms", { required: "You must accept the Loyalty Program Terms" })}
+              {...register("terms", { required: t("auth.register.terms_required") })}
             />
             {errors.terms && (
               <div className="invalid-feedback d-block">{errors.terms.message}</div>
@@ -281,42 +283,34 @@ const Register = () => {
               className="rounded-3 nack-btn-brand"
             >
               {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
-              Create Account
+              {t("auth.register.submit")}
             </Button>
           </div>
         </Form>
 
         <div className="text-center mt-4 pt-3 border-top small">
-          <span className="text-muted">Already a loyalty member? </span>
+          <span className="text-muted">{t("auth.register.already_member")} </span>
           <Link to={`${portalBase}/login`} className="nack-link">
-            Sign In
+            {t("auth.register.signin_link")}
           </Link>
         </div>
       </AuthLayout>
 
       <Modal show={showTermsModal} onHide={() => setShowTermsModal(false)} centered>
         <Modal.Header closeButton>
-          <Modal.Title className="fs-6 fw-bold">NACK Customer Loyalty Program Terms</Modal.Title>
+          <Modal.Title className="fs-6 fw-bold">{t("auth.register.terms_modal_title")}</Modal.Title>
         </Modal.Header>
         <Modal.Body className="small text-muted">
-          <p className="mb-2">
-            By creating a NACK Customer Loyalty account, you agree to the program guidelines:
-          </p>
+          <p className="mb-2">{t("auth.register.terms_modal_intro")}</p>
           <ul className="mb-0 ps-3">
-            <li className="mb-1">
-              Points are earned on qualifying product purchases recorded under your member account.
-            </li>
-            <li className="mb-1">
-              Rewards may be redeemed using your available points balance while stock lasts and before reward expiry dates.
-            </li>
-            <li>
-              Keep your password confidential and report any unauthorized account activity immediately.
-            </li>
+            <li className="mb-1">{t("auth.register.terms_item_1")}</li>
+            <li className="mb-1">{t("auth.register.terms_item_2")}</li>
+            <li>{t("auth.register.terms_item_3")}</li>
           </ul>
         </Modal.Body>
         <Modal.Footer>
           <Button size="sm" variant="primary" onClick={() => setShowTermsModal(false)}>
-            Close
+            {t("button.close")}
           </Button>
         </Modal.Footer>
       </Modal>

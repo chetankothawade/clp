@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Table, Button, Badge } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -10,6 +11,7 @@ import { isApiSuccess } from "../../../utils/apiResponse";
 import { formatDisplayDate } from "../../../utils/helpers";
 
 const ViewCategory = () => {
+  const { t } = useTranslation();
   const { uuid } = useParams();
   const [searchParams] = useSearchParams();
   const page = searchParams.get("page") || "1";
@@ -59,16 +61,16 @@ const ViewCategory = () => {
           <Row className="mb-3">
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">View Category</h4>
+                <h4 className="mb-0">{t("categories.view_title")}</h4>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
+                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={backPath}>Categories</Link>
+                      <Link to={backPath}>{t("categories.title")}</Link>
                     </li>
-                    <li className="breadcrumb-item active">View</li>
+                    <li className="breadcrumb-item active">{t("breadcrumb.view")}</li>
                   </ol>
                 </div>
               </div>
@@ -83,15 +85,15 @@ const ViewCategory = () => {
                     <Table bordered responsive className="mb-0">
                       <tbody>
                         <tr>
-                          <th style={{ width: "25%" }}>Name</th>
-                          <td>{category.name || "N/A"}</td>
+                          <th style={{ width: "25%" }}>{t("table.name")}</th>
+                          <td>{category.name || t("common.na")}</td>
                         </tr>
                         <tr>
                           <th>Type</th>
-                          <td>{category.parentId ? "Sub Category" : "Top-Level Category"}</td>
+                          <td>{category.parentId ? t("categories.sub_category") : t("categories.top_level")}</td>
                         </tr>
                         <tr>
-                          <th>Status</th>
+                          <th>{t("table.status")}</th>
                           <td>
                             <Badge bg={category.status === "active" ? "success" : "secondary"}>
                               {category.status}
@@ -99,12 +101,12 @@ const ViewCategory = () => {
                           </td>
                         </tr>
                         <tr>
-                          <th>Created</th>
+                          <th>{t("table.created")}</th>
                           <td>{formatDisplayDate(category.createdAt || category.created_at)}</td>
                         </tr>
                         {!category.parentId && (
                           <tr>
-                            <th>Sub Categories</th>
+                            <th>{t("categories.sub_count_header")}</th>
                             <td>
                               {category.subcategories?.length ? (
                                 <div className="d-flex flex-wrap gap-2">
@@ -115,7 +117,7 @@ const ViewCategory = () => {
                                   ))}
                                 </div>
                               ) : (
-                                "None"
+                                t("common.na")
                               )}
                             </td>
                           </tr>
@@ -123,14 +125,14 @@ const ViewCategory = () => {
                       </tbody>
                     </Table>
                   ) : (
-                    <p className="text-center text-muted mb-0">No category data found</p>
+                    <p className="text-center text-muted mb-0">{t("categories.not_found")}</p>
                   )}
                 </Card.Body>
               </Card>
 
               <div className="text-end mt-3 mb-4">
                 <Button as={Link} to={backPath} variant="secondary">
-                  Back to List
+                  {t("button.back_to_list")}
                 </Button>
               </div>
             </Col>
