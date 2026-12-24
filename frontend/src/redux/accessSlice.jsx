@@ -1,6 +1,7 @@
 // src/redux/accessSlice.jsx
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import permissionService from "../services/permissionService";
+import { isAdminRole } from "../utils/portal";
 import { logout } from "./authSlice";
 
 export const fetchAccess = createAsyncThunk(
@@ -52,7 +53,13 @@ const accessSlice = createSlice({
         state.list = {};
         state.roleModules = [];
       })
-      .addCase(logout, () => initialState);
+      .addCase(logout, (state, action) => {
+        const role = action.payload?.role;
+        if (!role || isAdminRole(role)) {
+          return initialState;
+        }
+        return state;
+      });
   },
 });
 

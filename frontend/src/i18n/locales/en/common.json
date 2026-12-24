@@ -182,6 +182,7 @@
     "admin_portal": "Administrator Portal",
     "customer_portal": "Customer Loyalty Portal",
     "admin_access_required": "Access denied. Admin credentials are required for this portal.",
+    "customer_access_required": "Please sign in through the Administrator Console (/admin/login).",
     "protected_jwt": "Protected by JWT & role-based access control",
     "login": {
       "admin_hero_title": "Loyalty Program Control Center",

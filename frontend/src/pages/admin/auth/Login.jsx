@@ -21,6 +21,9 @@ const Login = () => {
   const { pathname } = useLocation();
   const isAdminPortal = isAdminPath(pathname);
   const portalBase = getPortalBase(pathname);
+  const rememberedEmailKey = isAdminPortal
+    ? "remembered_admin_email"
+    : "remembered_user_email";
   const { handleLogin } = useAuthHandlers();
 
   const {
@@ -37,12 +40,16 @@ const Login = () => {
 
   useEffect(() => {
     localStorage.removeItem("remembered_admin");
-    const rememberedEmail = localStorage.getItem("remembered_email");
+    localStorage.removeItem("remembered_email");
+    const rememberedEmail = localStorage.getItem(rememberedEmailKey);
     if (rememberedEmail) {
       setValue("email", rememberedEmail);
       setValue("remember", true);
+    } else {
+      setValue("email", "");
+      setValue("remember", false);
     }
-  }, [setValue]);
+  }, [rememberedEmailKey, setValue]);
 
   const onSubmit = async (data) => {
     clearErrors();
@@ -60,13 +67,18 @@ const Login = () => {
           return;
         }
 
+        if (!isAdminPortal && isAdminRole(user?.role)) {
+          toast.error(t("auth.customer_access_required"));
+          return;
+        }
+
         toast.success(result.data.message);
         handleLogin(user, token, user.role);
 
         if (data.remember) {
-          localStorage.setItem("remembered_email", data.email.trim());
+          localStorage.setItem(rememberedEmailKey, data.email.trim());
         } else {
-          localStorage.removeItem("remembered_email");
+          localStorage.removeItem(rememberedEmailKey);
         }
 
         if (isAdminRole(user?.role)) {
