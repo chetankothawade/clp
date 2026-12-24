@@ -14,6 +14,12 @@ export const fetchModules = createAsyncThunk(
         error?.response?.data?.message || "Failed to fetch navigation modules"
       );
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const modules = getState()?.modules;
+      return !modules?.loading && !modules?.loaded;
+    },
   }
 );
 

@@ -111,7 +111,7 @@ const ModuleCreate = () => {
   };
 
   return (
-    <LayoutWrapper title="Create Module">
+    <LayoutWrapper>
       <>
           {/* Header */}
           <Row>

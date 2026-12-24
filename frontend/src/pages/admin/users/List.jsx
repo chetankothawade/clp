@@ -36,6 +36,7 @@ const List = () => {
 
   /* ----------------- Local State ----------------- */
   const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({
     perPage: 10,
@@ -70,35 +71,6 @@ const List = () => {
   /* ---------------------------------------------------------
      FETCH USERS
      --------------------------------------------------------- */
-  const fetchUsers = useCallback(async (signal) => {
-    try {
-      const params = {
-        page,
-        search: debouncedSearch,
-        sortedField,
-        sortedBy,
-      };
-
-      const response = await userService.list(params, { signal });
-
-      if (isApiSuccess(response)) {
-        const list = response.data?.data?.users || response.data?.data || [];
-
-        setUsers(Array.isArray(list) ? list : []);
-        setPagination(extractPagination(response.data));
-      }
-    } catch (error) {
-      if (error?.code === "ERR_CANCELED") return;
-      toast.error(
-        error.response?.data?.message || t("toast.fetch_failed")
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
-      }
-    }
-  }, [page, debouncedSearch, sortedField, sortedBy, t]);
-
   useEffect(() => {
     const controller = new AbortController();
     const params = {
@@ -128,7 +100,7 @@ const List = () => {
       });
 
     return () => controller.abort();
-  }, [page, debouncedSearch, sortedField, sortedBy, t]);
+  }, [page, debouncedSearch, sortedField, sortedBy, reloadKey, t]);
 
   /* ---------------------------------------------------------
      DELETE USER
@@ -152,7 +124,7 @@ const List = () => {
           toast.success(
             response?.data?.message || t("toast.user_deleted")
           );
-          fetchUsers();
+          setReloadKey((k) => k + 1);
         }
       } catch (error) {
         toast.error(
@@ -160,7 +132,7 @@ const List = () => {
         );
       }
     },
-    [fetchUsers, t]
+    [t]
   );
 
   /* ---------------------------------------------------------
@@ -187,7 +159,7 @@ const List = () => {
           toast.success(
             t("toast.status_updated", { status: t(`status.${next}`) })
           );
-          fetchUsers();
+          setReloadKey((k) => k + 1);
         }
       } catch (error) {
         toast.error(
@@ -195,7 +167,7 @@ const List = () => {
         );
       }
     },
-    [fetchUsers, t]
+    [t]
   );
 
   /* =========================================================

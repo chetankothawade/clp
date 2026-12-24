@@ -15,7 +15,7 @@ export const StatCount = React.memo(({ value }) => {
 
 StatCount.displayName = "StatCount";
 
-export const MetricCard = ({ label, value, hint, variant = "primary", icon, to }) => (
+export const MetricCard = React.memo(({ label, value, hint, variant = "primary", icon, to }) => (
   <Card className="shadow-sm card-animate mb-0 h-100">
     <Card.Body>
       <div className="d-flex justify-content-between align-items-start">
@@ -45,4 +45,6 @@ export const MetricCard = ({ label, value, hint, variant = "primary", icon, to }
       )}
     </Card.Body>
   </Card>
-);
+));
+
+MetricCard.displayName = "MetricCard";

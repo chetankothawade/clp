@@ -19,6 +19,12 @@ export const fetchAccess = createAsyncThunk(
         error?.response?.data?.message || "Failed to fetch access permissions"
       );
     }
+  },
+  {
+    condition: (userUuid, { getState }) => {
+      const access = getState()?.access;
+      return Boolean(userUuid) && !access?.loading && !access?.loaded;
+    },
   }
 );
 

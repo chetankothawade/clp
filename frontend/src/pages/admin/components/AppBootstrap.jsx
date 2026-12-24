@@ -16,6 +16,8 @@ const AppBootstrap = ({ children }) => {
 
   const token = activeAuth?.token;
   const userUuid = activeAuth?.user?.uuid;
+  const role = String(activeAuth?.role || activeAuth?.user?.role || "").toLowerCase();
+  const hasFullAdminAccess = role === "super_admin" || role === "system_admin";
 
   useEffect(() => {
     if (!token || !userUuid) return;
@@ -24,13 +26,14 @@ const AppBootstrap = ({ children }) => {
       dispatch(fetchModules());
     }
 
-    if (isAdminPortal && !accessLoaded && !accessLoading) {
+    if (isAdminPortal && !hasFullAdminAccess && !accessLoaded && !accessLoading) {
       dispatch(fetchAccess(userUuid));
     }
   }, [
     accessLoaded,
     accessLoading,
     dispatch,
+    hasFullAdminAccess,
     isAdminPortal,
     modulesLoaded,
     modulesLoading,

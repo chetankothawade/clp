@@ -173,4 +173,4 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
   );
 };
 
-export default Header;
+export default React.memo(Header);

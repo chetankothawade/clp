@@ -26,6 +26,7 @@ const ModuleList = () => {
 
     /* ----------------- Local State ----------------- */
     const [loading, setLoading] = useState(true);
+    const [reloadKey, setReloadKey] = useState(0);
     const [modules, setModules] = useState([]);
     const [pagination, setPagination] = useState({
         perPage: 10,
@@ -61,33 +62,6 @@ const ModuleList = () => {
     /* ---------------------------------------------------------
        FETCH MODULES  (SERVICE)
     --------------------------------------------------------- */
-    const fetchModules = useCallback(async (signal) => {
-        try {
-            const params = {
-                page,
-                search: debouncedSearch,
-                sortedField,
-                sortedBy,
-            };
-
-            const response = await moduleService.list(parentId, params, { signal });
-
-            if (isApiSuccess(response)) {
-                const rawList = response.data?.data || [];
-                setModules(Array.isArray(rawList) ? rawList.map(normalizeModule) : []);
-                setPagination(extractPagination(response.data));
-            }
-
-        } catch (error) {
-            if (error?.code === "ERR_CANCELED") return;
-            toast.error(error.response?.data?.message || "Failed to fetch modules");
-        } finally {
-            if (!signal?.aborted) {
-                setLoading(false);
-            }
-        }
-    }, [page, debouncedSearch, sortedField, sortedBy, parentId]);
-
     useEffect(() => {
         const controller = new AbortController();
         const params = {
@@ -117,8 +91,7 @@ const ModuleList = () => {
             });
 
         return () => controller.abort();
-    }, [page, debouncedSearch, sortedField, sortedBy, parentId]);
-
+    }, [page, debouncedSearch, sortedField, sortedBy, parentId, reloadKey]);
 
     /* ---------------------------------------------------------
        DELETE MODULE (SERVICE)
@@ -140,14 +113,14 @@ const ModuleList = () => {
 
                 if (isApiSuccess(response)) {
                     toast.success("Module deleted");
-                    fetchModules();
+                    setReloadKey((k) => k + 1);
                 }
 
             } catch (error) {
                 toast.error(error.response?.data?.message || "Failed to delete module");
             }
         },
-        [fetchModules]
+        []
     );
 
     /* ---------------------------------------------------------
@@ -172,14 +145,14 @@ const ModuleList = () => {
 
                 if (isApiSuccess(response)) {
                     toast.success(`Module marked as ${next}`);
-                    fetchModules();
+                    setReloadKey((k) => k + 1);
                 }
 
             } catch (error) {
                 toast.error(error.message || "Failed to update status");
             }
         },
-        [fetchModules]
+        []
     );
 
     /* =========================================================

@@ -1,8 +1,7 @@
 // src/pages/users/Create.js
-import { useForm, Controller, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import Select from "react-select";
 import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -23,8 +22,6 @@ import {
   Row,
   Col,
   Spinner,
-  OverlayTrigger,
-  Tooltip,
 } from "react-bootstrap";
 
 const Create = () => {

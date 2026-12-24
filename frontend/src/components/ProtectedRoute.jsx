@@ -18,12 +18,13 @@ const ProtectedRoute = ({ element, permission = "view", module, allowedRoles }) 
   const { list, roleModules, loading, loaded, error } = useSelector((state) => state.access);
 
   const role = String(userData?.role || userData?.user?.role || "").toLowerCase();
+  const hasFullAdminAccess = role === "super_admin" || role === "system_admin";
 
   useEffect(() => {
-    if (userData?.user?.uuid && !loading && !loaded) {
+    if (!hasFullAdminAccess && userData?.user?.uuid && !loading && !loaded) {
       dispatch(fetchAccess(userData.user.uuid));
     }
-  }, [dispatch, userData?.user?.uuid, loaded, loading]);
+  }, [dispatch, hasFullAdminAccess, userData?.user?.uuid, loaded, loading]);
 
   if (Array.isArray(allowedRoles) && allowedRoles.length > 0) {
     const normalizedAllowed = allowedRoles.map((r) => String(r).toLowerCase());
@@ -35,13 +36,13 @@ const ProtectedRoute = ({ element, permission = "view", module, allowedRoles }) 
     }
   }
 
+  if (hasFullAdminAccess) {
+    return element;
+  }
+
   if (loading || !loaded) return <Loader />;
 
   if (error) return <Navigate to={forbiddenPath} replace />;
-
-  if (role === "super_admin" || role === "system_admin") {
-    return element;
-  }
 
   if (!hasRoleModuleAccess(userData, roleModules, module)) {
     return <Navigate to={forbiddenPath} replace />;

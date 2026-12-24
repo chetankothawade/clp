@@ -26,6 +26,7 @@ export default defineConfig({
             { name: "react-vendor", test: /[\\/]node_modules[\\/](react|react-dom|react-router-dom)[\\/]/ },
             { name: "redux-vendor", test: /[\\/]node_modules[\\/](@reduxjs[\\/]toolkit|react-redux)[\\/]/ },
             { name: "ui-vendor", test: /[\\/]node_modules[\\/](react-bootstrap|bootstrap)[\\/]/ },
+            { name: "ckeditor-vendor", test: /[\\/]node_modules[\\/](@ckeditor)[\\/]/ },
           ],
         },
       },

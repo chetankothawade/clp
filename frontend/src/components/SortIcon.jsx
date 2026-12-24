@@ -11,4 +11,4 @@ const SortIcon = ({ active, direction }) => {
   );
 };
 
-export default SortIcon;
+export default React.memo(SortIcon);

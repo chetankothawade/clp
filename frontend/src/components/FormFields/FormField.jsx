@@ -5,13 +5,14 @@
  * and applies validation, errors, and formatting automatically.
  */
 import { Controller } from "react-hook-form";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import Flatpickr from "react-flatpickr";
-import { Form, InputGroup, Button } from "react-bootstrap";
+import { Form, InputGroup, Button, Spinner } from "react-bootstrap";
 import Select from "react-select";
 import MultiSelect from "../MultiSelect";
-import CustomEditor from "../CustomEditor";
 import { formatPhone } from "../../utils/helpers";
+
+const CustomEditor = lazy(() => import("../CustomEditor"));
 
 
 export default function FormField({
@@ -435,13 +436,22 @@ export default function FormField({
                     control={control}
                     rules={rules}
                     render={({ field }) => (
-                        <CustomEditor
-                            value={field.value || ""}
-                            onChange={(val) => {
-                                if (!isReadonly) field.onChange(val);
-                            }}
-                            readOnly={isReadonly}
-                        />
+                        <Suspense
+                            fallback={
+                                <div className="border rounded p-4 text-center text-muted">
+                                    <Spinner animation="border" size="sm" className="me-2" />
+                                    Loading editor...
+                                </div>
+                            }
+                        >
+                            <CustomEditor
+                                value={field.value || ""}
+                                onChange={(val) => {
+                                    if (!isReadonly) field.onChange(val);
+                                }}
+                                readOnly={isReadonly}
+                            />
+                        </Suspense>
                     )}
                 />
 

@@ -51,9 +51,9 @@ const LayoutShell = ({ children, loading = false }) => {
       });
     };
 
-    window.addEventListener("scroll", scrollNavigation, true);
+    window.addEventListener("scroll", scrollNavigation, { capture: true, passive: true });
     return () => {
-      window.removeEventListener("scroll", scrollNavigation, true);
+      window.removeEventListener("scroll", scrollNavigation, { capture: true });
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);

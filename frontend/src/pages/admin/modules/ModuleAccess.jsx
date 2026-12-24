@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Row, Col, Card, Form, Table, Button } from "react-bootstrap";
 import toast from "react-hot-toast";
@@ -25,15 +25,21 @@ const ModuleAccess = () => {
   const page = searchParams.get("page") || 0;
 
   const [selectedUser, setSelectedUser] = useState("");
-
+  const modulesControllerRef = useRef(null);
 
   /* -------------------------------------------------------------------------- */
   /*              Fetch Modules + Permissions For Selected User                 */
   /* -------------------------------------------------------------------------- */
-  const fetchModules = useCallback(async (userUuid, signal) => {
+  const fetchModules = useCallback(async (userUuid) => {
+    modulesControllerRef.current?.abort();
+    const controller = new AbortController();
+    modulesControllerRef.current = controller;
+
     try {
       setLoadingModules(true);
-      const response = await permissionService.getUserPermissionMatrix(userUuid, { signal });
+      const response = await permissionService.getUserPermissionMatrix(userUuid, {
+        signal: controller.signal,
+      });
       const { data } = response;
 
       if (isApiSuccess(response)) {
@@ -44,7 +50,7 @@ const ModuleAccess = () => {
       if (error?.code === "ERR_CANCELED") return;
       toast.error("Failed to load modules");
     } finally {
-      if (!signal?.aborted) {
+      if (!controller.signal.aborted) {
         setLoadingModules(false);
       }
     }
@@ -66,7 +72,7 @@ const ModuleAccess = () => {
 
           if (uuid && userList.some((u) => u.uuid === uuid)) {
             setSelectedUser(uuid);
-            fetchModules(uuid, controller.signal);
+            fetchModules(uuid);
           }
         }
       } catch (error) {
@@ -80,16 +86,18 @@ const ModuleAccess = () => {
     };
 
     fetchUsers();
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      modulesControllerRef.current?.abort();
+    };
   }, [uuid, fetchModules]);
-
-
 
   const handleUserChange = (value) => {
     const userUuid = value;
     setSelectedUser(userUuid);
 
     if (!userUuid) {
+      modulesControllerRef.current?.abort();
       setModules([]);
       setUserPermissions([]);
       return;
@@ -98,12 +106,19 @@ const ModuleAccess = () => {
     fetchModules(userUuid);
   };
 
-
   const handlePermissionToggle = async (modulePermissionId, isChecked) => {
     if (!selectedUser) {
       toast.error("Please select a user first.");
       return;
     }
+
+    setUserPermissions((prev) =>
+      isChecked
+        ? prev.includes(modulePermissionId)
+          ? prev
+          : [...prev, modulePermissionId]
+        : prev.filter((id) => id !== modulePermissionId)
+    );
 
     try {
       const response = await permissionService.toggleUserPermission({
@@ -114,11 +129,20 @@ const ModuleAccess = () => {
 
       if (isApiSuccess(response)) {
         toast.success("Permission updated!");
-        fetchModules(selectedUser);
       } else {
+        setUserPermissions((prev) =>
+          isChecked
+            ? prev.filter((id) => id !== modulePermissionId)
+            : [...prev, modulePermissionId]
+        );
         toast.error("Failed to update permission");
       }
     } catch {
+      setUserPermissions((prev) =>
+        isChecked
+          ? prev.filter((id) => id !== modulePermissionId)
+          : [...prev, modulePermissionId]
+      );
       toast.error("Error updating permission");
     }
   };
@@ -128,10 +152,10 @@ const ModuleAccess = () => {
     [modules]
   );
 
-  const userOptions = users.map((u) => ({
-    value: u.uuid,
-    label: u.name
-  }));
+  const userOptions = useMemo(
+    () => users.map((u) => ({ value: u.uuid, label: u.name })),
+    [users]
+  );
   /* -------------------------------------------------------------------------- */
   /*                                  Render                                    */
   /* -------------------------------------------------------------------------- */

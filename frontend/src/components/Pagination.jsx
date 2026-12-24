@@ -39,4 +39,4 @@ function Pagination({ totalPages, page, handlePageClick }) {
   );
 }
 
-export default Pagination;
+export default React.memo(Pagination);
