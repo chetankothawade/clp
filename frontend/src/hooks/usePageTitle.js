@@ -12,6 +12,7 @@ const pageTitleConfig = [
   { path: "/register", title: "Register" },
   { path: "/forgot-password", title: "Forgot Password" },
   { path: "/reset-password", title: "Reset Password" },
+  { path: /^\/reset-password\/.+$/, title: "Reset Password" },
   { path: "/register-success", title: "Registration Complete" },
   { path: /^\/profile\/[a-zA-Z0-9-]+$/, title: "User Profile" },
   { path: "/server_error", title: "Server Error" },
@@ -24,6 +25,7 @@ const pageTitleConfig = [
   { path: "/admin/register", title: "Admin : Register" },
   { path: "/admin/forgot-password", title: "Admin : Forgot Password" },
   { path: "/admin/reset-password", title: "Admin : Reset Password" },
+  { path: /^\/admin\/reset-password\/.+$/, title: "Admin : Reset Password" },
   { path: "/admin/register-success", title: "Admin : Registration Complete" },
 
   { path: "/admin/user", title: "Admin : User List" },

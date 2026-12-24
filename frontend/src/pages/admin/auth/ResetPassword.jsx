@@ -1,36 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Link, useLocation, useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { Alert, Button, Form, InputGroup } from "react-bootstrap";
+
+import AuthLayout from "./components/AuthLayout";
 import authService from "../../../services/authService";
 import { applyServerValidationErrors, isApiSuccess } from "../../../utils/apiResponse";
-import { getPortalBase } from "../../../utils/portal";
-import { motion } from "framer-motion";
-
-import {
-  passwordPattern,
-  emailPattern,
-} from "../../../utils/helpers";
-
-import {
-  Container,
-  Row,
-  Col,
-  Card,
-  Button,
-  Form,
-  InputGroup,
-} from "react-bootstrap";
+import { passwordPattern } from "../../../utils/helpers";
+import { getPortalBase, isAdminPath } from "../../../utils/portal";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const portalBase = getPortalBase(pathname);
+  const { token: paramToken } = useParams();
   const [searchParams] = useSearchParams();
-  const [showPassword, setShowPassword] = useState(false);
+  const isAdminPortal = isAdminPath(pathname);
+  const portalBase = getPortalBase(pathname);
 
-  const token = searchParams.get("token") || "";
-  const email = searchParams.get("email") || "";
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const urlToken = paramToken || searchParams.get("token") || "";
 
   const {
     register,
@@ -42,19 +33,25 @@ const ResetPassword = () => {
     setValue,
   } = useForm({
     mode: "onBlur",
+    defaultValues: {
+      token: urlToken,
+      password: "",
+      password_confirmation: "",
+    },
   });
 
   const passwordValue = useWatch({ control, name: "password" });
 
   useEffect(() => {
-    if (token) setValue("token", token);
-    if (email) setValue("email", email);
-  }, [token, email, setValue]);
+    if (urlToken) {
+      setValue("token", urlToken);
+    }
+  }, [urlToken, setValue]);
 
   const onSubmit = async (data) => {
     clearErrors();
     try {
-      const resetToken = data.token || token;
+      const resetToken = (data.token || urlToken).trim();
       const response = await authService.resetPassword(
         { token: resetToken, password: data.password },
         resetToken
@@ -62,7 +59,7 @@ const ResetPassword = () => {
 
       if (isApiSuccess(response)) {
         toast.success(response?.data?.message);
-        navigate(`${portalBase}/login`);
+        navigate(`${portalBase}/login`, { replace: true });
       }
     } catch (error) {
       applyServerValidationErrors(error, setError);
@@ -70,202 +67,129 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="nack-auth-shell">
-      <Container fluid>
-        <Row className="min-vh-100">
-          <Col
-            md={6}
-            className="d-none d-md-flex align-items-center justify-content-center text-white nack-auth-hero"
+    <AuthLayout
+      isAdminPortal={isAdminPortal}
+      heroTitle="Set a New Password"
+      heroSubtitle="Choose a strong password to protect your loyalty points and account profile."
+      title="Create New Password"
+      subtitle="Enter a strong new password below"
+    >
+      {!urlToken && (
+        <Alert variant="warning" className="small mb-3">
+          No reset token detected in the URL. Paste your reset token below or{" "}
+          <Link to={`${portalBase}/forgot-password`} className="alert-link">
+            request a new reset link
+          </Link>
+          .
+        </Alert>
+      )}
+
+      <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+        {urlToken ? (
+          <input type="hidden" {...register("token", { required: "Reset token is required" })} />
+        ) : (
+          <Form.Group className="mb-3" controlId="reset-token">
+            <Form.Label>Reset Token</Form.Label>
+            <Form.Control
+              type="text"
+              placeholder="Paste your password reset token"
+              isInvalid={!!errors.token}
+              isValid={touchedFields.token && !errors.token}
+              {...register("token", {
+                required: "Reset token is required",
+                maxLength: {
+                  value: 256,
+                  message: "Reset token is invalid",
+                },
+              })}
+            />
+            <Form.Control.Feedback type="invalid">
+              {errors.token?.message}
+            </Form.Control.Feedback>
+          </Form.Group>
+        )}
+
+        <Form.Group className="mb-3" controlId="reset-password">
+          <Form.Label>New Password</Form.Label>
+          <InputGroup hasValidation>
+            <Form.Control
+              type={showPassword ? "text" : "password"}
+              placeholder="At least 8 chars with A-Z, a-z, 0-9"
+              autoComplete="new-password"
+              isInvalid={!!errors.password}
+              isValid={touchedFields.password && !errors.password}
+              onPaste={(e) => e.preventDefault()}
+              {...register("password", {
+                required: "Password is required",
+                pattern: {
+                  value: passwordPattern,
+                  message: "Must be 8+ chars and include uppercase, lowercase, and a number",
+                },
+              })}
+            />
+            <Button
+              type="button"
+              variant="outline-secondary"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              <i className={showPassword ? "ri-eye-off-fill" : "ri-eye-fill"} />
+            </Button>
+            <Form.Control.Feedback type="invalid">
+              {errors.password?.message}
+            </Form.Control.Feedback>
+          </InputGroup>
+        </Form.Group>
+
+        <Form.Group className="mb-3" controlId="reset-confirm-password">
+          <Form.Label>Confirm Password</Form.Label>
+          <InputGroup hasValidation>
+            <Form.Control
+              type={showConfirmPassword ? "text" : "password"}
+              placeholder="Confirm new password"
+              autoComplete="new-password"
+              isInvalid={!!errors.password_confirmation}
+              isValid={touchedFields.password_confirmation && !errors.password_confirmation}
+              onPaste={(e) => e.preventDefault()}
+              {...register("password_confirmation", {
+                required: "Please confirm your password",
+                validate: (value) => value === passwordValue || "Passwords do not match",
+              })}
+            />
+            <Button
+              type="button"
+              variant="outline-secondary"
+              aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+            >
+              <i className={showConfirmPassword ? "ri-eye-off-fill" : "ri-eye-fill"} />
+            </Button>
+            <Form.Control.Feedback type="invalid">
+              {errors.password_confirmation?.message}
+            </Form.Control.Feedback>
+          </InputGroup>
+        </Form.Group>
+
+        <div className="d-grid mt-2">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isSubmitting}
+            className="rounded-3 nack-btn-brand"
           >
-            <motion.div
-              className="text-center px-5"
-              initial={{ opacity: 0, x: -80 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ repeat: Infinity, duration: 3 }}
-              >
-                <svg width="260" height="200" viewBox="0 0 260 200">
-                  <rect x="20" y="20" width="220" height="150" rx="12" fill="var(--nack-white)" opacity="0.96" />
-                  <line x1="40" y1="60" x2="200" y2="60" stroke="var(--nack-border)" strokeWidth="2" />
-                  <line x1="40" y1="90" x2="200" y2="90" stroke="var(--nack-border)" strokeWidth="2" />
-                  <line x1="40" y1="120" x2="140" y2="120" stroke="var(--nack-border)" strokeWidth="2" />
-                  <path d="M60 140 Q90 120 120 140 T180 140" stroke="var(--nack-blue)" strokeWidth="3" fill="none" />
-                  <circle cx="200" cy="140" r="12" fill="var(--nack-orange)" />
-                  <path d="M195 140 L200 145 L210 135" stroke="var(--nack-white)" strokeWidth="2" fill="none" />
-                </svg>
-              </motion.div>
+            {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
+            Reset Password
+          </Button>
+        </div>
+      </Form>
 
-              <h2 className="fw-bold mt-4">Set a new password</h2>
-              <p className="opacity-75">
-                Create a strong password to secure your account.
-              </p>
-
-              <div className="mt-4 d-flex justify-content-center gap-3 small">
-                <span>Secure</span>
-                <span>Compliant</span>
-                <span>Fast</span>
-              </div>
-            </motion.div>
-          </Col>
-
-          <Col md={6} className="d-flex align-items-center justify-content-center p-4">
-            <motion.div
-              style={{ width: "100%", maxWidth: "480px" }}
-              initial={{ opacity: 0, scale: 0.85, y: 40 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <Card className="p-4 border-0 rounded-4 shadow-sm">
-                <Card.Body>
-                  <div className="text-center mb-4">
-                    <motion.img
-                      src="/assets/images/logo-light.png"
-                      alt="Customer Loyalty Program"
-                      style={{ height: "40px" }}
-                      className="mb-4"
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.6 }}
-                    />
-
-                    <h3 className="fw-bold nack-auth-title">
-                      Create new password
-                    </h3>
-
-                    <div className="nack-auth-divider" />
-
-                    <p className="text-muted mb-0">
-                      Choose a strong password and confirm it below
-                    </p>
-                  </div>
-
-                  <motion.div
-                    initial="hidden"
-                    animate="visible"
-                    variants={{
-                      visible: {
-                        transition: { staggerChildren: 0.12 },
-                      },
-                    }}
-                  >
-                    <Form onSubmit={handleSubmit(onSubmit)}>
-                      <input
-                        type="hidden"
-                        {...register("email", {
-                          pattern: {
-                            value: emailPattern,
-                            message: "Invalid email",
-                          },
-                        })}
-                      />
-                      <input type="hidden" {...register("token")} />
-
-                      <motion.div
-                        variants={{
-                          hidden: { opacity: 0, y: 20 },
-                          visible: { opacity: 1, y: 0 },
-                        }}
-                      >
-                        <Form.Group className="mb-3">
-                          <Form.Label>New Password</Form.Label>
-                          <InputGroup>
-                            <Form.Control
-                              type={showPassword ? "text" : "password"}
-                              placeholder="Enter new password"
-                              autoComplete="new-password"
-                              isInvalid={!!errors.password}
-                              isValid={touchedFields.password && !errors.password}
-                              onPaste={(e) => e.preventDefault()}
-                              {...register("password", {
-                                required: "Password is required",
-                                pattern: {
-                                  value: passwordPattern,
-                                  message: "Must include upper, lower, number and 8+ chars",
-                                },
-                              })}
-                            />
-                            <Button
-                              variant="outline-secondary"
-                              aria-label={showPassword ? "Hide password" : "Show password"}
-                              onClick={() => setShowPassword((v) => !v)}
-                            >
-                              <i className={showPassword ? "ri-eye-off-fill" : "ri-eye-fill"} />
-                            </Button>
-                          </InputGroup>
-                          <Form.Control.Feedback type="invalid" className="d-block">
-                            {errors.password?.message}
-                          </Form.Control.Feedback>
-                        </Form.Group>
-                      </motion.div>
-
-                      <motion.div
-                        variants={{
-                          hidden: { opacity: 0, y: 20 },
-                          visible: { opacity: 1, y: 0 },
-                        }}
-                      >
-                        <Form.Group className="mb-3">
-                          <Form.Label>Confirm Password</Form.Label>
-                          <Form.Control
-                            type="password"
-                            placeholder="Confirm password"
-                            autoComplete="new-password"
-                            isInvalid={!!errors.password_confirmation}
-                            isValid={touchedFields.password_confirmation && !errors.password_confirmation}
-                            onPaste={(e) => e.preventDefault()}
-                            {...register("password_confirmation", {
-                              required: "Please confirm your password",
-                              validate: (value) =>
-                                value === passwordValue || "Passwords do not match",
-                            })}
-                          />
-                          <Form.Control.Feedback type="invalid" className="d-block">
-                            {errors.password_confirmation?.message}
-                          </Form.Control.Feedback>
-                        </Form.Group>
-                      </motion.div>
-
-                      <motion.div
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                        variants={{
-                          hidden: { opacity: 0, y: 20 },
-                          visible: { opacity: 1, y: 0 },
-                        }}
-                      >
-                        <div className="d-grid mt-2">
-                          <Button
-                            type="submit"
-                            size="lg"
-                            disabled={isSubmitting}
-                            className="rounded-3 nack-btn-brand"
-                          >
-                            {isSubmitting && (
-                              <span className="spinner-border spinner-border-sm me-2"></span>
-                            )}
-                            Reset Password
-                          </Button>
-                        </div>
-                      </motion.div>
-                    </Form>
-                  </motion.div>
-
-                  <div className="text-center mt-4">
-                    <span className="text-muted">Remember your password?</span>{" "}
-                    <Link to={`${portalBase}/login`} className="nack-link">
-                      Sign In
-                    </Link>
-                  </div>
-                </Card.Body>
-              </Card>
-            </motion.div>
-          </Col>
-        </Row>
-      </Container>
-    </div>
+      <div className="text-center mt-4 pt-3 border-top small">
+        <span className="text-muted">Remember your password? </span>
+        <Link to={`${portalBase}/login`} className="nack-link">
+          Sign In
+        </Link>
+      </div>
+    </AuthLayout>
   );
 };
 

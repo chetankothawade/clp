@@ -612,3 +612,80 @@ html[data-layout-mode="dark"] .pagination .page-link {
   font-size: 48px;
   color: var(--nack-success);
 }
+
+.nack-auth-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--nack-navy) 0%, #09357A 55%, var(--nack-blue) 100%);
+  color: var(--nack-white);
+}
+
+.nack-auth-hero::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto auto;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--nack-orange-rgb), 0.22), transparent 70%);
+  pointer-events: none;
+}
+
+.nack-auth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(var(--nack-white-rgb), 0.14);
+  border: 1px solid rgba(var(--nack-white-rgb), 0.24);
+  color: var(--nack-white);
+}
+
+.nack-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.65rem;
+  background: rgba(var(--nack-white-rgb), 0.1);
+  border: 1px solid rgba(var(--nack-white-rgb), 0.16);
+  color: var(--nack-white);
+  font-size: 0.8125rem;
+}
+
+.nack-auth-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--nack-border);
+  background: var(--nack-white);
+}
+
+.nack-auth-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--nack-navy), var(--nack-blue), var(--nack-orange));
+}
+
+.nack-portal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--nack-light-blue);
+  color: var(--nack-navy);
+}
+
+.nack-portal-pill--admin {
+  background: var(--nack-light-orange);
+  color: var(--nack-navy);
+}

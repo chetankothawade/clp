@@ -1,97 +1,95 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Container, Row, Col, Card, Button } from "react-bootstrap";
-import { getPortalBase } from "../../../utils/portal";
+import { Button } from "react-bootstrap";
+
+import AuthLayout from "./components/AuthLayout";
+import { getPortalBase, isAdminPath } from "../../../utils/portal";
+
+const REDIRECT_SECONDS = 5;
 
 const RegisterSuccess = () => {
-    const navigate = useNavigate();
-    const { pathname } = useLocation();
-    const portalBase = getPortalBase(pathname);
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
+  const isAdminPortal = isAdminPath(pathname);
+  const portalBase = getPortalBase(pathname);
+  const memberName = state?.name;
 
-      useEffect(() => {
-        const timer = setTimeout(() => navigate(`${portalBase}/login`, { replace: true }), 5000);
-        return () => clearTimeout(timer);
-      }, [navigate, portalBase]);
+  const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS);
 
-    return (
-        <div className="min-vh-100 d-flex align-items-center nack-auth-shell">
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    const timer = setTimeout(() => {
+      navigate(`${portalBase}/login`, { replace: true });
+    }, REDIRECT_SECONDS * 1000);
 
-            <Container fluid>
-                <Row className="min-vh-100">
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timer);
+    };
+  }, [navigate, portalBase]);
 
-                    {/* Left Side Illustration */}
-                    <Col
-                        md={6}
-                        className="d-none d-md-flex align-items-center justify-content-center p-5 text-white nack-auth-hero"
-                    >
-                        <motion.div
-                            initial={{ opacity: 0, x: -60 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className="text-center"
-                        >
-                            <img
-                                src="/assets/images/login-illustration.svg"
-                                alt="Success Illustration"
-                                className="img-fluid mb-4"
-                                style={{ maxHeight: "320px" }}
-                            />
+  return (
+    <AuthLayout
+      isAdminPortal={isAdminPortal}
+      heroTitle="Welcome to NACK Rewards!"
+      heroSubtitle="Your member profile is active. Start earning points on purchases and redeeming rewards."
+    >
+      <div className="text-center">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.45 }}
+          className="d-flex justify-content-center mb-3"
+        >
+          <div className="nack-success-badge">
+            <i className="ri-checkbox-circle-fill nack-success-icon" />
+          </div>
+        </motion.div>
 
-                            <h2 className="fw-bold text-white">Account Created!</h2>
-                            <p className="opacity-75 fs-5">
-                                You're all set. Redirecting you to login...
-                            </p>
-                        </motion.div>
-                    </Col>
+        <h3 className="fw-bold text-success mb-2">
+          {memberName ? `Welcome, ${memberName}!` : "Registration Successful"}
+        </h3>
 
-                    {/* Right Side Card */}
-                    <Col
-                        md={6}
-                        className="d-flex align-items-center justify-content-center p-4"
-                    >
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.8, y: 30 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            transition={{ duration: 0.6 }}
-                            style={{ width: "100%", maxWidth: "450px" }}
-                        >
-                            <Card className="p-4 shadow-lg border-0 rounded-4 glass-card text-center">
-                                <Card.Body>
+        <p className="text-muted mb-4">
+          Your Customer Loyalty account is active and ready. Sign in to record purchases, track your points balance, and redeem available rewards.
+        </p>
 
-                                    <motion.div
-                                        initial={{ scale: 0 }}
-                                        animate={{ scale: 1 }}
-                                        transition={{ duration: 0.5 }}
-                                        className="d-flex justify-content-center mb-3"
-                                    >
-                                        <div className="nack-success-badge">
-                                            <i className="ri-checkbox-circle-fill nack-success-icon" />
-                                        </div>
-                                    </motion.div>
-
-                                    <h3 className="fw-bold text-success">Registration Successful</h3>
-                                    <p className="text-muted">
-                                        Your account has not been activated. Please contact the system administrator to proceed with your account activation.
-                                    </p>
-
-                                    <Button
-                                        variant="success"
-                                        className="mt-3 fw-bold"
-                                        onClick={() => navigate(`${portalBase}/login`)}
-                                    >
-                                        Go to Login
-                                    </Button>
-
-                                </Card.Body>
-                            </Card>
-                        </motion.div>
-                    </Col>
-
-                </Row>
-            </Container>
+        <div className="row g-2 mb-4 text-start small">
+          <div className="col-4">
+            <div className="p-2 rounded-3 bg-light text-center h-100">
+              <i className="ri-shopping-bag-3-line text-primary fs-5 d-block mb-1" />
+              <span className="fw-medium">Earn Points</span>
+            </div>
+          </div>
+          <div className="col-4">
+            <div className="p-2 rounded-3 bg-light text-center h-100">
+              <i className="ri-coin-line text-warning fs-5 d-block mb-1" />
+              <span className="fw-medium">Track Balance</span>
+            </div>
+          </div>
+          <div className="col-4">
+            <div className="p-2 rounded-3 bg-light text-center h-100">
+              <i className="ri-gift-line text-success fs-5 d-block mb-1" />
+              <span className="fw-medium">Redeem Rewards</span>
+            </div>
+          </div>
         </div>
-    );
+
+        <div className="d-grid">
+          <Button
+            size="lg"
+            className="rounded-3 nack-btn-brand"
+            onClick={() => navigate(`${portalBase}/login`, { replace: true })}
+          >
+            Sign In Now ({secondsLeft}s)
+          </Button>
+        </div>
+      </div>
+    </AuthLayout>
+  );
 };
 
 export default RegisterSuccess;

@@ -83,6 +83,10 @@ function App() {
                   element={<AuthRoutes page={page} />}
                 />
               ))}
+              <Route
+                path="/admin/reset-password/:token"
+                element={<AuthRoutes page="reset-password" />}
+              />
             </Route>
 
             {/* Admin Protected Routes (/admin/*) */}
@@ -113,6 +117,10 @@ function App() {
                   element={<AuthRoutes page={page} />}
                 />
               ))}
+              <Route
+                path="/reset-password/:token"
+                element={<AuthRoutes page="reset-password" />}
+              />
             </Route>
 
             {/* End User Protected Routes (/*) */}
