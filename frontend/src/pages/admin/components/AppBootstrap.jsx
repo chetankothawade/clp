@@ -1,0 +1,44 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
+import { selectPortalAuth } from "../../../redux/authSlice";
+import { fetchModules } from "../../../redux/modulesSlice";
+import { fetchAccess } from "../../../redux/accessSlice";
+import { isAdminPath } from "../../../utils/portal";
+
+const AppBootstrap = ({ children }) => {
+  const dispatch = useDispatch();
+  const { pathname } = useLocation();
+  const isAdminPortal = isAdminPath(pathname);
+  const activeAuth = useSelector((state) => selectPortalAuth(state, isAdminPortal));
+  const { loading: modulesLoading, loaded: modulesLoaded } = useSelector((state) => state.modules);
+  const { loading: accessLoading, loaded: accessLoaded } = useSelector((state) => state.access);
+
+  const token = activeAuth?.token;
+  const userUuid = activeAuth?.user?.uuid;
+
+  useEffect(() => {
+    if (!token || !userUuid) return;
+
+    if (isAdminPortal && !modulesLoaded && !modulesLoading) {
+      dispatch(fetchModules());
+    }
+
+    if (isAdminPortal && !accessLoaded && !accessLoading) {
+      dispatch(fetchAccess(userUuid));
+    }
+  }, [
+    accessLoaded,
+    accessLoading,
+    dispatch,
+    isAdminPortal,
+    modulesLoaded,
+    modulesLoading,
+    token,
+    userUuid,
+  ]);
+
+  return children;
+};
+
+export default AppBootstrap;

@@ -1,0 +1,104 @@
+// src/redux/authSlice.jsx
+import { createSlice } from "@reduxjs/toolkit";
+import { isAdminRole } from "../utils/portal";
+
+const prefixForRole = (role) => (isAdminRole(role) ? "admin" : "client");
+
+const safeParse = (value) => {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+const emptyAuthBucket = () => ({
+  user: null,
+  token: null,
+  role: null,
+  isAuth: false,
+});
+
+const clearStorageBucket = (prefix) => {
+  localStorage.removeItem(`${prefix}_user`);
+  localStorage.removeItem(`${prefix}_auth_token`);
+  localStorage.removeItem(`${prefix}_role`);
+  localStorage.removeItem(`${prefix}_is_auth`);
+};
+
+const getAuthFromStorage = (prefix) => ({
+  user: safeParse(localStorage.getItem(`${prefix}_user`)),
+  token: localStorage.getItem(`${prefix}_auth_token`),
+  role: localStorage.getItem(`${prefix}_role`),
+  isAuth: localStorage.getItem(`${prefix}_is_auth`) === "true",
+});
+
+const initialState = {
+  admin: getAuthFromStorage("admin"),
+  user: getAuthFromStorage("client"),
+  loading: true,
+};
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+
+  reducers: {
+    initAuth: (state) => {
+      state.admin = getAuthFromStorage("admin");
+      state.user = getAuthFromStorage("client");
+      state.loading = false;
+    },
+
+    loginSuccess: (state, action) => {
+      const { user, token, role } = action.payload;
+      const resolvedRole = role || user?.role || "user";
+      const prefix = prefixForRole(resolvedRole);
+      const target = prefix === "admin" ? state.admin : state.user;
+
+      target.user = user;
+      target.role = resolvedRole;
+      target.isAuth = true;
+
+      if (token) {
+        target.token = token;
+        localStorage.setItem(`${prefix}_auth_token`, token);
+      }
+
+      localStorage.setItem(`${prefix}_user`, JSON.stringify(user));
+      localStorage.setItem(`${prefix}_role`, resolvedRole);
+      localStorage.setItem(`${prefix}_is_auth`, "true");
+
+      state.loading = false;
+    },
+
+    logout: (state, action) => {
+      const role = action.payload?.role;
+
+      if (!role) {
+        state.admin = emptyAuthBucket();
+        state.user = emptyAuthBucket();
+        clearStorageBucket("admin");
+        clearStorageBucket("client");
+      } else {
+        const prefix = prefixForRole(role);
+        if (prefix === "admin") {
+          state.admin = emptyAuthBucket();
+        } else {
+          state.user = emptyAuthBucket();
+        }
+        clearStorageBucket(prefix);
+      }
+
+      state.loading = false;
+    },
+  },
+});
+
+export const selectAdminAuth = (state) => state?.auth?.admin;
+export const selectUserAuth = (state) => state?.auth?.user;
+export const selectPortalAuth = (state, isAdminPortal = false) =>
+  isAdminPortal ? selectAdminAuth(state) : selectUserAuth(state);
+
+export const { initAuth, loginSuccess, logout } = authSlice.actions;
+export default authSlice.reducer;
