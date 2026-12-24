@@ -2,7 +2,7 @@ import React, { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Page403, Page404, Page500 } from "../pages/common/errors/Index";
 
-const Dashboard = lazy(() => import("../pages/admin/dashboard/Dashboard"));
+const Dashboard = lazy(() => import("../pages/user/Dashboard"));
 const Profile = lazy(() => import("../pages/admin/users/Profile"));
 
 function UserRoutes() {

@@ -1,6 +1,9 @@
 import React from "react";
 import ReactPaginate from "react-paginate";
 
+const PaginateComponent =
+  typeof ReactPaginate === "function" ? ReactPaginate : ReactPaginate?.default;
+
 /**
  * Reusable Pagination component
  * @param {number} totalPages - total number of pages
@@ -8,10 +11,10 @@ import ReactPaginate from "react-paginate";
  * @param {function} handlePageClick - callback from hook
  */
 function Pagination({ totalPages, page, handlePageClick }) {
-  if (totalPages <= 1) return null;
+  if (totalPages <= 1 || !PaginateComponent) return null;
 
   return (
-    <ReactPaginate
+    <PaginateComponent
       previousLabel={"← Previous"}
       nextLabel={"Next →"}
       breakLabel={"..."}
@@ -29,7 +32,7 @@ function Pagination({ totalPages, page, handlePageClick }) {
       breakClassName={"page-item"}
       breakLinkClassName={"page-link"}
       activeClassName={"active"}
-      forcePage={page - 1} // react-paginate expects 0-based index
+      forcePage={page - 1}
     />
   );
 }

@@ -37,3 +37,16 @@ export const formatString = (str = "") =>
     .join(" ");
 
 export const currentYear = new Date().getFullYear();
+
+export const formatDisplayDate = (value) => {
+  if (!value) return "-";
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }).format(new Date(value));
+  } catch {
+    return String(value);
+  }
+};
