@@ -126,14 +126,23 @@ npm --workspace apps/admin-service run db:seed
 
 ### 4. Start the services
 
-From the repository root, each service has a dedicated dev script:
+From the repository root (`backend/`), you can start all services together or start each service individually:
 
 ```bash
+npm run dev           # Start all services in dev mode (nodemon / node --watch)
+npm start             # Start all services with Node.js
+
 npm run dev:gateway   # API gateway        -> http://localhost:8000
 npm run dev:auth      # auth-service        -> http://localhost:8001
 npm run dev:product   # product-service     -> http://localhost:8002
 npm run dev:loyalty   # loyalty-service     -> http://localhost:8003
 npm run dev:admin     # admin-service       -> http://localhost:8004
+
+npm run start:gateway # Production start per service
+npm run start:auth
+npm run start:product
+npm run start:loyalty
+npm run start:admin
 ```
 
 > The gateway proxies to downstream services using the `*_SERVICE_URL` environment variables (defaults: `8001`–`8004`). Start at least the gateway and the target service(s) you want to reach.

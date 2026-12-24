@@ -7,11 +7,18 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "node scripts/run-services.mjs dev",
+    "start": "node scripts/run-services.mjs start",
     "dev:gateway": "npm --workspace apps/api-gateway run dev",
     "dev:auth": "npm --workspace apps/auth-service run dev",
     "dev:product": "npm --workspace apps/product-service run dev",
     "dev:loyalty": "npm --workspace apps/loyalty-service run dev",
     "dev:admin": "npm --workspace apps/admin-service run dev",
+    "start:gateway": "npm --workspace apps/api-gateway run start",
+    "start:auth": "npm --workspace apps/auth-service run start",
+    "start:product": "npm --workspace apps/product-service run start",
+    "start:loyalty": "npm --workspace apps/loyalty-service run start",
+    "start:admin": "npm --workspace apps/admin-service run start",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:migrate": "npm run db:migrate --workspaces --if-present",

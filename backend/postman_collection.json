@@ -57,6 +57,7 @@
           "name": "GET /api/v2",
           "request": {
             "method": "GET",
+            "description": "Downstream service readiness group; the API Gateway exposes /api/v1/* routes only.",
             "header": [],
             "url": "{{base_url}}/api/v2"
           }
@@ -126,16 +127,17 @@
           }
         },
         {
-          "name": "PUT /api/v1/reset-password/:token",
+          "name": "PUT /api/v1/reset-password",
           "request": {
             "method": "PUT",
             "auth": { "type": "noauth" },
+            "description": "Resets password with token in the JSON body (preferred over URL path). Legacy PUT /api/v1/reset-password/:token is also supported.",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"password\": \"newpassword123\"\n}"
+              "raw": "{\n  \"token\": \"{{token_reset}}\",\n  \"password\": \"newpassword123\"\n}"
             },
-            "url": "{{base_url}}/api/v1/reset-password/{{token_reset}}"
+            "url": "{{base_url}}/api/v1/reset-password"
           }
         }
       ]
@@ -163,6 +165,7 @@
           "name": "POST /api/v1/user/create",
           "request": {
             "method": "POST",
+            "description": "Requires admin or super_admin token (super_admin token required when role is super_admin). Optional avatar must be a valid JPEG, PNG, or GIF binary.",
             "header": [],
             "body": {
               "mode": "formdata",
@@ -182,6 +185,7 @@
           "name": "PUT /api/v1/user/update/:uuid",
           "request": {
             "method": "PUT",
+            "description": "Requires admin or super_admin token (super_admin token required to manage super_admin users). Optional avatar must be a valid JPEG, PNG, or GIF binary.",
             "header": [],
             "body": {
               "mode": "formdata",
@@ -345,6 +349,7 @@
           "name": "POST /api/v1/role-modules/toggle",
           "request": {
             "method": "POST",
+            "description": "Requires admin or super_admin token (super_admin token required when toggling role=super_admin).",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
@@ -403,6 +408,7 @@
           "name": "GET /api/v1/cms/list",
           "request": {
             "method": "GET",
+            "description": "Returns summary fields (id, uuid, title, status, createdAt) without content; customers receive active entries only.",
             "header": [],
             "url": "{{base_url}}/api/v1/cms/list"
           }
@@ -465,6 +471,7 @@
           "name": "POST /api/v1/editor/upload",
           "request": {
             "method": "POST",
+            "description": "Uploaded image must be a valid JPEG, PNG, or GIF binary (verified via magic bytes).",
             "header": [],
             "body": {
               "mode": "formdata",
@@ -955,6 +962,7 @@
                     }
                   ]
                 },
+                "description": "Requires Idempotency-Key header. In production, customer self-reported purchases require ALLOW_CUSTOMER_MANUAL_PURCHASES=true.",
                 "header": [
                   { "key": "Content-Type", "value": "application/json" },
                   { "key": "Idempotency-Key", "value": "{{$guid}}" }
