@@ -17,7 +17,7 @@ import {
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
 import Pagination from "../../components/Pagination";
-import { DashboardSkeleton } from "../../components/Skeleton";
+import { PurchasesSkeleton } from "../../components/Skeleton";
 import productService from "../../services/productService";
 import purchaseService, { createIdempotencyKey } from "../../services/purchaseService";
 import dashboardService from "../../services/dashboardService";
@@ -194,7 +194,7 @@ const Purchases = () => {
     return (
       <LayoutWrapper>
         <div className="mt-3">
-          <DashboardSkeleton />
+          <PurchasesSkeleton />
         </div>
       </LayoutWrapper>
     );

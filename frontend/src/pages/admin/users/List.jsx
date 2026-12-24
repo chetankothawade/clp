@@ -177,7 +177,7 @@ const List = () => {
     <LayoutWrapper>
       {loading ? (
         <SkeletonLayout headerActions>
-          <SkeletonTable rows={10} columnCount={3} />
+          <SkeletonTable rows={10} columnCount={4} />
         </SkeletonLayout>
       ) : (
         <>

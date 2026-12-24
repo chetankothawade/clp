@@ -201,7 +201,7 @@ const ModuleAccess = () => {
             <Card.Body>
               {/* TABLE LOADING SKELETON */}
               {loadingModules ? (
-                <SkeletonTableList rows={6} cols={6} />
+                <SkeletonTableList rows={6} columns={6} />
               ) : !selectedUser ? (
                 <div className="text-muted">Please select a user to view permissions.</div>
               ) : (

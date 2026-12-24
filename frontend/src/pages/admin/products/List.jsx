@@ -117,8 +117,8 @@ const ProductList = () => {
   return (
     <LayoutWrapper>
       {loading ? (
-        <SkeletonLayout headerActions>
-          <SkeletonTable rows={10} columnCount={8} />
+        <SkeletonLayout headerActions headerFilter>
+          <SkeletonTable rows={10} columnCount={5} />
         </SkeletonLayout>
       ) : (
         <>

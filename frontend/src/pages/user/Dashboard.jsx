@@ -119,7 +119,7 @@ const UserDashboard = () => {
     return (
       <LayoutWrapper>
         <div className="mt-3">
-          <DashboardSkeleton />
+          <DashboardSkeleton variant="customer" />
         </div>
       </LayoutWrapper>
     );

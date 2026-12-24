@@ -1,14 +1,16 @@
-// components/Skeleton/SkeletonDropdown.jsx
 import React from "react";
 
 const SkeletonDropdown = () => {
   return (
     <div
       className="skeleton"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading users"
       style={{
-        width: "220px",
+        width: "100%",
         height: "38px",
-        borderRadius: "6px"
+        borderRadius: "6px",
       }}
     />
   );

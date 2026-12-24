@@ -139,7 +139,7 @@ const CategoryList = () => {
     <LayoutWrapper>
       {loading ? (
         <SkeletonLayout headerActions>
-          <SkeletonTable rows={10} columnCount={4} />
+          <SkeletonTable rows={10} columnCount={parentId ? 1 : 2} />
         </SkeletonLayout>
       ) : (
         <>

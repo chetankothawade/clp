@@ -209,7 +209,7 @@ html[data-layout-mode="dark"] {
 }
 
 /* Dark theme tweak */
-[data-theme="dark"] .skeleton {
+html[data-layout-mode="dark"] .skeleton {
   animation-duration: 1.6s;
 }
 

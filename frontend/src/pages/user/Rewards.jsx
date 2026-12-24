@@ -7,7 +7,7 @@ import { Badge, Button, Card, Col, Form, Row, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
 import Pagination from "../../components/Pagination";
-import { DashboardSkeleton } from "../../components/Skeleton";
+import { RewardsCatalogSkeleton } from "../../components/Skeleton";
 import rewardService from "../../services/rewardService";
 import redemptionService from "../../services/redemptionService";
 import dashboardService from "../../services/dashboardService";
@@ -106,7 +106,7 @@ const Rewards = () => {
     return (
       <LayoutWrapper>
         <div className="mt-3">
-          <DashboardSkeleton />
+          <RewardsCatalogSkeleton />
         </div>
       </LayoutWrapper>
     );

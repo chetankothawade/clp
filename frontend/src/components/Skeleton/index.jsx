@@ -6,3 +6,6 @@ export { default as SkeletonDetails } from "./SkeletonDetails";
 export { default as SkeletonDropdown } from "./SkeletonDropdown";
 export { default as DashboardSkeleton } from "./DashboardSkeleton";
 export { default as SkeletonTableList } from "./SkeletonTableList";
+export { default as PurchasesSkeleton } from "./PurchasesSkeleton";
+export { default as RewardsCatalogSkeleton } from "./RewardsCatalogSkeleton";
+export { default as GuidesSkeleton, GuidesArticleSkeleton } from "./GuidesSkeleton";

@@ -112,7 +112,7 @@ const RoleModuleAccess = () => {
           <Card className="shadow-sm">
             <Card.Body>
               {loading ? (
-                <SkeletonTableList rows={4} cols={roles.length + 1} />
+                <SkeletonTableList rows={4} columns={roles.length > 0 ? roles.length + 1 : 4} />
               ) : (
                 <Table bordered hover responsive className="text-center">
                   <thead className="table-light">

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { Card, Col, ListGroup, Row, Spinner } from "react-bootstrap";
+import { Card, Col, ListGroup, Row } from "react-bootstrap";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
-import { SkeletonLayout, SkeletonDetails } from "../../components/Skeleton";
+import { GuidesArticleSkeleton, GuidesSkeleton } from "../../components/Skeleton";
 import cmsService from "../../services/cmsService";
 import { isApiSuccess } from "../../utils/apiResponse";
 import { formatDisplayDate, sanitizeHtmlContent } from "../../utils/helpers";
@@ -82,9 +82,7 @@ const Guides = () => {
   return (
     <LayoutWrapper>
       {loading ? (
-        <SkeletonLayout>
-          <SkeletonDetails fields={6} />
-        </SkeletonLayout>
+        <GuidesSkeleton />
       ) : (
         <>
           <Row className="mb-3">
@@ -130,9 +128,7 @@ const Guides = () => {
                 <Card className="shadow-sm h-100">
                   <Card.Body>
                     {detailLoading ? (
-                      <div className="text-center py-5">
-                        <Spinner animation="border" size="sm" />
-                      </div>
+                      <GuidesArticleSkeleton />
                     ) : activePage ? (
                       <>
                         <div className="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">

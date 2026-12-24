@@ -1,224 +1,127 @@
 import React from "react";
 import { Card, Col, Row } from "react-bootstrap";
 
-const Skeleton = ({
-  height = 20,
-  width = "100%",
-  className = "",
-  rounded = true,
-  style = {},
-}) => (
+const SkeletonBlock = ({ width = "100%", height = 14, className = "", style = {} }) => (
   <div
-    className={`skeleton ${rounded ? "rounded" : ""} ${className}`}
-    style={{
-      height,
-      width,
-      opacity: 0.85,
-      ...style,
-    }}
+    className={`skeleton ${className}`}
+    style={{ width, height, ...style }}
   />
 );
 
-const SectionTitle = ({ titleWidth = "36%", textWidth = "58%", actionWidth }) => (
-  <div className="d-flex justify-content-between align-items-start mb-3">
-    <div className="w-100">
-      <Skeleton height={18} width={titleWidth} className="mb-2" />
-      <Skeleton height={10} width={textWidth} className="mb-0" />
-    </div>
-    {actionWidth && (
-      <Skeleton height={26} width={actionWidth} className="flex-shrink-0 ms-3 mb-0" />
-    )}
-  </div>
+const TableCardSkeleton = ({ columns = 4, rows = 4, showHeaderAction = true }) => (
+  <Card className="shadow-sm h-100">
+    <Card.Header className="d-flex align-items-center justify-content-between">
+      <SkeletonBlock width="42%" height={18} />
+      {showHeaderAction && (
+        <SkeletonBlock width={72} height={28} style={{ borderRadius: "6px" }} />
+      )}
+    </Card.Header>
+    <Card.Body className="p-0">
+      <div className="table-responsive">
+        <table className="table align-middle mb-0">
+          <thead className="table-light">
+            <tr>
+              {Array.from({ length: columns }).map((_, index) => (
+                <th key={index}>
+                  <SkeletonBlock width="65%" height={13} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: rows }).map((_, rowIndex) => (
+              <tr key={rowIndex}>
+                {Array.from({ length: columns }).map((__, colIndex) => (
+                  <td key={colIndex}>
+                    <SkeletonBlock
+                      width={`${55 + ((rowIndex + colIndex) % 3) * 15}%`}
+                      height={15}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card.Body>
+  </Card>
 );
 
-const TableHeader = ({ columns }) => (
-  <div className="d-flex align-items-center gap-3 bg-light px-3 py-3 mb-2">
-    {columns.map((width, index) => (
-      <Skeleton key={index} height={12} width={width} className="mb-0" />
-    ))}
-  </div>
-);
+const DashboardSkeleton = ({ variant = "admin" }) => {
+  const isCustomer = variant === "customer";
+  const headerButtons = isCustomer ? 3 : 2;
 
-const DashboardSkeleton = () => (
-  <>
-    <Row>
-      <Col>
-        <div className="page-title-box d-flex align-items-center justify-content-between">
-          <div className="w-100">
-            <Skeleton height={16} width={120} className="mb-2" />
-            <Skeleton height={11} width="42%" className="mb-0" />
-          </div>
-          <div className="d-flex align-items-center gap-2 flex-shrink-0">
-            <Skeleton height={32} width={140} className="mb-0" />
-            <Skeleton height={32} width={94} className="mb-0" />
-          </div>
-        </div>
-      </Col>
-    </Row>
+  return (
+    <div className="fade-in" role="status" aria-busy="true" aria-label="Loading dashboard">
+      {/* Header matching page-title-box */}
+      <Row className="mb-3">
+        <Col>
+          <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <SkeletonBlock width={200} height={22} className="mb-2" />
+              <SkeletonBlock width={280} height={13} />
+            </div>
 
-    <Row className="g-3 mb-3">
-      {Array.from({ length: 8 }).map((_, index) => (
-        <Col xl={3} md={6} key={index}>
-          <Card className="shadow-sm mb-0">
-            <Card.Body>
-              <div className="d-flex justify-content-between align-items-start">
-                <div className="w-100 pe-3">
-                  <Skeleton height={14} width="56%" className="mb-3" />
-                  <Skeleton height={28} width={46} className="mb-2" />
-                  <Skeleton height={11} width="72%" className="mb-0" />
-                </div>
-                <Skeleton
-                  height={48}
-                  width={48}
-                  className="flex-shrink-0 mb-0"
-                  style={{ borderRadius: 4 }}
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              {Array.from({ length: headerButtons }).map((_, index) => (
+                <SkeletonBlock
+                  key={index}
+                  width={index === headerButtons - 1 ? 88 : 124}
+                  height={31}
+                  style={{ borderRadius: "6px" }}
                 />
-              </div>
-            </Card.Body>
-          </Card>
+              ))}
+            </div>
+          </div>
         </Col>
-      ))}
-    </Row>
+      </Row>
 
-    <Row className="g-3 mb-3">
-      <Col xl={5}>
-        <Card className="shadow-sm h-100">
-          <Card.Body>
-            <SectionTitle titleWidth="34%" textWidth="62%" actionWidth={54} />
-            {["2%", "0%", "5%", "48%", "45%"].map((width, index) => (
-              <div key={index} className="mb-3">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <Skeleton height={13} width={index === 1 ? "22%" : "18%"} className="mb-0" />
-                  <Skeleton height={11} width="27%" className="mb-0" />
+      {/* 4 Metric KPI Cards */}
+      <Row className="g-3 mb-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <Col key={index} xs={12} sm={6} xl={3}>
+            <Card className="shadow-sm h-100">
+              <Card.Body className="d-flex align-items-start justify-content-between">
+                <div className="flex-grow-1 pe-3">
+                  <SkeletonBlock width="58%" height={12} className="mb-2" />
+                  <SkeletonBlock width={56} height={28} className="mb-2" />
+                  <SkeletonBlock width="78%" height={11} />
                 </div>
-                <Skeleton height={14} width="100%" className="mb-0" style={{ borderRadius: 8 }} />
-                <Skeleton
-                  height={4}
-                  width={width}
-                  className="mb-0"
-                  style={{
-                    marginTop: -9,
-                    marginLeft: 4,
-                    minWidth: index < 2 ? 8 : undefined,
-                    borderRadius: 8,
-                  }}
+                <SkeletonBlock
+                  width={42}
+                  height={42}
+                  style={{ borderRadius: "10px", flexShrink: 0 }}
                 />
-              </div>
-            ))}
-          </Card.Body>
-        </Card>
-      </Col>
+              </Card.Body>
+            </Card>
+          </Col>
+        ))}
+      </Row>
 
-      <Col xl={4}>
-        <Card className="shadow-sm h-100">
-          <Card.Body>
-            <SectionTitle titleWidth="52%" textWidth="78%" />
-            <TableHeader columns={["30%", "14%", "16%", "18%"]} />
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="d-flex align-items-center gap-3 px-3 py-3 border-bottom">
-                <Skeleton height={13} width="30%" className="mb-0" />
-                <Skeleton height={13} width="14%" className="mb-0" />
-                <Skeleton height={13} width="16%" className="mb-0" />
-                <Skeleton height={13} width="18%" className="mb-0" />
-              </div>
-            ))}
-          </Card.Body>
-        </Card>
-      </Col>
+      {/* Primary Two-Card Row */}
+      <Row className={isCustomer ? "g-3 mb-4" : "g-3"}>
+        <Col xl={7}>
+          <TableCardSkeleton columns={isCustomer ? 6 : 5} rows={5} />
+        </Col>
+        <Col xl={5}>
+          <TableCardSkeleton columns={4} rows={4} />
+        </Col>
+      </Row>
 
-      <Col xl={3}>
-        <Card className="shadow-sm h-100">
-          <Card.Body>
-            <SectionTitle titleWidth="68%" textWidth="76%" />
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="d-flex justify-content-between align-items-center mb-3">
-                <Skeleton height={13} width={index < 2 ? "48%" : "58%"} className="mb-0" />
-                <Skeleton height={20} width={index < 2 || index === 5 ? 28 : 18} className="mb-0" />
-              </div>
-            ))}
-          </Card.Body>
-        </Card>
-      </Col>
-    </Row>
-
-    <Row className="g-3 mb-3">
-      <Col xl={4}>
-        <Card className="shadow-sm h-100">
-          <Card.Body>
-            <SectionTitle titleWidth="42%" textWidth="74%" actionWidth={96} />
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="py-2 border-bottom">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <div className="d-flex align-items-center gap-2">
-                    <Skeleton height={20} width={index === 3 ? 150 : 128} className="mb-0" />
-                    <Skeleton height={12} width={34} className="mb-0" />
-                  </div>
-                  <Skeleton height={11} width={62} className="mb-0" />
-                </div>
-                <Skeleton height={11} width="88%" className="mb-2" />
-                <Skeleton height={11} width={index > 2 ? "68%" : "52%"} className="mb-0" />
-              </div>
-            ))}
-          </Card.Body>
-        </Card>
-      </Col>
-
-      <Col xl={8}>
-        <Card className="shadow-sm h-100">
-          <Card.Body>
-            <SectionTitle titleWidth="32%" textWidth="48%" actionWidth={112} />
-            <TableHeader columns={["22%", "18%", "10%", "20%", "10%", "16%"]} />
-            {Array.from({ length: 2 }).map((_, index) => (
-              <div key={index} className="d-flex align-items-start gap-3 px-3 py-4 border-bottom">
-                <Skeleton height={14} width="22%" className="mt-2 mb-0" />
-                <div style={{ width: "18%" }}>
-                  <Skeleton height={13} width="82%" className="mb-2" />
-                  <Skeleton height={10} width="92%" className="mb-0" />
-                </div>
-                <Skeleton height={20} width="10%" className="mt-2 mb-0" />
-                <div style={{ width: "20%" }}>
-                  <Skeleton height={18} width={42} className="mb-2" />
-                  <Skeleton height={12} width="86%" className="mb-2" />
-                  <Skeleton height={10} width="54%" className="mb-0" />
-                </div>
-                <Skeleton height={20} width="10%" className="mt-2 mb-0" />
-                <div style={{ width: "16%" }}>
-                  <Skeleton height={11} width="100%" className="mb-2" />
-                  <Skeleton height={11} width="58%" className="mb-0" />
-                </div>
-              </div>
-            ))}
-            <Skeleton height={160} width="100%" className="mt-3 mb-0" style={{ opacity: 0.35 }} />
-          </Card.Body>
-        </Card>
-      </Col>
-    </Row>
-
-    <Row className="g-3">
-      <Col xl={12}>
-        <Card className="shadow-sm">
-          <Card.Body>
-            <SectionTitle titleWidth="18%" textWidth="36%" actionWidth={116} />
-            <TableHeader columns={["16%", "8%", "8%", "8%", "8%", "12%", "8%", "8%", "14%", "6%"]} />
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="d-flex align-items-center gap-3 px-3 py-3 border-bottom">
-                <Skeleton height={14} width="16%" className="mb-0" />
-                <Skeleton height={20} width="8%" className="mb-0" />
-                <Skeleton height={13} width="8%" className="mb-0" />
-                <Skeleton height={13} width="8%" className="mb-0" />
-                <Skeleton height={13} width="8%" className="mb-0" />
-                <Skeleton height={13} width="12%" className="mb-0" />
-                <Skeleton height={13} width="8%" className="mb-0" />
-                <Skeleton height={13} width="8%" className="mb-0" />
-                <Skeleton height={13} width="14%" className="mb-0" />
-                <Skeleton height={28} width="6%" className="mb-0" />
-              </div>
-            ))}
-          </Card.Body>
-        </Card>
-      </Col>
-    </Row>
-  </>
-);
+      {/* Customer Secondary Summary Row */}
+      {isCustomer && (
+        <Row className="g-3">
+          <Col lg={6}>
+            <TableCardSkeleton columns={4} rows={3} showHeaderAction={false} />
+          </Col>
+          <Col lg={6}>
+            <TableCardSkeleton columns={3} rows={3} showHeaderAction={false} />
+          </Col>
+        </Row>
+      )}
+    </div>
+  );
+};
 
 export default DashboardSkeleton;

@@ -93,8 +93,8 @@ const Redemptions = () => {
   return (
     <LayoutWrapper>
       {loading ? (
-        <SkeletonLayout headerActions>
-          <SkeletonTable rows={8} columnCount={6} />
+        <SkeletonLayout pageActionCount={1} showSubtitle>
+          <SkeletonTable rows={8} columnCount={3} actionsCount={1} />
         </SkeletonLayout>
       ) : (
         <>

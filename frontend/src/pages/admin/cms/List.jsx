@@ -138,7 +138,7 @@ const CmsList = () => {
     <LayoutWrapper>
       {loading ? (
         <SkeletonLayout headerActions>
-          <SkeletonTable rows={10} columnCount={5} />
+          <SkeletonTable rows={10} columnCount={1} />
         </SkeletonLayout>
       ) : (
         <>
