@@ -1,0 +1,1102 @@
+{
+  "info": {
+    "name": "Customer Loyalty Program API Gateway",
+    "_postman_id": "db42bc84-51d5-46af-a9f8-62a2967f1f10",
+    "description": "Postman collection for the API Gateway public routes in the microservices architecture. Use `base_url` to point to the gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "uuid", "value": "" },
+    { "key": "token_reset", "value": "" },
+    { "key": "userId", "value": "1" },
+    { "key": "moduleId", "value": "1" },
+    { "key": "permissionId", "value": "1" },
+    { "key": "modulePermissionId", "value": "1" },
+    { "key": "admin_token", "value": "" },
+    { "key": "customer_token", "value": "" },
+    { "key": "category_id", "value": "1" },
+    { "key": "product_uuid", "value": "" },
+    { "key": "reward_uuid", "value": "" },
+    { "key": "purchase_uuid", "value": "" },
+    { "key": "redemption_uuid", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "header": [],
+            "url": "{{base_url}}/health"
+          }
+        },
+        {
+          "name": "GET /ready",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "header": [],
+            "url": "{{base_url}}/ready"
+          }
+        }
+      ]
+    },
+    {
+      "name": "API v2",
+      "item": [
+        {
+          "name": "GET /api/v2",
+          "request": {
+            "method": "GET",
+            "description": "Downstream service readiness group; the API Gateway exposes /api/v1/* routes only.",
+            "header": [],
+            "url": "{{base_url}}/api/v2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /api/v1/register",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Customer\",\n  \"email\": \"customer@example.com\",\n  \"password\": \"Password@123\",\n  \"phone\": \"+911234567890\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/register"
+          }
+        },
+        {
+          "name": "POST /api/v1/login",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@yopmail.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response?.data?.token) pm.collectionVariables.set('token', response.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/v1/logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/logout"
+          }
+        },
+        {
+          "name": "POST /api/v1/forgot-password",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/forgot-password"
+          }
+        },
+        {
+          "name": "PUT /api/v1/reset-password",
+          "request": {
+            "method": "PUT",
+            "auth": { "type": "noauth" },
+            "description": "Resets password with token in the JSON body (preferred over URL path). Legacy PUT /api/v1/reset-password/:token is also supported.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token_reset}}\",\n  \"password\": \"newpassword123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/reset-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "GET /api/v1/user/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user/me"
+          }
+        },
+        {
+          "name": "GET /api/v1/user/list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user/list?page=1&limit=10&search=&sortedField=createdAt&sortedBy=DESC"
+          }
+        },
+        {
+          "name": "POST /api/v1/user/create",
+          "request": {
+            "method": "POST",
+            "description": "Requires admin or super_admin token (super_admin token required when role is super_admin). Optional avatar must be a valid JPEG, PNG, or GIF binary.",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Jane Doe", "type": "text" },
+                { "key": "email", "value": "jane@example.com", "type": "text" },
+                { "key": "phone", "value": "+911234567890", "type": "text" },
+                { "key": "role", "value": "user", "type": "text" },
+                { "key": "password", "value": "Password@123", "type": "text" },
+                { "key": "avatar", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{base_url}}/api/v1/user/create"
+          }
+        },
+        {
+          "name": "PUT /api/v1/user/update/:uuid",
+          "request": {
+            "method": "PUT",
+            "description": "Requires admin or super_admin token (super_admin token required to manage super_admin users). Optional avatar must be a valid JPEG, PNG, or GIF binary.",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Jane Doe", "type": "text" },
+                { "key": "email", "value": "jane@example.com", "type": "text" },
+                { "key": "phone", "value": "+911234567890", "type": "text" },
+                { "key": "role", "value": "user", "type": "text" },
+                { "key": "avatar", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{base_url}}/api/v1/user/update/{{uuid}}"
+          }
+        },
+        {
+          "name": "PATCH /api/v1/user/delete/:uuid",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user/delete/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/user/get/:uuid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user/get/{{uuid}}"
+          }
+        },
+        {
+          "name": "PUT /api/v1/user/status/:uuid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+            "url": "{{base_url}}/api/v1/user/status/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/user/getList",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user/getList"
+          }
+        },
+        {
+          "name": "GET /api/v1/user/export/csv",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user/export/csv"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Access",
+      "item": [
+        {
+          "name": "GET /api/v1/access/:userId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/access/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modules",
+      "item": [
+        {
+          "name": "GET /api/v1/module/list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/module/list"
+          }
+        },
+        {
+          "name": "GET /api/v1/module/list/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/module/list/{{moduleId}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/module/create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Users\",\n  \"url\": \"/user\",\n  \"icon\": \"users\",\n  \"parent_id\": 0,\n  \"seq_no\": 1,\n  \"is_permission\": \"Y\",\n  \"is_sub_module\": \"N\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/module/create"
+          }
+        },
+        {
+          "name": "PUT /api/v1/module/update/:uuid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Users\",\n  \"url\": \"/user\",\n  \"icon\": \"users\",\n  \"parent_id\": 0,\n  \"seq_no\": 1,\n  \"is_permission\": \"Y\",\n  \"is_sub_module\": \"N\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/module/update/{{uuid}}"
+          }
+        },
+        {
+          "name": "DELETE /api/v1/module/delete/:uuid",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/module/delete/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/module/get/:uuid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/module/get/{{uuid}}"
+          }
+        },
+        {
+          "name": "PUT /api/v1/module/status/:uuid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+            "url": "{{base_url}}/api/v1/module/status/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/module/getList",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/module/getList"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Role Modules",
+      "item": [
+        {
+          "name": "GET /api/v1/role-modules/matrix",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/role-modules/matrix"
+          }
+        },
+        {
+          "name": "POST /api/v1/role-modules/toggle",
+          "request": {
+            "method": "POST",
+            "description": "Requires admin or super_admin token (super_admin token required when toggling role=super_admin).",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\",\n  \"module_id\": {{moduleId}},\n  \"checked\": true\n}"
+            },
+            "url": "{{base_url}}/api/v1/role-modules/toggle"
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Permissions",
+      "item": [
+        {
+          "name": "POST /api/v1/user-permissions/toggle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{userId}},\n  \"module_permission_id\": {{modulePermissionId}},\n  \"checked\": true\n}"
+            },
+            "url": "{{base_url}}/api/v1/user-permissions/toggle"
+          }
+        },
+        {
+          "name": "GET /api/v1/user-permissions/getAll/:uuid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user-permissions/getAll/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/user-permissions/module-access/:uuid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user-permissions/module-access/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/user-permissions/side-menu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/user-permissions/side-menu"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CMS",
+      "item": [
+        {
+          "name": "GET /api/v1/cms/list",
+          "request": {
+            "method": "GET",
+            "description": "Returns summary fields (id, uuid, title, status, createdAt) without content; customers receive active entries only.",
+            "header": [],
+            "url": "{{base_url}}/api/v1/cms/list"
+          }
+        },
+        {
+          "name": "POST /api/v1/cms/create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Terms\",\n  \"content\": \"Terms content\",\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/cms/create"
+          }
+        },
+        {
+          "name": "PUT /api/v1/cms/update/:uuid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Terms\",\n  \"content\": \"Updated terms content\",\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/cms/update/{{uuid}}"
+          }
+        },
+        {
+          "name": "DELETE /api/v1/cms/delete/:uuid",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/cms/delete/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/cms/get/:uuid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/cms/get/{{uuid}}"
+          }
+        },
+        {
+          "name": "PUT /api/v1/cms/status/:uuid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+            "url": "{{base_url}}/api/v1/cms/status/{{uuid}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Editor",
+      "item": [
+        {
+          "name": "POST /api/v1/editor/upload",
+          "request": {
+            "method": "POST",
+            "description": "Uploaded image must be a valid JPEG, PNG, or GIF binary (verified via magic bytes).",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "image", "type": "file", "src": "" }]
+            },
+            "url": "{{base_url}}/api/v1/editor/upload"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "GET /api/v1/category/list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/category/list"
+          }
+        },
+        {
+          "name": "GET /api/v1/category/list/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/category/list/{{category_id}}"
+          }
+        },
+        {
+          "name": "POST /api/v1/category/create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"General\",\n  \"parentId\": 0,\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/category/create"
+          }
+        },
+        {
+          "name": "PUT /api/v1/category/update/:uuid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"General\",\n  \"parentId\": 0,\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/category/update/{{uuid}}"
+          }
+        },
+        {
+          "name": "DELETE /api/v1/category/delete/:uuid",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/v1/category/delete/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/category/get/:uuid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/category/get/{{uuid}}"
+          }
+        },
+        {
+          "name": "PUT /api/v1/category/status/:uuid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+            "url": "{{base_url}}/api/v1/category/status/{{uuid}}"
+          }
+        },
+        {
+          "name": "GET /api/v1/category/getList",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/category/getList"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loyalty Program APIs",
+      "description": "Use the seeded login requests first. Admin requests use admin_token; customer requests use customer_token.",
+      "item": [
+        {
+          "name": "Authentication - Seeded Accounts",
+          "item": [
+            {
+              "name": "POST Login - Admin Seeder",
+              "request": {
+                "method": "POST",
+                "auth": { "type": "noauth" },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@yopmail.com\",\n  \"password\": \"Admin@123\"\n}"
+                },
+                "url": "{{base_url}}/api/v1/login"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "pm.collectionVariables.set('admin_token', response.data.token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Login - Customer Seeder",
+              "request": {
+                "method": "POST",
+                "auth": { "type": "noauth" },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"user@yopmail.com\",\n  \"password\": \"User@123\"\n}"
+                },
+                "url": "{{base_url}}/api/v1/login"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "pm.collectionVariables.set('customer_token', response.data.token);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Admin - Products",
+          "item": [
+            {
+              "name": "POST Create Product",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Demo Product\",\n  \"sku\": \"POSTMAN-DEMO-001\",\n  \"price\": 999.00,\n  \"description\": \"Created from Postman\",\n  \"loyalty_points\": 100,\n  \"category_id\": {{category_id}}\n}"
+                },
+                "url": "{{base_url}}/api/v1/products"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "pm.collectionVariables.set('product_uuid', response.data.product.uuid);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET List Products",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/products?page=1&limit=10"
+              }
+            },
+            {
+              "name": "GET Product Details",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/products/{{product_uuid}}"
+              }
+            },
+            {
+              "name": "PUT Update Product",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Updated Postman Product\",\n  \"sku\": \"POSTMAN-DEMO-001\",\n  \"price\": 1099.00,\n  \"description\": \"Updated from Postman\",\n  \"loyalty_points\": 110,\n  \"category_id\": {{category_id}}\n}"
+                },
+                "url": "{{base_url}}/api/v1/products/{{product_uuid}}"
+              }
+            },
+            {
+              "name": "PATCH Product Status",
+              "request": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"active\"\n}"
+                },
+                "url": "{{base_url}}/api/v1/products/{{product_uuid}}/status"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Rewards",
+          "item": [
+            {
+              "name": "POST Create Reward",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Gift Voucher\",\n  \"description\": \"Created from Postman\",\n  \"reward_type\": \"voucher\",\n  \"points_required\": 100,\n  \"stock\": 10\n}"
+                },
+                "url": "{{base_url}}/api/v1/rewards"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "pm.collectionVariables.set('reward_uuid', response.data.reward.uuid);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET List Rewards",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/rewards?page=1&limit=10"
+              }
+            },
+            {
+              "name": "GET Reward Details",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/rewards/{{reward_uuid}}"
+              }
+            },
+            {
+              "name": "PUT Update Reward",
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Updated Postman Gift Voucher\",\n  \"description\": \"Updated from Postman\",\n  \"reward_type\": \"voucher\",\n  \"points_required\": 100,\n  \"stock\": 10\n}"
+                },
+                "url": "{{base_url}}/api/v1/rewards/{{reward_uuid}}"
+              }
+            },
+            {
+              "name": "PATCH Reward Status",
+              "request": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"active\"\n}"
+                },
+                "url": "{{base_url}}/api/v1/rewards/{{reward_uuid}}/status"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customer - Loyalty",
+          "item": [
+            {
+              "name": "GET Dashboard",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/dashboard"
+              }
+            },
+            {
+              "name": "GET Browse Active Products",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/products?page=1&limit=10"
+              }
+            },
+            {
+              "name": "GET Available Rewards",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/rewards?page=1&limit=10"
+              }
+            },
+            {
+              "name": "GET Reward Details",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/rewards/{{reward_uuid}}"
+              }
+            },
+            {
+              "name": "POST Create Purchase",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "Requires Idempotency-Key header. In production, customer self-reported purchases require ALLOW_CUSTOMER_MANUAL_PURCHASES=true.",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Idempotency-Key", "value": "{{$guid}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_uuid\": \"{{product_uuid}}\",\n  \"quantity\": 1\n}"
+                },
+                "url": "{{base_url}}/api/v1/purchases"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "pm.collectionVariables.set('purchase_uuid', response.data.purchase.uuid);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET Purchase History",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/purchases?page=1&limit=10"
+              }
+            },
+            {
+              "name": "GET Purchase Details",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/purchases/{{purchase_uuid}}"
+              }
+            },
+            {
+              "name": "POST Redeem Reward",
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reward_uuid\": \"{{reward_uuid}}\"\n}"
+                },
+                "url": "{{base_url}}/api/v1/redemptions"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const response = pm.response.json();",
+                      "pm.collectionVariables.set('redemption_uuid', response.data.redemption.uuid);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET Redemption History",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/redemptions?page=1&limit=10"
+              }
+            },
+            {
+              "name": "GET Redemption Details",
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": "{{base_url}}/api/v1/redemptions/{{redemption_uuid}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
