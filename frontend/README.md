@@ -84,14 +84,14 @@ frontend/
     routes/                # AuthRoutes, AdminRoutes, UserRoutes
     services/              # Axios API service modules (auth, user, module, permission, category, cms, product, reward, purchase, redemption, dashboard)
     styles/                # Centralized NACK Brand Palette CSS tokens (nack-theme.css)
-    utils/                 # API response/error normalizers, permissions, portal detection, Axios interceptors, HTML sanitizer
-  tests/                   # Node unit tests (frontend-utils.test.mjs)
+    utils/                 # API response/error normalizers, permissions, portal detection, Axios interceptors, JWT validation (token.js), sanitization (sanitize.js)
+  tests/                   # Node unit tests (frontend-utils.test.mjs, security.test.mjs)
 ```
 
 ## Portal Architecture & Features
 
 ### 1. Portal & Session Isolation
-Authentication state in [authSlice.jsx](./src/redux/authSlice.jsx), [portal.js](./src/utils/portal.js), and [setupAxiosInterceptors.jsx](./src/utils/setupAxiosInterceptors.jsx) isolates Admin and End-User sessions in separate storage keys (`admin_auth_token` / `admin_role` vs `customer_auth_token` / `customer_role`), allowing independent navigation across `/` and `/admin` without session collisions.
+Authentication state in [authSlice.jsx](./src/redux/authSlice.jsx), [portal.js](./src/utils/portal.js), [token.js](./src/utils/token.js), and [setupAxiosInterceptors.jsx](./src/utils/setupAxiosInterceptors.jsx) isolates Admin and End-User sessions in separate storage keys (`admin_auth_token` / `admin_role` vs `customer_auth_token` / `customer_role`), validates JWT expiry on boot/request, syncs logouts across tabs, and restricts Bearer tokens to same-origin/API requests.
 
 ### 2. Auth Flows (`AuthRoutes`)
 - **Customer Portal**: `/login`, `/register` (supports optional `phone`, inline Loyalty Program Terms modal, `409` conflict handling), `/register-success`, `/forgot-password`, `/reset-password`, and `/reset-password/:token`.
@@ -118,6 +118,14 @@ Centralized CSS custom properties in [src/styles/nack-theme.css](./src/styles/na
 - **Secondary / Surfaces**: Light Blue (`#E8F3FF`), Light Orange (`#FFF4E6`), Border Gray (`#E0E4EA`), Background (`#F8FAFC`), White (`#FFFFFF`)
 - **Status**: Success (`#16A34A`), Error (`#DC2626`), Warning (`#F59E0B`), Info (`#6366F1`)
 
+## Security & Build Hardening
+
+- **XSS & Upload Protection**: [sanitize.js](./src/utils/sanitize.js) strips executable tags (`<script>`, `<svg>`, `<math>`, `<iframe>`, form controls), obfuscated `javascript:`/`vbscript:`/`data:` URLs, protocol-relative (`//`) URLs, and adds `rel="noopener noreferrer"` on external `_blank` links. [CustomEditor.jsx](./src/components/CustomEditor.jsx) restricts uploads to raster images (`PNG`, `JPG`, `GIF`, `WEBP`, max 5 MB).
+- **API & Request Safety**: Service modules encode all dynamic path parameters via `encodePathSegment`, and [http.jsx](./src/utils/http.jsx) enforces a 30-second request timeout.
+- **Headers & Production Build**: [index.html](./index.html) sets `strict-origin-when-cross-origin` referrer policy to prevent reset-token leakage, while [vite.config.js](./vite.config.js) sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` dev/preview headers and disables production sourcemaps (`sourcemap: false`).
+
 ## Testing
 
-Unit tests in [tests/frontend-utils.test.mjs](./tests/frontend-utils.test.mjs) cover API response normalization, pagination extraction, `422` validation mapping, RBAC permission resolution, and portal routing helpers (9 tests across 3 suites via `npm test`).
+Unit tests (`npm test`, **14 tests across 5 suites**) cover:
+- [tests/frontend-utils.test.mjs](./tests/frontend-utils.test.mjs): API response normalization, pagination extraction, `422` validation mapping, RBAC permission resolution, and portal routing helpers.
+- [tests/security.test.mjs](./tests/security.test.mjs): JWT format & expiration checks (`token.js`), URL scheme allowlisting, path-segment encoding, and HTML fallback escaping (`sanitize.js`).
