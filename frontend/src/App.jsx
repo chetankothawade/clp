@@ -32,8 +32,8 @@ function App() {
   const adminRole = adminAuth?.role || adminAuth?.user?.role || localStorage.getItem("admin_role");
   const isAdminAuthenticated = Boolean(adminToken) && isAdminRole(adminRole);
 
-  const userToken = userAuth?.token || localStorage.getItem("client_auth_token");
-  const userRole = userAuth?.role || userAuth?.user?.role || localStorage.getItem("client_role");
+  const userToken = userAuth?.token || localStorage.getItem("customer_auth_token");
+  const userRole = userAuth?.role || userAuth?.user?.role || localStorage.getItem("customer_role");
   const isUserAuthenticated = Boolean(userToken) && !isAdminRole(userRole);
 
   usePageTitle("Customer Loyalty Program");

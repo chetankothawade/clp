@@ -91,7 +91,7 @@ frontend/
 ## Portal Architecture & Features
 
 ### 1. Portal & Session Isolation
-Authentication state in [authSlice.jsx](./src/redux/authSlice.jsx), [portal.js](./src/utils/portal.js), and [setupAxiosInterceptors.jsx](./src/utils/setupAxiosInterceptors.jsx) isolates Admin and End-User sessions in separate storage keys (`admin_auth_token` / `admin_role` vs `client_auth_token` / `client_role`), allowing independent navigation across `/` and `/admin` without session collisions.
+Authentication state in [authSlice.jsx](./src/redux/authSlice.jsx), [portal.js](./src/utils/portal.js), and [setupAxiosInterceptors.jsx](./src/utils/setupAxiosInterceptors.jsx) isolates Admin and End-User sessions in separate storage keys (`admin_auth_token` / `admin_role` vs `customer_auth_token` / `customer_role`), allowing independent navigation across `/` and `/admin` without session collisions.
 
 ### 2. Auth Flows (`AuthRoutes`)
 - **Customer Portal**: `/login`, `/register` (supports optional `phone`, inline Loyalty Program Terms modal, `409` conflict handling), `/register-success`, `/forgot-password`, `/reset-password`, and `/reset-password/:token`.

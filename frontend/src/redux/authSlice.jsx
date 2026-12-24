@@ -2,7 +2,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { isAdminRole } from "../utils/portal";
 
-const prefixForRole = (role) => (isAdminRole(role) ? "admin" : "client");
+const prefixForRole = (role) => (isAdminRole(role) ? "admin" : "customer");
 
 const safeParse = (value) => {
   try {
@@ -35,7 +35,7 @@ const getAuthFromStorage = (prefix) => ({
 
 const initialState = {
   admin: getAuthFromStorage("admin"),
-  user: getAuthFromStorage("client"),
+  user: getAuthFromStorage("customer"),
   loading: true,
 };
 
@@ -46,7 +46,7 @@ const authSlice = createSlice({
   reducers: {
     initAuth: (state) => {
       state.admin = getAuthFromStorage("admin");
-      state.user = getAuthFromStorage("client");
+      state.user = getAuthFromStorage("customer");
       state.loading = false;
     },
 
@@ -79,7 +79,7 @@ const authSlice = createSlice({
         state.admin = emptyAuthBucket();
         state.user = emptyAuthBucket();
         clearStorageBucket("admin");
-        clearStorageBucket("client");
+        clearStorageBucket("customer");
       } else {
         const prefix = prefixForRole(role);
         if (prefix === "admin") {

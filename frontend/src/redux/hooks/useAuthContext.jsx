@@ -12,8 +12,8 @@ export const useAuthContext = () => {
 
   return {
     isAdminPortal,
-    isClient: !isAdminPortal,
-    authType: isAdminPortal ? "admin" : "client",
+    isCustomer: !isAdminPortal,
+    authType: isAdminPortal ? "admin" : "customer",
     isAuthenticated: Boolean(portalAuth?.token),
     authUser,
     authUuid: authUser?.uuid ?? null,
