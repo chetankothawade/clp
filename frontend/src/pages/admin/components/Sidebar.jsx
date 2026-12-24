@@ -34,6 +34,8 @@ const ROUTE_ALIASES = {
   "/users": "/user",
   "/modules": "/module",
   "/category": "/categories",
+  "/product": "/products",
+  "/reward": "/rewards",
 };
 
 const SUPER_ADMIN_FALLBACK_MENU = [
@@ -42,6 +44,8 @@ const SUPER_ADMIN_FALLBACK_MENU = [
   { id: "fallback-modules", name: "Modules", url: "/module", icon: "Grid", children: [] },
   { id: "fallback-categories", name: "Categories", url: "/categories", icon: "Tag", children: [] },
   { id: "fallback-cms", name: "CMS", url: "/cms", icon: "FileText", children: [] },
+  { id: "fallback-products", name: "Products", url: "/products", icon: "Package", children: [] },
+  { id: "fallback-rewards", name: "Rewards", url: "/rewards", icon: "Gift", children: [] },
 ];
 
 const resolveMenuUrl = (rawUrl, pathname) => {

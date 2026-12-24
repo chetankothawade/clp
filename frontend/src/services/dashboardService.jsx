@@ -1,6 +1,8 @@
 import http from "../utils/http";
 import userService from "./userService";
 import moduleService from "./moduleService";
+import productService from "./productService";
+import rewardService from "./rewardService";
 import { extractPagination, isApiSuccess } from "../utils/apiResponse";
 
 const readCount = (settledResult) => {
@@ -27,8 +29,8 @@ const dashboardService = {
     const [usersRes, modulesRes, productsRes, rewardsRes] = await Promise.allSettled([
       userService.list({ page: 1, limit: 5 }, config),
       moduleService.list(null, { page: 1, limit: 5 }, config),
-      http.get("products", { params: { page: 1, limit: 5 }, ...config }),
-      http.get("rewards", { params: { page: 1, limit: 5 }, ...config }),
+      productService.list({ page: 1, limit: 5 }, config),
+      rewardService.list({ page: 1, limit: 5 }, config),
     ]);
 
     return {

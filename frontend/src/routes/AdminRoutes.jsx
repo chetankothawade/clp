@@ -27,6 +27,16 @@ const CreateCms = lazy(() => import("../pages/admin/cms/Create"));
 const EditCms = lazy(() => import("../pages/admin/cms/Edit"));
 const ViewCms = lazy(() => import("../pages/admin/cms/View"));
 
+const ListProduct = lazy(() => import("../pages/admin/products/List"));
+const CreateProduct = lazy(() => import("../pages/admin/products/Create"));
+const EditProduct = lazy(() => import("../pages/admin/products/Edit"));
+const ViewProduct = lazy(() => import("../pages/admin/products/View"));
+
+const ListReward = lazy(() => import("../pages/admin/rewards/List"));
+const CreateReward = lazy(() => import("../pages/admin/rewards/Create"));
+const EditReward = lazy(() => import("../pages/admin/rewards/Edit"));
+const ViewReward = lazy(() => import("../pages/admin/rewards/View"));
+
 function AdminRoutes() {
   return (
     <Routes>
@@ -62,6 +72,18 @@ function AdminRoutes() {
       <Route path="/cms/create" element={<ProtectedRoute element={<CreateCms />} permission="create" module="CMS" />} />
       <Route path="/cms/edit/:uuid" element={<ProtectedRoute element={<EditCms />} permission="edit" module="CMS" />} />
       <Route path="/cms/view/:uuid" element={<ProtectedRoute element={<ViewCms />} permission="view" module="CMS" />} />
+
+      <Route path="/products" element={<ProtectedRoute element={<ListProduct />} permission="view" module="Products" />} />
+      <Route path="/product" element={<Navigate to="/admin/products" replace />} />
+      <Route path="/products/create" element={<ProtectedRoute element={<CreateProduct />} permission="create" module="Products" />} />
+      <Route path="/products/edit/:uuid" element={<ProtectedRoute element={<EditProduct />} permission="edit" module="Products" />} />
+      <Route path="/products/view/:uuid" element={<ProtectedRoute element={<ViewProduct />} permission="view" module="Products" />} />
+
+      <Route path="/rewards" element={<ProtectedRoute element={<ListReward />} permission="view" module="Rewards" />} />
+      <Route path="/reward" element={<Navigate to="/admin/rewards" replace />} />
+      <Route path="/rewards/create" element={<ProtectedRoute element={<CreateReward />} permission="create" module="Rewards" />} />
+      <Route path="/rewards/edit/:uuid" element={<ProtectedRoute element={<EditReward />} permission="edit" module="Rewards" />} />
+      <Route path="/rewards/view/:uuid" element={<ProtectedRoute element={<ViewReward />} permission="view" module="Rewards" />} />
 
       <Route path="/server_error" element={<Page500 />} />
       <Route path="/forbidden" element={<Page403 />} />

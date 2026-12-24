@@ -52,6 +52,16 @@ const pageTitleConfig = [
   { path: /^\/admin\/cms\/edit\/[a-zA-Z0-9-]+$/, title: "Admin : Edit CMS Page" },
   { path: /^\/admin\/cms\/view\/[a-zA-Z0-9-]+$/, title: "Admin : View CMS Page" },
 
+  { path: "/admin/products", title: "Admin : Product List" },
+  { path: "/admin/products/create", title: "Admin : Create Product" },
+  { path: /^\/admin\/products\/edit\/[a-zA-Z0-9-]+$/, title: "Admin : Edit Product" },
+  { path: /^\/admin\/products\/view\/[a-zA-Z0-9-]+$/, title: "Admin : View Product" },
+
+  { path: "/admin/rewards", title: "Admin : Reward List" },
+  { path: "/admin/rewards/create", title: "Admin : Create Reward" },
+  { path: /^\/admin\/rewards\/edit\/[a-zA-Z0-9-]+$/, title: "Admin : Edit Reward" },
+  { path: /^\/admin\/rewards\/view\/[a-zA-Z0-9-]+$/, title: "Admin : View Reward" },
+
   { path: "/admin/server_error", title: "Admin : Server Error" },
   { path: "/admin/forbidden", title: "Admin : Access Forbidden" },
 ];

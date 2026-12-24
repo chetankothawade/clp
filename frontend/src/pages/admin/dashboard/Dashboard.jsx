@@ -89,6 +89,7 @@ const Dashboard = () => {
         hint: "Active & inactive loyalty products",
         variant: "success",
         icon: "ri-shopping-bag-3-line",
+        to: "/admin/products",
       },
       {
         label: "Loyalty Rewards",
@@ -96,6 +97,7 @@ const Dashboard = () => {
         hint: "Configured redemption rewards",
         variant: "warning",
         icon: "ri-gift-line",
+        to: "/admin/rewards",
       },
     ],
     [summary.kpis]
@@ -214,8 +216,11 @@ const Dashboard = () => {
 
         <Col xl={5}>
           <Card className="shadow-sm h-100">
-            <Card.Header>
+            <Card.Header className="d-flex align-items-center justify-content-between">
               <h5 className="mb-0">Rewards Catalog Snapshot</h5>
+              <Button as={Link} to="/admin/rewards" size="sm" className="btn-soft-primary">
+                View All
+              </Button>
             </Card.Header>
             <Card.Body className="p-0">
               <div className="table-responsive">
