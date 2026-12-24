@@ -8,8 +8,8 @@ const requiredString = (schema = z.string()) =>
   z.preprocess((value) => value ?? '', schema.trim().min(1, { message: 'validation.required' }));
 
 const uuidParam = requiredString(z.string().uuid({ message: 'validation.invalid' }));
-const requiredPositiveNumber = z.coerce.number().positive({ message: 'validation.numeric' });
-const requiredNonNegativeInteger = z.coerce.number().int({ message: 'validation.numeric' }).min(0, { message: 'validation.numeric' });
+const requiredPositiveNumber = z.coerce.number().positive({ message: 'validation.numeric' }).max(99999999.99, { message: 'validation.max' });
+const requiredNonNegativeInteger = z.coerce.number().int({ message: 'validation.numeric' }).min(0, { message: 'validation.numeric' }).max(1000000, { message: 'validation.max' });
 const requiredPositiveInteger = z.coerce.number().int({ message: 'validation.numeric' }).positive({ message: 'validation.numeric' });
 const statusField = z.preprocess((value) => value ?? '', z.enum(PRODUCT_STATUSES, { message: 'validation.in' }));
 const optionalPositiveInteger = (max) =>

@@ -12,12 +12,28 @@ const parseIntWithDefault = (value, fallback) => {
   return Number.isNaN(parsed) ? fallback : parsed;
 };
 
+const PLACEHOLDER_SECRETS = new Set(["replace-me", "changeme", "change-me"]);
+const normalizeKey = (value) => {
+  if (!value || typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || PLACEHOLDER_SECRETS.has(trimmed.toLowerCase())) return null;
+  return trimmed;
+};
+
 const app = express();
+const trustProxySetting = process.env.TRUST_PROXY;
+if (trustProxySetting === "true") {
+  app.set("trust proxy", 1);
+} else if (trustProxySetting && !Number.isNaN(Number(trustProxySetting))) {
+  app.set("trust proxy", Number(trustProxySetting));
+}
+
 const timeoutMs = parseIntWithDefault(process.env.DOWNSTREAM_TIMEOUT_MS, 5000);
 const readRetryCount = Math.max(0, parseIntWithDefault(process.env.DOWNSTREAM_READ_RETRIES, 1));
 const circuitFailureThreshold = Math.max(1, parseIntWithDefault(process.env.DOWNSTREAM_CIRCUIT_FAILURES, 3));
 const circuitOpenMs = Math.max(1000, parseIntWithDefault(process.env.DOWNSTREAM_CIRCUIT_OPEN_MS, 30_000));
-const jwtAlgorithm = process.env.JWT_ALGORITHM || (process.env.JWT_PUBLIC_KEY ? "RS256" : "HS256");
+const maxProxyResponseBytes = Math.max(1024, parseIntWithDefault(process.env.MAX_PROXY_RESPONSE_BYTES, 10 * 1024 * 1024));
+const jwtAlgorithm = process.env.JWT_ALGORITHM || (normalizeKey(process.env.JWT_PUBLIC_KEY) ? "RS256" : "HS256");
 const services = {
   auth: process.env.AUTH_SERVICE_URL || "http://127.0.0.1:8001",
   product: process.env.PRODUCT_SERVICE_URL || "http://127.0.0.1:8002",
@@ -25,6 +41,8 @@ const services = {
   admin: process.env.ADMIN_SERVICE_URL || "http://127.0.0.1:8004",
 };
 const publicPaths = new Set(["/api/v1/register", "/api/v1/login", "/api/v1/forgot-password"]);
+const resetPasswordExactPattern = /^\/api\/v1\/reset-password(?:\/[^/]+)?$/;
+const UNSAFE_PATH_PATTERN = /(?:^|\/)\.\.(?:\/|$)|\\|%2e|%2f|%5c|%00|\/\//i;
 
 if (process.env.NODE_ENV === "production" && !["RS256", "ES256"].includes(jwtAlgorithm)) {
   throw new Error("Production gateway requires JWT_ALGORITHM=RS256 or ES256");
@@ -35,13 +53,15 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || "")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+const isLocalDevEnv = ["development", "test"].includes(process.env.NODE_ENV || "development");
+
 const corsMiddleware = cors({
   origin(origin, callback) {
     if (!origin) return callback(null, true);
     if (allowedOrigins.length > 0) {
       return allowedOrigins.includes(origin) ? callback(null, true) : callback(new Error("Not allowed by CORS"));
     }
-    if (process.env.NODE_ENV !== "production") {
+    if (isLocalDevEnv) {
       return callback(null, true);
     }
     return callback(new Error("Not allowed by CORS"));
@@ -81,7 +101,45 @@ function recordCircuitResult(service, ok) {
 
 app.use(helmet());
 app.use(corsMiddleware);
-app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }));
+app.use(rateLimit({ windowMs: 60_000, limit: parseIntWithDefault(process.env.GATEWAY_RATE_LIMIT_MAX, 120), standardHeaders: true, legacyHeaders: false }));
+
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: parseIntWithDefault(process.env.AUTH_RATE_LIMIT_MAX, 20),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many authentication attempts, please try again later." },
+});
+
+app.use((req, res, next) => {
+  req.requestId = req.get("X-Request-Id") || crypto.randomUUID();
+  res.setHeader("X-Request-Id", req.requestId);
+  next();
+});
+
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  next();
+});
+
+app.use((req, res, next) => {
+  const rawPath = String(req.originalUrl || "").split("?")[0];
+  if (UNSAFE_PATH_PATTERN.test(rawPath)) {
+    return res.status(400).json({ success: false, message: "Invalid request path", requestId: req.requestId });
+  }
+  try {
+    const parsed = new URL(req.originalUrl, "http://gateway.local");
+    if (parsed.pathname.startsWith("/internal") || parsed.pathname.includes("/internal/")) {
+      return res.status(403).json({ success: false, message: "Forbidden path", requestId: req.requestId });
+    }
+    req.normalizedPathname = parsed.pathname;
+    req.normalizedSearch = parsed.search;
+    return next();
+  } catch {
+    return res.status(400).json({ success: false, message: "Invalid request path", requestId: req.requestId });
+  }
+});
 
 const jsonParser = express.json({ limit: "1mb" });
 app.use((req, res, next) => {
@@ -92,30 +150,48 @@ app.use((req, res, next) => {
   return next();
 });
 
-app.use((req, res, next) => {
-  req.requestId = req.get("X-Request-Id") || crypto.randomUUID();
-  res.setHeader("X-Request-Id", req.requestId);
-  next();
-});
+const isAsymmetric = ["RS256", "ES256"].includes(jwtAlgorithm);
+const publicKey = normalizeKey(process.env.JWT_PUBLIC_KEY);
+const sharedPrivateKey = normalizeKey(process.env.JWT_PRIVATE_KEY);
+const userSecretKey = normalizeKey(process.env.SECRET_KEY);
+const adminSecretKey = normalizeKey(process.env.ADMIN_SECRET_KEY);
 
-const jwtVerifyKeys = [
-  process.env.JWT_PUBLIC_KEY || process.env.JWT_PRIVATE_KEY || process.env.SECRET_KEY,
-  process.env.ADMIN_SECRET_KEY,
-].filter(Boolean);
-if (!jwtVerifyKeys.length) {
-  throw new Error("Missing JWT secret: set JWT_PUBLIC_KEY, JWT_PRIVATE_KEY, or SECRET_KEY in the gateway environment");
+const jwtVerifyCandidates = isAsymmetric
+  ? (publicKey ? [{ key: publicKey, isUserOnlyKey: false }] : [])
+  : [
+      ...(sharedPrivateKey ? [{ key: sharedPrivateKey, isUserOnlyKey: false }] : []),
+      ...(userSecretKey ? [{ key: userSecretKey, isUserOnlyKey: Boolean(adminSecretKey && adminSecretKey !== userSecretKey) }] : []),
+      ...(adminSecretKey && adminSecretKey !== userSecretKey ? [{ key: adminSecretKey, isUserOnlyKey: false }] : []),
+    ];
+
+if (!jwtVerifyCandidates.length) {
+  throw new Error(
+    isAsymmetric
+      ? "Missing JWT_PUBLIC_KEY for asymmetric token verification"
+      : "Missing JWT secret: set JWT_PUBLIC_KEY, JWT_PRIVATE_KEY, or SECRET_KEY in the gateway environment"
+  );
 }
 
 function identity(req, res, next) {
-  const fullPath = req.baseUrl + req.path;
-  if (req.method === "OPTIONS" || publicPaths.has(fullPath) || fullPath.startsWith("/api/v1/reset-password/")) return next();
+  const fullPath = req.normalizedPathname || (req.baseUrl + req.path);
+  const isResetPassword =
+    ["PUT", "POST"].includes(req.method) && resetPasswordExactPattern.test(fullPath);
+  if (req.method === "OPTIONS" || publicPaths.has(fullPath) || isResetPassword) return next();
   const token = req.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return res.status(401).json({ success: false, message: "Authorization required", requestId: req.requestId });
-  for (const key of jwtVerifyKeys) {
+
+  for (const candidate of jwtVerifyCandidates) {
     try {
-      req.identity = jwt.verify(token, key, {
-        algorithms: [jwtAlgorithm], issuer: "auth-service", audience: "clp-api",
+      const decoded = jwt.verify(token, candidate.key, {
+        algorithms: [jwtAlgorithm],
+        issuer: "auth-service",
+        audience: "clp-api",
       });
+      const role = String(decoded?.role || "").toLowerCase();
+      if (candidate.isUserOnlyKey && ["admin", "super_admin"].includes(role)) {
+        continue;
+      }
+      req.identity = decoded;
       return next();
     } catch {
       // Try the next key; if none match, reject below.
@@ -127,7 +203,13 @@ function identity(req, res, next) {
 function proxy(service) {
   return async (req, res) => {
     const startedAt = Date.now();
-    const target = new URL(req.originalUrl, services[service]);
+    const safeRelativeUrl = `${req.normalizedPathname || req.originalUrl}${req.normalizedSearch || ""}`;
+    const target = new URL(safeRelativeUrl, services[service]);
+    const expectedOrigin = new URL(services[service]).origin;
+    if (target.origin !== expectedOrigin) {
+      return res.status(400).json({ success: false, message: "Invalid upstream target", requestId: req.requestId });
+    }
+
     const headers = { "X-Request-Id": req.requestId };
     if (req.get("content-type")) headers["content-type"] = req.get("content-type");
     if (req.get("authorization")) headers.authorization = req.get("authorization");
@@ -193,9 +275,19 @@ function proxy(service) {
         });
       }
       recordCircuitResult(service, true);
+      const declaredLength = Number.parseInt(response.headers.get("content-length") || "", 10);
+      if (Number.isFinite(declaredLength) && declaredLength > maxProxyResponseBytes) {
+        return res.status(502).json({ success: false, message: "Downstream response exceeded size limit", requestId: req.requestId, service });
+      }
+      const bodyBuffer = Buffer.from(await response.arrayBuffer());
+      if (bodyBuffer.length > maxProxyResponseBytes) {
+        return res.status(502).json({ success: false, message: "Downstream response exceeded size limit", requestId: req.requestId, service });
+      }
       res.status(response.status);
-      for (const [name, value] of response.headers) if (["content-type", "set-cookie", "content-disposition"].includes(name)) res.setHeader(name, value);
-      res.send(Buffer.from(await response.arrayBuffer()));
+      for (const [name, value] of response.headers) {
+        if (["content-type", "set-cookie", "content-disposition"].includes(name)) res.setHeader(name, value);
+      }
+      res.send(bodyBuffer);
       logProxy({ requestId: req.requestId, callerService: "api-gateway", targetService: service, method: req.method, status: response.status, latencyMs: Date.now() - startedAt });
     } catch (error) {
       const status = error.status || (error.name === "AbortError" ? 504 : 502);
@@ -207,7 +299,13 @@ function proxy(service) {
 }
 
 app.get("/health", (req, res) => res.json({ status: "ok", requestId: req.requestId }));
-app.get("/ready", (req, res) => res.json({ status: "ready", requestId: req.requestId }));
+app.get("/ready", (req, res) => {
+  if (!jwtVerifyCandidates.length) {
+    return res.status(503).json({ status: "not_ready", requestId: req.requestId });
+  }
+  return res.json({ status: "ready", requestId: req.requestId });
+});
+app.use(["/api/v1/login", "/api/v1/register", "/api/v1/forgot-password", "/api/v1/reset-password"], authRateLimiter);
 app.use("/api/v1", identity);
 app.use(["/api/v1/register", "/api/v1/login", "/api/v1/logout", "/api/v1/forgot-password", "/api/v1/reset-password", "/api/v1/user", "/api/v1/access", "/api/v1/module", "/api/v1/role-modules", "/api/v1/user-permissions"], proxy("auth"));
 // Phase 3: Product Service owns categories and products.
@@ -216,4 +314,19 @@ app.use(["/api/v1/products", "/api/v1/category"], proxy("product"));
 app.use(["/api/v1/purchases", "/api/v1/rewards", "/api/v1/redemptions", "/api/v1/dashboard"], proxy("loyalty"));
 app.use(["/api/v1/cms", "/api/v1/editor"], proxy("admin"));
 app.use((req, res) => res.status(404).json({ success: false, message: "Route not found", requestId: req.requestId }));
+
+app.use((err, req, res, _next) => {
+  if (err?.message === "Not allowed by CORS") {
+    return res.status(403).json({ success: false, message: "Origin not allowed by CORS", requestId: req.requestId });
+  }
+  if (err?.type === "entity.parse.failed" || err instanceof SyntaxError) {
+    return res.status(400).json({ success: false, message: "Malformed JSON request body", requestId: req.requestId });
+  }
+  if (err?.type === "entity.too.large" || err?.status === 413) {
+    return res.status(413).json({ success: false, message: "Payload too large", requestId: req.requestId });
+  }
+  logger.error({ err, requestId: req.requestId, component: "api-gateway" }, "Unhandled gateway error");
+  return res.status(500).json({ success: false, message: "Internal server error", requestId: req.requestId });
+});
+
 export default app;

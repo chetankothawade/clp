@@ -5,18 +5,34 @@ import logger from "../utils/logger.js";
 
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || ".env.local", quiet: true });
 
+const isProduction = process.env.NODE_ENV === "production";
 const database = process.env.AUTH_DB_NAME || process.env.DB_NAME || process.env.DB_DATABASE || "auth_db";
-const username = process.env.DB_USER || process.env.DB_USERNAME || "postgres";
-const password = process.env.DB_PASS || process.env.DB_PASSWORD || "postgres";
+const username = process.env.DB_USER || process.env.DB_USERNAME || (isProduction ? "" : "postgres");
+const password = process.env.DB_PASS || process.env.DB_PASSWORD || (isProduction ? "" : "postgres");
 const host = process.env.DB_HOST || process.env.DB_HOSTNAME || "127.0.0.1";
 const port = Number.parseInt(process.env.DB_PORT || "5432", 10);
 const dialect = process.env.DB_DIALECT || "postgres";
+const useSsl = process.env.DB_SSL === "true" || (isProduction && process.env.DB_SSL !== "false");
+
+if (isProduction && (!username || !password || password === "postgres")) {
+  throw new Error("Production database credentials (DB_USER, DB_PASS) must be explicitly configured");
+}
 
 const sequelize = new Sequelize(database, username, password, {
   host,
   port,
   dialect,
-  logging: process.env.DB_LOGGING === "true" ? (msg) => logger.debug({ sql: msg }) : false,
+  ...(useSsl
+    ? {
+        dialectOptions: {
+          ssl: {
+            require: true,
+            rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false",
+          },
+        },
+      }
+    : {}),
+  logging: !isProduction && process.env.DB_LOGGING === "true" ? (msg) => logger.debug({ sql: msg }) : false,
   pool: {
     max: Number(process.env.DB_POOL_MAX || 10),
     min: Number(process.env.DB_POOL_MIN || 0),

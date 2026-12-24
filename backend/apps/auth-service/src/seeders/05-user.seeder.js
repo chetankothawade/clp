@@ -7,6 +7,10 @@ import { randomUUID } from "crypto";
 const SALT_ROUNDS = 10;
 
 export async function up(queryInterface, Sequelize) {
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_PROD_SEED !== "true") {
+        throw new Error("Refusing to run demo user seeder in production without ALLOW_PROD_SEED=true");
+    }
+
     const hashedPasswordAdmin = await bcrypt.hash("Admin@123", SALT_ROUNDS);
     const hashedPasswordUser = await bcrypt.hash("User@123", SALT_ROUNDS);
 

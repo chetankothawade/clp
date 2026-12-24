@@ -40,11 +40,12 @@ class UserRepository extends BaseRepository {
     });
   }
 
-  listForCsv(attributes) {
+  listForCsv(attributes, limit = Number(process.env.CSV_EXPORT_LIMIT || 10000)) {
     return this.findAll({
       attributes,
       where: { status: { [Op.ne]: "suspended" } },
       order: [["createdAt", "DESC"]],
+      limit,
     });
   }
 }

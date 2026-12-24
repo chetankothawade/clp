@@ -21,7 +21,6 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@faker-js/faker": "^10.0.0",
     "@loyalty/shared": "^1.0.0",
     "bcryptjs": "^3.0.2",
     "compression": "^1.8.1",
@@ -46,6 +45,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.0.0",
     "@jest/globals": "^29.7.0",
     "eslint": "^10.1.0",
     "eslint-plugin-n": "^18.2.2",

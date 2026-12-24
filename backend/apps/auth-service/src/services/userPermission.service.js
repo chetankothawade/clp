@@ -199,9 +199,7 @@ export const userPermissionService = {
       if (userAccess[module.id]) {
         permissionMap[moduleKey] = [...new Set(userAccess[module.id])];
       } else {
-        permissionMap[moduleKey] = (module.modulePermissions || [])
-          .map((mp) => mp.permission?.action)
-          .filter(Boolean);
+        permissionMap[moduleKey] = [];
       }
     }
 
@@ -226,26 +224,25 @@ export const userPermissionService = {
     for (const m of modules) {
       const permissions = m.permissions || [];
       const configuredPermissionIds = [];
-      let viewMPId = null;
+      let readOrViewMPId = null;
 
       for (const perm of permissions) {
         if (perm.modulePermissionId) {
           configuredPermissionIds.push(perm.modulePermissionId);
         }
 
-        if (perm.action === "view") {
-          viewMPId = perm.modulePermissionId;
+        if (perm.action === "view" || perm.action === "read") {
+          if (!readOrViewMPId || userPermissionSet.has(perm.modulePermissionId)) {
+            readOrViewMPId = perm.modulePermissionId;
+          }
         }
       }
 
       const hasConfigured = configuredPermissionIds.length > 0;
+      const userHasReadOrView = Boolean(readOrViewMPId && userPermissionSet.has(readOrViewMPId));
       const userHasAny = configuredPermissionIds.some((id) => userPermissionSet.has(id));
 
-      if (
-        !hasConfigured ||
-        (viewMPId && userPermissionSet.has(viewMPId)) ||
-        (hasConfigured && !userHasAny)
-      ) {
+      if (!hasConfigured || userHasReadOrView || (!readOrViewMPId && userHasAny)) {
         moduleMap[m.id] = {
           id: m.id,
           name: m.name,

@@ -22,7 +22,17 @@ initializeAppTimezone();
 const app = express();
 const UPLOAD_PATH = process.env.UPLOAD_PATH || "uploads";
 
-app.use(`/${UPLOAD_PATH}`, express.static(path.join(process.cwd(), UPLOAD_PATH)));
+app.use(
+  `/${UPLOAD_PATH}`,
+  express.static(path.join(process.cwd(), UPLOAD_PATH), {
+    dotfiles: "deny",
+    index: false,
+    setHeaders: (res) => {
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Security-Policy", "default-src 'none'");
+    },
+  })
+);
 
 app.use(requestId);
 app.use(helmetMiddleware);
@@ -54,6 +64,11 @@ app.get("/ready", async (req, res) => {
   }
 });
 
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  next();
+});
 app.use("/api/v1", v1Routes);
 app.use("/api/v2", v2Routes);
 

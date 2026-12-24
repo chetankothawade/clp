@@ -11,10 +11,11 @@ const { default: app } = await import("../app.js");
 
 let server;
 let baseUrl;
+let gatewayPort;
 
 const request = ({ method = "GET", path = "/", body, rawBody, headers = {} }) => new Promise((resolve, reject) => {
   const payload = rawBody ?? (body ? JSON.stringify(body) : undefined);
-  const req = http.request(`${baseUrl}${path}`, { method, headers: { ...(body && !rawBody ? { "content-type": "application/json" } : {}), ...headers } }, (res) => {
+  const req = http.request({ hostname: "127.0.0.1", port: gatewayPort, path, method, headers: { ...(body && !rawBody ? { "content-type": "application/json" } : {}), ...headers } }, (res) => {
     const chunks = [];
     res.on("data", (chunk) => chunks.push(chunk));
     res.on("end", () => {
@@ -31,7 +32,8 @@ before(async () => {
   server = await new Promise((resolve) => {
     const listener = app.listen(0, () => resolve(listener));
   });
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  gatewayPort = server.address().port;
+  baseUrl = `http://127.0.0.1:${gatewayPort}`;
 });
 
 after(async () => {
@@ -163,4 +165,38 @@ test("gateway maps downstream timeouts to 504 and network errors to 502", async 
     headers: { authorization: `Bearer ${token}` },
   });
   assert.equal(downRes.status, 502);
+});
+
+test("gateway blocks path traversal bypasses and sets no-store cache headers", async () => {
+  const token = jwt.sign({ sub: "00000000-0000-4000-8000-000000000007", role: "user", permissions: [] }, process.env.SECRET_KEY, {
+    algorithm: "HS256",
+    issuer: "auth-service",
+    audience: "clp-api",
+  });
+
+  const resetTraversal = await request({
+    method: "GET",
+    path: "/api/v1/reset-password/../../user/list",
+  });
+  assert.equal(resetTraversal.status, 400);
+  assert.equal(resetTraversal.headers["cache-control"], "no-store");
+
+  const internalTraversal = await request({
+    method: "GET",
+    path: "/api/v1/products/../../../internal/products/00000000-0000-4000-8000-000000000111/purchase-details",
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(internalTraversal.status, 400);
+});
+
+test("gateway returns clean JSON 400 on malformed JSON body", async () => {
+  const res = await request({
+    method: "POST",
+    path: "/api/v1/login",
+    headers: { "content-type": "application/json" },
+    rawBody: "{invalid-json",
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.success, false);
+  assert.ok(res.body.requestId);
 });

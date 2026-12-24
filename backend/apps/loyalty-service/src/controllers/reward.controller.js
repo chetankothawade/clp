@@ -69,7 +69,8 @@ export const updateReward = async (req, res) => {
  */
 export const updateRewardStatus = async (req, res) => {
   try {
-    const reward = await rewardService.updateRewardStatus(req.params.uuid, req.body.status);
+    const payload = req.validated || req.body;
+    const reward = await rewardService.updateRewardStatus(req.params.uuid, payload.status);
     return sendResponse(res, 200, true, 'reward.status.success', { reward });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: 'Update reward status error:' });

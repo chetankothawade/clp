@@ -27,7 +27,7 @@ const getAvailablePoints = async (userUuid, transaction) => {
 export const redemptionService = {
   async createRedemption(userUuid, payload) {
     return sequelize.transaction(async (transaction) => {
-      await sequelize.query('SELECT pg_advisory_xact_lock(hashtext(:userUuid))', {
+      await sequelize.query('SELECT pg_advisory_xact_lock(hashtextextended(:userUuid, 0))', {
         replacements: { userUuid },
         transaction,
       });

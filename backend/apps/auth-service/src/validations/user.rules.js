@@ -54,7 +54,7 @@ const userRules = {
     email: emailField,
     phone: phoneField,
     role: roleField,
-    password: requiredString(z.string().min(6, { message: "validation.min" }).max(255, { message: "validation.max" })),
+    password: requiredString(z.string().min(8, { message: "validation.min" }).max(255, { message: "validation.max" })),
   }),
 
   update: z.object({

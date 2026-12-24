@@ -8,7 +8,8 @@ import { cmsService } from "../services/cms.service.js";
  */
 export const listCms = async (req, res) => {
   try {
-    const data = await cmsService.listCms(req.validated || req.query);
+    const args = [req.validated || req.query, ...(req.user?.role ? [req.user.role] : [])];
+    const data = await cmsService.listCms(...args);
     return sendResponse(res, 200, true, "cms.list.success", data);
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Get cms error:" });
@@ -64,7 +65,7 @@ export const deleteCms = async (req, res) => {
  */
 export const getCms = async (req, res) => {
   try {
-    const cms = await cmsService.getCms(req.params.uuid);
+    const cms = await cmsService.getCms(req.params.uuid, req.user?.role);
     return sendResponse(res, 200, true, "cms.get.success", { cms });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "CMS Get Error:" });
@@ -78,7 +79,8 @@ export const getCms = async (req, res) => {
  */
 export const cmsStatus = async (req, res) => {
   try {
-    const cms = await cmsService.cmsStatus(req.params.uuid, req.body.status);
+    const payload = req.validated || req.body;
+    const cms = await cmsService.cmsStatus(req.params.uuid, payload.status);
     return sendResponse(res, 200, true, "cms.status.success", { cms });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "CMS Status Update Error:" });

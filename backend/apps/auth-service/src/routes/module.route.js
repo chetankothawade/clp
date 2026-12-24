@@ -8,8 +8,8 @@ import { validateRequest } from "../middlewares/validateRequest.js";
 const router = express.Router();
 const adminOnly = [isAuthenticated, authorizeRoles("admin", "super_admin")];
 
-router.route("/list").get(...adminOnly, listModule);
-router.route("/list/:id").get(...adminOnly, listModule);
+router.route("/list").get(...adminOnly, validateRequest("module.list"), listModule);
+router.route("/list/:id").get(...adminOnly, validateRequest("module.list"), listModule);
 router.route("/create").post(...adminOnly, validateRequest("module.create"), createModule);
 router.route("/update/:uuid").put(...adminOnly, validateRequest("module.update"), updateModule);
 router.route("/delete/:uuid").delete(...adminOnly, validateRequest("module.delete"), deleteModule);

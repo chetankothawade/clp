@@ -3,12 +3,13 @@ import express from "express";
 import db from "../models/index.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PLACEHOLDER_KEYS = new Set(["replace-me", "changeme", "change-me"]);
+
+const hashKey = (value) => crypto.createHash("sha256").update(String(value)).digest();
 
 const keysMatch = (provided = "", expected = "") => {
-  const providedBuf = Buffer.from(String(provided));
-  const expectedBuf = Buffer.from(String(expected));
-  if (providedBuf.length !== expectedBuf.length) return false;
-  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+  if (!provided || !expected) return false;
+  return crypto.timingSafeEqual(hashKey(provided), hashKey(expected));
 };
 
 const router = express.Router();
@@ -17,11 +18,11 @@ router.get("/products/:uuid/purchase-details", async (req, res, next) => {
   res.setHeader("X-Request-Id", requestId);
   const sendError = (status, code, message) => res.status(status).json({ success: false, code, message, requestId });
 
-  const expectedKey = process.env.INTERNAL_SERVICE_KEY;
-  if (process.env.NODE_ENV === "production" && !expectedKey) {
+  const expectedKey = String(process.env.INTERNAL_SERVICE_KEY || "").trim();
+  if (!expectedKey || PLACEHOLDER_KEYS.has(expectedKey.toLowerCase())) {
     return sendError(500, "INTERNAL_KEY_MISSING", "Internal service key is not configured");
   }
-  if (expectedKey && !keysMatch(req.get("X-Internal-Service-Key"), expectedKey)) {
+  if (!keysMatch(req.get("X-Internal-Service-Key"), expectedKey)) {
     return sendError(401, "INTERNAL_UNAUTHORIZED", "Unauthorized internal request");
   }
   if (!UUID_REGEX.test(String(req.params.uuid || ""))) {
@@ -36,6 +37,8 @@ router.get("/products/:uuid/purchase-details", async (req, res, next) => {
     });
     if (!product) return sendError(404, "PRODUCT_UNAVAILABLE", "Product unavailable");
     return res.json({ success: true, data: { product: product.toJSON() }, requestId });
-  } catch (error) { return next(error); }
+  } catch (error) {
+    return next(error);
+  }
 });
 export default router;

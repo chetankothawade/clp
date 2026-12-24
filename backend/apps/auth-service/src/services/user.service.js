@@ -7,7 +7,7 @@ import path from "path";
 
 const USER_LIST_ATTRIBUTES = ["id", "uuid", "name", "email", "phone", "avatar", "role", "status", "createdAt"];
 const USER_DETAIL_ATTRIBUTES = ["id", "uuid", "name", "email", "phone", "avatar", "role", "createdAt", "status"];
-const USER_ME_ATTRIBUTES = ["id", "uuid", "name", "email", "phone", "avatar", "role", "createdAt"];
+const USER_ME_ATTRIBUTES = ["id", "uuid", "name", "email", "phone", "avatar", "role", "status", "createdAt"];
 const USER_CSV_ATTRIBUTES = ["id", "uuid", "name", "email", "phone", "role", "status", "createdAt"];
 
 export const userCsvFields = [
@@ -68,9 +68,27 @@ const buildUserListWhereClause = ({ currentUserId, search = "" }) => {
   };
 };
 
+const ALLOWED_USER_SORT_FIELDS = ["id", "uuid", "name", "email", "phone", "role", "status", "createdAt"];
+
+const assertCanManageTargetRole = (currentUser, targetRole) => {
+  const callerRole = String(currentUser?.role || "").toLowerCase();
+  if (String(targetRole || "").toLowerCase() === "super_admin" && callerRole !== "super_admin") {
+    BaseService.throwError(403, "error.not_allowed");
+  }
+};
+
+const assertNotSelfMutation = (currentUser, targetUser) => {
+  const callerUuid = String(currentUser?.uuid || currentUser?.id || "");
+  if (callerUuid && String(targetUser?.uuid || "") === callerUuid) {
+    BaseService.throwError(403, "error.not_allowed");
+  }
+};
+
 export const userService = {
   async listUsers({ currentUserId, query }) {
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query);
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      allowedSortFields: ALLOWED_USER_SORT_FIELDS,
+    });
     const search = query.search || "";
     const where = buildUserListWhereClause({ currentUserId, search });
 
@@ -88,10 +106,11 @@ export const userService = {
     };
   },
 
-  async createUser({ body, file, req }) {
+  async createUser({ body, file, req, currentUser }) {
     if (!validateCreateUserPayload(body)) {
       BaseService.throwError(400, "validation.missing_fields");
     }
+    assertCanManageTargetRole(currentUser || req?.user, body.role);
 
     const existingUser = await userRepository.findByEmail(body.email);
     if (existingUser) {
@@ -109,15 +128,18 @@ export const userService = {
     });
   },
 
-  async updateUser({ uuid, body, file, req }) {
+  async updateUser({ uuid, body, file, req, currentUser }) {
     if (!validateUpdateUserPayload(body)) {
       BaseService.throwError(400, "validation.missing_fields");
     }
 
     const user = await userRepository.findByUuid(uuid);
-    if (!user) {
+    if (!user || user.status === "suspended") {
       BaseService.throwError(404, "error.not_found");
     }
+    const actor = currentUser || req?.user;
+    assertCanManageTargetRole(actor, user.role);
+    assertCanManageTargetRole(actor, body.role);
 
     const emailTaken = await userRepository.findByEmailExcludingId(body.email, user.id);
     if (emailTaken) {
@@ -139,11 +161,13 @@ export const userService = {
     return user;
   },
 
-  async deleteUser(uuid) {
+  async deleteUser(uuid, currentUser) {
     const user = await userRepository.findByUuid(uuid);
-    if (!user) {
+    if (!user || user.status === "suspended") {
       BaseService.throwError(404, "error.not_found");
     }
+    assertCanManageTargetRole(currentUser, user.role);
+    assertNotSelfMutation(currentUser, user);
 
     // Soft-delete strategy:
     // keep row for audit/history, prevent login/listing via suspended status.
@@ -155,21 +179,23 @@ export const userService = {
 
   async getUser(uuid) {
     const user = await userRepository.findByUuid(uuid, USER_DETAIL_ATTRIBUTES);
-    if (!user) {
+    if (!user || user.status === "suspended") {
       BaseService.throwError(404, "error.not_found");
     }
     return user;
   },
 
-  async updateUserStatus(uuid, payload) {
+  async updateUserStatus(uuid, payload, currentUser) {
     if (!validateStatusPayload(payload)) {
       BaseService.throwError(400, "validation.missing_fields");
     }
 
     const user = await userRepository.findByUuid(uuid);
-    if (!user) {
+    if (!user || user.status === "suspended") {
       BaseService.throwError(404, "error.not_found");
     }
+    assertCanManageTargetRole(currentUser, user.role);
+    assertNotSelfMutation(currentUser, user);
 
     // Existing UI toggles status using provided value as current state.
     user.status = payload.status === "active" ? "inactive" : "active";
@@ -184,6 +210,9 @@ export const userService = {
       : await userRepository.findByPk(userId, { attributes: USER_ME_ATTRIBUTES });
     if (!user) {
       BaseService.throwError(404, "error.not_found");
+    }
+    if (user.status !== "active") {
+      BaseService.throwError(401, "auth.login.account_inactive");
     }
     return user;
   },

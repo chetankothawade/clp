@@ -68,7 +68,7 @@ export const updateUser = async (req, res) => {
  */
 export const deleteUser = async (req, res) => {
   try {
-    await userService.deleteUser(req.params.uuid);
+    await userService.deleteUser(req.params.uuid, req.user);
     return sendResponse(res, 200, true, "user.delete.success");
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Delete user error:" });
@@ -96,7 +96,7 @@ export const getUser = async (req, res) => {
  */
 export const userStatus = async (req, res) => {
   try {
-    const user = await userService.updateUserStatus(req.params.uuid, req.validated || req.body);
+    const user = await userService.updateUserStatus(req.params.uuid, req.validated || req.body, req.user);
     return sendResponse(res, 200, true, "user.status.success", { user });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "User status error:" });
@@ -133,7 +133,7 @@ export const getUserList = async (req, res) => {
 
 const sanitizeCsvValue = (value) => {
   if (typeof value !== "string") return value;
-  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /^\s*[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 };
 
 const sanitizeCsvRows = (rows) =>

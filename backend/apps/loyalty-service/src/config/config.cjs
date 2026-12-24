@@ -19,5 +19,15 @@ module.exports = {
   production: {
     ...baseConfig,
     logging: false,
+    ...(process.env.DB_SSL !== "false"
+      ? {
+          dialectOptions: {
+            ssl: {
+              require: true,
+              rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false",
+            },
+          },
+        }
+      : {}),
   },
 };

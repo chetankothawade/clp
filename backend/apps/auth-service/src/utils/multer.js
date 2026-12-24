@@ -14,10 +14,12 @@ const storage = (folder) => multer.diskStorage({
   },
 });
 
+const ALLOWED_IMAGE_EXTENSIONS = /^\.(jpe?g|png|gif)$/i;
+const ALLOWED_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/gif"]);
+
 const imageFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|gif/;
-  const extName = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimeType = file.mimetype.startsWith("image/");
+  const extName = ALLOWED_IMAGE_EXTENSIONS.test(path.extname(file.originalname || ""));
+  const mimeType = ALLOWED_IMAGE_MIME_TYPES.has(String(file.mimetype || "").toLowerCase());
   if (extName && mimeType) {
     cb(null, true);
   } else {

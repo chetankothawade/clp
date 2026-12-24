@@ -37,7 +37,7 @@ describe("cms.controller unit", () => {
 
     await listCms(req, res);
 
-    expect(cmsService.listCms).toHaveBeenCalledWith(req.query);
+    expect(cmsService.listCms).toHaveBeenCalledWith(req.query, "admin");
     expect(sendResponse).toHaveBeenCalledWith(
       res,
       200,

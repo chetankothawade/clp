@@ -5,7 +5,10 @@ import logger from '../utils/logger.js';
 
 const { Purchase, IdempotencyKey, sequelize } = db;
 
-const formatCurrency = (amount) => Number(amount).toFixed(2);
+const formatCurrencyFromCents = (cents) => (cents / 100).toFixed(2);
+const IDEMPOTENCY_KEY_REGEX = /^[\x21-\x7e]{1,255}$/;
+const MAX_PG_INT32 = 2147483647;
+const MAX_DECIMAL_10_2 = 99999999.99;
 const productServiceTimeoutMs = () => Number(process.env.PRODUCT_SERVICE_TIMEOUT_MS || 3000);
 const productReadRetries = () => Number(process.env.PRODUCT_SERVICE_READ_RETRIES || 1);
 const circuitFailureThreshold = () => Number(process.env.PRODUCT_SERVICE_CIRCUIT_FAILURES || 3);
@@ -70,15 +73,22 @@ const fetchPurchaseDetails = async (productUuid, requestId) => {
 export const purchaseService = {
   async createPurchase(userUuid, payload, requestId, idempotencyKey) {
     if (!idempotencyKey) BaseService.throwError(400, 'purchase.idempotency_key_required');
-    const previous = await IdempotencyKey.findOne({ where: { userUuid, key: idempotencyKey } });
-    if (previous) {
-      const existingPurchase = await this.getPurchase(userUuid, previous.purchaseUuid);
+    if (typeof idempotencyKey !== 'string' || !IDEMPOTENCY_KEY_REGEX.test(idempotencyKey)) {
+      BaseService.throwError(400, 'validation.invalid');
+    }
+    const assertIdempotencyPayloadMatches = (existingPurchase) => {
       if (
         existingPurchase.productUuid !== payload.product_uuid ||
         Number(existingPurchase.quantity) !== Number(payload.quantity)
       ) {
         BaseService.throwError(409, 'purchase.idempotency_conflict');
       }
+    };
+
+    const previous = await IdempotencyKey.findOne({ where: { userUuid, key: idempotencyKey } });
+    if (previous) {
+      const existingPurchase = await this.getPurchase(userUuid, previous.purchaseUuid);
+      assertIdempotencyPayloadMatches(existingPurchase);
       return existingPurchase;
     }
 
@@ -94,12 +104,25 @@ export const purchaseService = {
     if (!product) BaseService.throwError(503, 'purchase.product_service_unavailable');
     if (product.status !== 'active') BaseService.throwError(404, 'purchase.product_not_available');
 
+    const quantity = Number(payload.quantity);
+    const unitCents = Math.round(Number(product.price) * 100);
+    const totalCents = unitCents * quantity;
+    const pointsEarned = Number(product.loyalty_points) * quantity;
+    if (
+      !Number.isFinite(unitCents) ||
+      unitCents <= 0 ||
+      totalCents / 100 > MAX_DECIMAL_10_2 ||
+      !Number.isSafeInteger(pointsEarned) ||
+      pointsEarned < 0 ||
+      pointsEarned > MAX_PG_INT32
+    ) {
+      BaseService.throwError(422, 'validation.max');
+    }
+
     try {
       return await sequelize.transaction(async (transaction) => {
-      const quantity = Number(payload.quantity);
-      const unitPrice = formatCurrency(product.price);
-      const totalAmount = formatCurrency(Number(product.price) * quantity);
-      const pointsEarned = Number(product.loyalty_points) * quantity;
+      const unitPrice = formatCurrencyFromCents(unitCents);
+      const totalAmount = formatCurrencyFromCents(totalCents);
 
       const purchase = await Purchase.create({
         userUuid,
@@ -120,7 +143,11 @@ export const purchaseService = {
     } catch (error) {
       if (error.name !== 'SequelizeUniqueConstraintError') throw error;
       const duplicate = await IdempotencyKey.findOne({ where: { userUuid, key: idempotencyKey } });
-      if (duplicate) return this.getPurchase(userUuid, duplicate.purchaseUuid);
+      if (duplicate) {
+        const existingPurchase = await this.getPurchase(userUuid, duplicate.purchaseUuid);
+        assertIdempotencyPayloadMatches(existingPurchase);
+        return existingPurchase;
+      }
       throw error;
     }
   },

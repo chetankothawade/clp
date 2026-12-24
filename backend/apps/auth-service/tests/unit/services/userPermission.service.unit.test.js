@@ -58,4 +58,21 @@ describe("userPermission.service unit", () => {
 
     expect(userPermissionRepository.upsertUserPermission).toHaveBeenCalledWith(3, 5);
   });
+
+  it("getUserModuleAccess fails closed when user has no explicit module permissions", async () => {
+    userPermissionRepository.findUser.mockResolvedValue({ id: 7, role: "admin" });
+    userPermissionRepository.findRoleModules.mockResolvedValue([{ moduleId: 1 }]);
+    userPermissionRepository.findModules.mockResolvedValue([
+      {
+        id: 1,
+        name: "Users",
+        modulePermissions: [{ permission: { action: "create" } }, { permission: { action: "delete" } }],
+      },
+    ]);
+    userPermissionRepository.findUserPermissions.mockResolvedValue([]);
+
+    const access = await userPermissionService.getUserModuleAccess("00000000-0000-4000-8000-000000000007");
+
+    expect(access.permissions.Users).toEqual([]);
+  });
 });

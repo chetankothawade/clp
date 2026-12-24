@@ -4,13 +4,27 @@ import { BaseService } from "./base.service.js";
 import { getPaginationParams, buildPaginationMeta } from "./pagination.service.js";
 
 const { CMS } = db;
+const ALLOWED_CMS_SORT_FIELDS = ["id", "uuid", "title", "status", "createdAt"];
+
+const sanitizeCmsHtml = (html) => {
+  if (typeof html !== "string") return html;
+  return html
+    .replace(/<\s*(script|iframe|object|embed|form|base|meta|link|svg|math)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|iframe|object|embed|form|base|meta|link|svg|math)\b[^>]*\/?>/gi, "")
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|src|action|formaction)\s*=\s*(["'])\s*(?:javascript:|vbscript:|data:text\/html)[^"']*\2/gi, '$1="#"');
+};
 
 export const cmsService = {
-  async listCms(query) {
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query);
+  async listCms(query, role) {
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      allowedSortFields: ALLOWED_CMS_SORT_FIELDS,
+    });
     const search = query.search || "";
+    const isCustomer = String(role || "").toLowerCase() === "user";
 
     const whereClause = {
+      ...(isCustomer ? { status: "active" } : {}),
       ...(search && {
         [Op.or]: [{ title: { [Op.iLike]: `%${search}%` } }, { content: { [Op.iLike]: `%${search}%` } }],
       }),
@@ -31,7 +45,7 @@ export const cmsService = {
     if (!title || !content) {
       BaseService.throwError(400, "validation.missing_fields");
     }
-    return CMS.create({ title, content });
+    return CMS.create({ title, content: sanitizeCmsHtml(content) });
   },
 
   async updateCms(uuid, payload) {
@@ -44,7 +58,7 @@ export const cmsService = {
     if (!cms) BaseService.throwError(404, "error.not_found");
 
     cms.title = title;
-    cms.content = content;
+    cms.content = sanitizeCmsHtml(content);
     await cms.save();
     return cms;
   },
@@ -55,9 +69,10 @@ export const cmsService = {
     await cms.destroy();
   },
 
-  async getCms(uuid) {
+  async getCms(uuid, role) {
+    const isCustomer = String(role || "").toLowerCase() === "user";
     const cms = await CMS.findOne({
-      where: { uuid },
+      where: { uuid, ...(isCustomer ? { status: "active" } : {}) },
       attributes: ["id", "uuid", "title", "content", "status", "createdAt"],
     });
     if (!cms) BaseService.throwError(404, "error.not_found");

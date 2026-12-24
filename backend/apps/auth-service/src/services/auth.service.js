@@ -4,6 +4,7 @@ import db from "../models/index.js";
 import { BaseService } from "./base.service.js";
 import { emailService } from "../utils/sendEmail.js";
 import { generateToken } from "../utils/token.js";
+import logger from "../utils/logger.js";
 
 const { User } = db;
 
@@ -101,19 +102,31 @@ export const authService = {
     user.resetPasswordExpire = Date.now() + 15 * 60 * 1000;
     await user.save();
 
-    const baseUrl =
-      user.role === "admin" ? process.env.FRONTEND_ADMIN_URL : process.env.FRONTEND_USER_URL;
+    const isAdminRole = ["admin", "super_admin"].includes(String(user.role || "").toLowerCase());
+    const baseUrl = (isAdminRole ? process.env.FRONTEND_ADMIN_URL : process.env.FRONTEND_USER_URL)?.replace(/\/+$/, "");
+    if (!baseUrl) {
+      logger.error({ userUuid: user.uuid, role: user.role }, "Password reset frontend URL is not configured");
+      return;
+    }
     const resetUrl = `${baseUrl}/reset-password/${resetToken}`;
 
-    await emailService.send("forgotPassword", {
-      to: user.email,
-      subject: `Hello ${user.name}, reset your password`,
-      templateVars: { name: user.name, resetUrl },
-    });
+    try {
+      await emailService.send("forgotPassword", {
+        to: user.email,
+        subject: `Hello ${user.name}, reset your password`,
+        templateVars: { name: user.name, resetUrl },
+      });
+    } catch (error) {
+      // Do not surface SMTP errors to callers, preventing email-existence timing/error side channels.
+      logger.error({ err: error, userUuid: user.uuid }, "Failed to send password reset email");
+    }
   },
 
   async resetPassword(token, body) {
     const { password } = body || {};
+    if (!token || typeof token !== "string") {
+      BaseService.throwError(400, "auth.reset_password.invalid_or_expired");
+    }
     if (!password) {
       BaseService.throwError(400, "auth.reset_password.password_required");
     }

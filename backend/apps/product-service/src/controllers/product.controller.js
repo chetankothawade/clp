@@ -69,7 +69,8 @@ export const updateProduct = async (req, res) => {
  */
 export const updateProductStatus = async (req, res) => {
   try {
-    const product = await productService.updateProductStatus(req.params.uuid, req.body.status);
+    const payload = req.validated || req.body;
+    const product = await productService.updateProductStatus(req.params.uuid, payload.status);
     return sendResponse(res, 200, true, 'product.status.success', { product });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: 'Update product status error:' });

@@ -17,11 +17,16 @@ export function createValidateRequest(validationRegistry) {
         });
       }
 
-      const requestData = {
-        ...req.query,
-        ...req.body,
-        ...req.params,
-      };
+      const isReadMethod = ["GET", "HEAD", "OPTIONS"].includes(req.method);
+      const requestData = isReadMethod
+        ? {
+            ...req.query,
+            ...req.params,
+          }
+        : {
+            ...(req.body && typeof req.body === "object" ? req.body : {}),
+            ...req.params,
+          };
 
       const parsed = await rules.safeParseAsync(requestData);
       if (!parsed.success) {

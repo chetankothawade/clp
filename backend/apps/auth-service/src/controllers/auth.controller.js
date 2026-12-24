@@ -59,7 +59,9 @@ export const forgotPassword = async (req, res) => {
  */
 export const resetPassword = async (req, res) => {
   try {
-    await authService.resetPassword(req.params.token, req.validated || req.body);
+    const validated = req.validated || req.body || {};
+    const token = validated.token || req.params.token;
+    await authService.resetPassword(token, validated);
     return sendResponse(res, 200, true, "auth.reset_password.success");
   } catch (error) {
     return handleError(req, res, error, {

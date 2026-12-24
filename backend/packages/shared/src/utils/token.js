@@ -1,12 +1,50 @@
 import jwt from "jsonwebtoken";
 
+const ASYMMETRIC_ALGORITHMS = new Set(["RS256", "ES256"]);
+const PLACEHOLDER_SECRETS = new Set(["replace-me", "changeme", "change-me"]);
+
+const normalizeKey = (value) => {
+  if (!value || typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || PLACEHOLDER_SECRETS.has(trimmed.toLowerCase())) return null;
+  return trimmed;
+};
+
+const resolveAlgorithm = (overrideAlgorithm) => {
+  const algorithm =
+    overrideAlgorithm ||
+    process.env.JWT_ALGORITHM ||
+    (normalizeKey(process.env.JWT_PUBLIC_KEY) ? "RS256" : "HS256");
+
+  if (process.env.NODE_ENV === "production" && !ASYMMETRIC_ALGORITHMS.has(algorithm)) {
+    throw new Error("Production services require JWT_ALGORITHM=RS256 or ES256");
+  }
+
+  return algorithm;
+};
+
 export function signToken(payload, options = {}) {
-  const isAdmin = payload?.role === "admin";
-  const key = isAdmin
-    ? process.env.JWT_PRIVATE_KEY || process.env.ADMIN_SECRET_KEY
-    : process.env.JWT_PRIVATE_KEY || process.env.SECRET_KEY;
+  const algorithm = resolveAlgorithm(options.algorithm);
+  const isAsymmetric = ASYMMETRIC_ALGORITHMS.has(algorithm);
+  const isAdmin = ["admin", "super_admin"].includes(String(payload?.role || "").toLowerCase());
+
+  let key;
+  if (isAsymmetric) {
+    key = normalizeKey(process.env.JWT_PRIVATE_KEY);
+  } else {
+    key =
+      normalizeKey(process.env.JWT_PRIVATE_KEY) ||
+      (isAdmin
+        ? normalizeKey(process.env.ADMIN_SECRET_KEY) || normalizeKey(process.env.SECRET_KEY)
+        : normalizeKey(process.env.SECRET_KEY));
+  }
+
+  if (!key) {
+    throw new Error("Missing JWT signing key");
+  }
+
   const opts = {
-    algorithm: process.env.JWT_ALGORITHM || "HS256",
+    algorithm,
     issuer: "auth-service",
     audience: "clp-api",
     expiresIn: process.env.JWT_EXPIRES_IN || "15m",
@@ -16,34 +54,61 @@ export function signToken(payload, options = {}) {
 }
 
 export function verifyToken(token, opts = {}) {
-  const pubOrPrivate = process.env.JWT_PUBLIC_KEY || process.env.JWT_PRIVATE_KEY;
-  const userKey = pubOrPrivate || process.env.SECRET_KEY;
-  const adminKey = pubOrPrivate || process.env.ADMIN_SECRET_KEY;
+  const algorithm = resolveAlgorithm();
+  const isAsymmetric = ASYMMETRIC_ALGORITHMS.has(algorithm);
   const verifyOptions = {
-    algorithms: [process.env.JWT_ALGORITHM || "HS256"],
+    algorithms: [algorithm],
     issuer: "auth-service",
     audience: "clp-api",
   };
+
+  if (isAsymmetric) {
+    const publicKey = normalizeKey(process.env.JWT_PUBLIC_KEY);
+    if (!publicKey) {
+      throw new Error("Missing JWT_PUBLIC_KEY for asymmetric token verification");
+    }
+    try {
+      return jwt.verify(token, publicKey, verifyOptions);
+    } catch {
+      throw new Error("Invalid or expired token");
+    }
+  }
+
+  const sharedPrivate = normalizeKey(process.env.JWT_PRIVATE_KEY);
+  const userKey = sharedPrivate || normalizeKey(process.env.SECRET_KEY);
+  const adminKey = sharedPrivate || normalizeKey(process.env.ADMIN_SECRET_KEY);
 
   // Support both legacy positional string ("admin") and options-object callers.
   let mode = opts;
   if (typeof opts === "string") mode = { admin: opts === "admin" };
 
-  const keys = mode?.admin ? [adminKey, userKey] : [userKey, adminKey];
-  for (const key of keys.filter(Boolean)) {
+  const candidates = mode?.admin
+    ? [
+        { key: adminKey, isUserOnlyKey: false },
+        { key: userKey, isUserOnlyKey: Boolean(adminKey && userKey && adminKey !== userKey) },
+      ]
+    : [
+        { key: userKey, isUserOnlyKey: Boolean(adminKey && userKey && adminKey !== userKey) },
+        { key: adminKey, isUserOnlyKey: false },
+      ];
+
+  const seenKeys = new Set();
+  for (const candidate of candidates) {
+    if (!candidate.key || seenKeys.has(candidate.key)) continue;
+    seenKeys.add(candidate.key);
     try {
-      return jwt.verify(token, key, verifyOptions);
+      const decoded = jwt.verify(token, candidate.key, verifyOptions);
+      const role = String(decoded?.role || "").toLowerCase();
+      if (candidate.isUserOnlyKey && ["admin", "super_admin"].includes(role)) {
+        continue;
+      }
+      return decoded;
     } catch {
       // Try the next key; if none match, throw below.
     }
   }
+
   throw new Error("Invalid or expired token");
 }
 
-
 export default { signToken, verifyToken };
-
-
-
-
-

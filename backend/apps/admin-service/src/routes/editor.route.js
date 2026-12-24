@@ -3,6 +3,7 @@ import express from "express";
 import authorizeRoles from "../middlewares/authorizeRoles.js";
 import isAuthenticated from "../middlewares/isAuthenticated.js";
 import { uploadEditor } from "../utils/multer.js";
+import verifyUploadedImage from "../middlewares/verifyUploadedImage.js";
 import logger from "../utils/logger.js";
 
 
@@ -13,6 +14,7 @@ router.post(
   isAuthenticated,
   authorizeRoles("admin", "super_admin"),
   uploadEditor.single("image"),
+  verifyUploadedImage,
   async (req, res) => {
     try {
       if (!req.file) {

@@ -41,6 +41,7 @@ describe("category.controller unit", () => {
     expect(categoryService.listCategories).toHaveBeenCalledWith({
       params: req.params,
       query: req.query,
+      role: "admin",
     });
     expect(sendResponse).toHaveBeenCalledWith(
       res,

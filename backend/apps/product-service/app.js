@@ -1,6 +1,5 @@
 import dotenv from "dotenv";
 import express from "express";
-import path from "path";
 import cookieParser from "cookie-parser";
 
 import compressionMiddleware from "./src/middlewares/compression.js";
@@ -21,9 +20,6 @@ dotenv.config({ quiet: true });
 initializeAppTimezone();
 
 const app = express();
-const UPLOAD_PATH = process.env.UPLOAD_PATH || "uploads";
-
-app.use(`/${UPLOAD_PATH}`, express.static(path.join(process.cwd(), UPLOAD_PATH)));
 
 app.use(requestId);
 app.use(helmetMiddleware);
@@ -55,6 +51,11 @@ app.get("/ready", async (req, res) => {
   }
 });
 
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  next();
+});
 app.use("/api/v1", v1Routes);
 app.use("/api/v2", v2Routes);
 app.use("/internal", internalRoutes);

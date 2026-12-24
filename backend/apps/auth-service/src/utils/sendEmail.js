@@ -13,6 +13,8 @@ class EmailService {
     this.transporter = nodemailer.createTransport({
       host: process.env.MAIL_HOST,
       port: Number(process.env.MAIL_PORT) || 2525,
+      secure: process.env.MAIL_SECURE === "true",
+      requireTLS: process.env.MAIL_REQUIRE_TLS === "true" || process.env.NODE_ENV === "production",
       auth: {
         user: process.env.MAIL_USER,
         pass: process.env.MAIL_PASS,
@@ -76,7 +78,8 @@ class EmailService {
       body: bodyHtml,
     });
 
-    const emailSubject = typeof subject === "function" ? subject(templateVars) : subject;
+    const rawSubject = typeof subject === "function" ? subject(templateVars) : subject;
+    const emailSubject = String(rawSubject).replace(/[\r\n]+/g, " ").trim();
     const from = `"${process.env.MAIL_FROM_NAME || "No Reply"}" <${process.env.MAIL_FROM_EMAIL || "no-reply@example.com"}>`;
 
     try {

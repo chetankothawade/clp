@@ -103,4 +103,19 @@ describe("loyalty middleware-chain integration", () => {
     expect(res.data.success).toBe(false);
     expect(res.data.errors).toBeDefined();
   });
+
+  it("rejects spoofed X-User-Role header that does not match JWT role", async () => {
+    const token = signTestToken("user");
+    const res = await requestJson(baseUrl, {
+      method: "POST",
+      path: "/api/v1/rewards",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "x-user-role": "super_admin",
+      },
+      body: { name: "Voucher", reward_type: "voucher", points_required: 100, stock: 5 },
+    });
+    expect(res.status).toBe(401);
+    expect(res.data.success).toBe(false);
+  });
 });

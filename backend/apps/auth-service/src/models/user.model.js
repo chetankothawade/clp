@@ -29,6 +29,8 @@ export default (sequelize) => {
     toJSON() {
       const attributes = { ...this.get() };
       delete attributes.password;
+      delete attributes.resetPasswordToken;
+      delete attributes.resetPasswordExpire;
       return attributes;
     }
   }
@@ -68,7 +70,7 @@ export default (sequelize) => {
         allowNull: false,
         validate: {
           notEmpty: { msg: "validation.password_required" },
-          len: { args: [6, 255], msg: "validation.password_length" },
+          len: { args: [8, 255], msg: "validation.password_length" },
         },
       },
       phone: {
@@ -109,7 +111,7 @@ export default (sequelize) => {
       // paranoid: true, // ✅ enables soft deletes (good practice)
       // underscored: true, // ✅ snake_case columns (industry convention)
       defaultScope: {
-        attributes: { exclude: ["password"] }, // ✅ hide password by default
+        attributes: { exclude: ["password", "resetPasswordToken", "resetPasswordExpire"] },
       },
       scopes: {
         withPassword: {

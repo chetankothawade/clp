@@ -8,7 +8,11 @@ import { categoryService } from "../services/category.service.js";
  */
 export const listCategories = async (req, res) => {
   try {
-    const data = await categoryService.listCategories({ params: req.params, query: req.validated || req.query });
+    const data = await categoryService.listCategories({
+      params: req.params,
+      query: req.validated || req.query,
+      ...(req.user?.role ? { role: req.user.role } : {}),
+    });
     return sendResponse(res, 200, true, "category.list.success", data);
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Category List Error:" });
@@ -64,7 +68,7 @@ export const deleteCategory = async (req, res) => {
  */
 export const getCategory = async (req, res) => {
   try {
-    const category = await categoryService.getCategory(req.params.uuid);
+    const category = await categoryService.getCategory(req.params.uuid, req.user?.role);
     return sendResponse(res, 200, true, "category.get.success", { category });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Get Category Error:" });
@@ -78,7 +82,8 @@ export const getCategory = async (req, res) => {
  */
 export const updateCategoryStatus = async (req, res) => {
   try {
-    const category = await categoryService.updateCategoryStatus(req.params.uuid, req.body.status);
+    const payload = req.validated || req.body;
+    const category = await categoryService.updateCategoryStatus(req.params.uuid, payload.status);
     return sendResponse(res, 200, true, "category.status.success", { category });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Category Status Update Error:" });
@@ -92,7 +97,7 @@ export const updateCategoryStatus = async (req, res) => {
  */
 export const getCategoryList = async (req, res) => {
   try {
-    const category = await categoryService.getCategoryList();
+    const category = await categoryService.getCategoryList(req.user?.role);
     return sendResponse(res, 200, true, "category.list.success", { category });
   } catch (error) {
     return handleError(req, res, error, { logPrefix: "Get category list error:" });

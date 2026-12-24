@@ -9,6 +9,13 @@ import { purchaseService } from '../services/purchase.service.js';
  */
 export const createPurchase = async (req, res) => {
   try {
+    if (
+      process.env.NODE_ENV === 'production' &&
+      process.env.ALLOW_CUSTOMER_MANUAL_PURCHASES !== 'true' &&
+      String(req.user?.role || '').toLowerCase() === 'user'
+    ) {
+      return sendResponse(res, 403, false, 'error.not_allowed');
+    }
     const purchase = await purchaseService.createPurchase(req.user.uuid || req.user.id, req.validated || req.body, req.get('X-Request-Id'), req.get('Idempotency-Key'));
     return sendResponse(res, 201, true, 'purchase.create.success', { purchase });
   } catch (error) {

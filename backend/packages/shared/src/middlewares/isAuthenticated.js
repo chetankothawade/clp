@@ -15,10 +15,7 @@ export function createIsAuthenticated({ verifyFn = verifyToken, log = logger } =
       }
 
       const token = authHeader.split(" ")[1];
-      let decoded = verifyFn(token);
-      if (!decoded) {
-        decoded = verifyFn(token, "admin");
-      }
+      const decoded = verifyFn(token);
 
       if (!decoded) {
         return res.status(401).json({
@@ -31,7 +28,17 @@ export function createIsAuthenticated({ verifyFn = verifyToken, log = logger } =
       const gatewayUserId = req.get("X-User-Id");
       const gatewayRole = req.get("X-User-Role");
       const tokenUserId = decoded.sub || decoded.id;
-      if (gatewayUserId && gatewayUserId !== tokenUserId) {
+      const tokenRole = String(decoded.role || "").trim().toLowerCase();
+
+      if (gatewayUserId && String(gatewayUserId) !== String(tokenUserId)) {
+        return res.status(401).json({
+          success: false,
+          message: "Gateway identity does not match token",
+          requestId: req.id,
+        });
+      }
+
+      if (gatewayRole && String(gatewayRole).trim().toLowerCase() !== tokenRole) {
         return res.status(401).json({
           success: false,
           message: "Gateway identity does not match token",
@@ -40,9 +47,10 @@ export function createIsAuthenticated({ verifyFn = verifyToken, log = logger } =
       }
 
       req.user = {
-        id: gatewayUserId || tokenUserId,
-        uuid: gatewayUserId || tokenUserId,
-        role: gatewayRole || decoded.role,
+        id: tokenUserId,
+        uuid: tokenUserId,
+        role: decoded.role,
+        permissions: Array.isArray(decoded.permissions) ? decoded.permissions : [],
       };
 
       return next();

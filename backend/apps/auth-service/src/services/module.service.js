@@ -4,6 +4,7 @@ import { BaseService } from "./base.service.js";
 import { getPaginationParams, buildPaginationMeta } from "./pagination.service.js";
 
 const DEFAULT_PERMISSION_ACTIONS = ["create", "read", "update", "delete", "approve"];
+const ALLOWED_MODULE_SORT_FIELDS = ["id", "uuid", "name", "url", "seqNo", "status", "createdAt"];
 
 const toYN = (value, fallback = "N") => {
   if (value === "Y" || value === "N") return value;
@@ -28,7 +29,9 @@ const toParentId = (isSubModule, parentId) => {
 export const moduleService = {
   async listModule({ params, query }) {
     const moduleId = Number(params.id || 0);
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query);
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      allowedSortFields: ALLOWED_MODULE_SORT_FIELDS,
+    });
     const search = query.search || "";
 
     const whereClause = {

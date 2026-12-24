@@ -4,15 +4,20 @@ import { BaseService } from "./base.service.js";
 import { getPaginationParams, buildPaginationMeta } from "./pagination.service.js";
 
 const { Category } = db;
+const ALLOWED_CATEGORY_SORT_FIELDS = ["id", "uuid", "name", "parentId", "status", "createdAt"];
 
 export const categoryService = {
-  async listCategories({ params, query }) {
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query);
+  async listCategories({ params, query, role }) {
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      allowedSortFields: ALLOWED_CATEGORY_SORT_FIELDS,
+    });
     const search = query.search || "";
     const parentId = params.id ?? null;
+    const isCustomer = String(role || "").toLowerCase() === "user";
 
     const where = {
       parentId,
+      ...(isCustomer ? { status: "active" } : {}),
       ...(search && { name: { [Op.iLike]: `%${search}%` } }),
     };
 
@@ -23,7 +28,7 @@ export const categoryService = {
       order: [[sortedField, sortedBy]],
       distinct: true,
       include: [
-        { model: Category, as: "subcategories" },
+        { model: Category, as: "subcategories", ...(isCustomer ? { where: { status: "active" }, required: false } : {}) },
         { model: Category, as: "parent" },
       ],
     });
@@ -37,6 +42,10 @@ export const categoryService = {
   async createCategory(payload) {
     const { name, parentId } = payload;
     if (!name) BaseService.throwError(400, "validation.missing_fields");
+    if (parentId) {
+      const parent = await Category.findByPk(parentId);
+      if (!parent) BaseService.throwError(422, "validation.invalid");
+    }
     return Category.create({ name, parentId: parentId || null });
   },
 
@@ -44,6 +53,14 @@ export const categoryService = {
     const { name, parentId } = payload;
     const category = await Category.findOne({ where: { uuid } });
     if (!category) BaseService.throwError(404, "error.not_found");
+
+    if (parentId !== undefined && parentId !== null) {
+      if (Number(parentId) === Number(category.id)) {
+        BaseService.throwError(422, "validation.invalid");
+      }
+      const parent = await Category.findByPk(parentId);
+      if (!parent) BaseService.throwError(422, "validation.invalid");
+    }
 
     category.name = name || category.name;
     category.parentId = parentId ?? category.parentId;
@@ -57,10 +74,11 @@ export const categoryService = {
     await category.destroy();
   },
 
-  async getCategory(uuid) {
+  async getCategory(uuid, role) {
+    const isCustomer = String(role || "").toLowerCase() === "user";
     const category = await Category.findOne({
-      where: { uuid },
-      include: [{ model: Category, as: "subcategories" }],
+      where: { uuid, ...(isCustomer ? { status: "active" } : {}) },
+      include: [{ model: Category, as: "subcategories", ...(isCustomer ? { where: { status: "active" }, required: false } : {}) }],
     });
     if (!category) BaseService.throwError(404, "error.not_found");
     return category;
@@ -76,9 +94,13 @@ export const categoryService = {
     return category;
   },
 
-  getCategoryList() {
+  getCategoryList(role) {
+    const isCustomer = String(role || "").toLowerCase() === "user";
     return Category.findAll({
-      where: { [Op.or]: [{ parentId: 0 }, { parentId: null }] },
+      where: {
+        [Op.or]: [{ parentId: 0 }, { parentId: null }],
+        ...(isCustomer ? { status: "active" } : {}),
+      },
     });
   },
 };

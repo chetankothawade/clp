@@ -23,8 +23,8 @@ const rewardPayload = {
   name: requiredString(z.string().min(2, { message: 'validation.min' }).max(255, { message: 'validation.max' })),
   description: z.string().trim().max(10000, { message: 'validation.max' }).optional(),
   reward_type: requiredString(z.string().max(100, { message: 'validation.max' })),
-  points_required: z.coerce.number().int({ message: 'validation.numeric' }).positive({ message: 'validation.numeric' }),
-  stock: z.coerce.number().int({ message: 'validation.numeric' }).min(0, { message: 'validation.numeric' }),
+  points_required: z.coerce.number().int({ message: 'validation.numeric' }).positive({ message: 'validation.numeric' }).max(10000000, { message: 'validation.max' }),
+  stock: z.coerce.number().int({ message: 'validation.numeric' }).min(0, { message: 'validation.numeric' }).max(10000000, { message: 'validation.max' }),
   expiry_date: optionalDate,
 };
 
