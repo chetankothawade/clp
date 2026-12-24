@@ -217,11 +217,12 @@ export const userPermissionService = {
     const user = await this.resolveUser(userId, { id: true, role: true });
     const roleModules = await userPermissionRepository.findRoleModules(user.role);
     const matrix = await this.getModulePermissionMatrix(user, "N", roleModules);
+    const isSuperAdmin = String(user.role || "").toLowerCase() === "super_admin";
 
-    return this.applyUserPermissionRules(matrix.modules, matrix.userPermissions);
+    return this.applyUserPermissionRules(matrix.modules, matrix.userPermissions, isSuperAdmin);
   },
 
-  applyUserPermissionRules(modules, userPermissions) {
+  applyUserPermissionRules(modules, userPermissions, isSuperAdmin = false) {
     const userPermissionSet = new Set(userPermissions);
     const moduleMap = {};
 
@@ -246,7 +247,7 @@ export const userPermissionService = {
       const userHasReadOrView = Boolean(readOrViewMPId && userPermissionSet.has(readOrViewMPId));
       const userHasAny = configuredPermissionIds.some((id) => userPermissionSet.has(id));
 
-      if (!hasConfigured || userHasReadOrView || (!readOrViewMPId && userHasAny)) {
+      if (isSuperAdmin || !hasConfigured || userHasReadOrView || (!readOrViewMPId && userHasAny)) {
         moduleMap[m.id] = {
           id: m.id,
           name: m.name,

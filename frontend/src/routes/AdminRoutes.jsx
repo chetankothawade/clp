@@ -1,5 +1,5 @@
 import React, { lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../components/ProtectedRoute";
 import { Page403, Page404, Page500 } from "../pages/common/errors/Index";
 
@@ -24,12 +24,14 @@ function AdminRoutes() {
       <Route path="/dashboard" element={<Dashboard />} />
 
       <Route path="/user" element={<ProtectedRoute element={<List />} permission="view" module="Users" />} />
+      <Route path="/users" element={<Navigate to="/admin/user" replace />} />
       <Route path="/user/create" element={<ProtectedRoute element={<Create />} permission="create" module="Users" />} />
       <Route path="/user/edit/:uuid" element={<ProtectedRoute element={<Edit />} permission="edit" module="Users" />} />
       <Route path="/user/view/:uuid" element={<ProtectedRoute element={<View />} permission="view" module="Users" />} />
       <Route path="/user/profile/:uuid" element={<Profile />} />
 
       <Route path="/module" element={<ProtectedRoute element={<ListModule />} permission="view" module="Modules" />} />
+      <Route path="/modules" element={<Navigate to="/admin/module" replace />} />
       <Route path="/module/:uuid" element={<ProtectedRoute element={<ListModule />} permission="view" module="Modules" />} />
       <Route path="/module/create" element={<ProtectedRoute element={<CreateModule />} permission="create" module="Modules" />} />
       <Route path="/module/edit/:uuid" element={<ProtectedRoute element={<EditModule />} permission="edit" module="Modules" />} />

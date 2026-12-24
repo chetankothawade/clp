@@ -75,4 +75,24 @@ describe("userPermission.service unit", () => {
 
     expect(access.permissions.Users).toEqual([]);
   });
+
+  it("buildSidebarMenu returns all role modules for super_admin without explicit user_permissions", async () => {
+    userPermissionRepository.findUser.mockResolvedValue({ id: 1, role: "super_admin" });
+    userPermissionRepository.findRoleModules.mockResolvedValue([{ moduleId: 1 }, { moduleId: 2 }]);
+    userPermissionRepository.findModules.mockResolvedValue([
+      { id: 1, name: "Dashboard", url: "/dashboard", icon: "dashboard", seqNo: 1, isSubModule: "N", parentId: 0, isPermission: "Y" },
+      { id: 2, name: "Users", url: "/users", icon: "users", seqNo: 2, isSubModule: "N", parentId: 0, isPermission: "Y" },
+    ]);
+    userPermissionRepository.findPermissions.mockResolvedValue([{ id: 10, action: "read" }]);
+    userPermissionRepository.findModulePermissions.mockResolvedValue([
+      { id: 100, moduleId: 1, permissionId: 10 },
+      { id: 101, moduleId: 2, permissionId: 10 },
+    ]);
+    userPermissionRepository.findUserPermissions.mockResolvedValue([]);
+
+    const menu = await userPermissionService.buildSidebarMenu("00000000-0000-4000-8000-000000000001");
+
+    expect(menu).toHaveLength(2);
+    expect(menu.map((item) => item.name)).toEqual(["Dashboard", "Users"]);
+  });
 });

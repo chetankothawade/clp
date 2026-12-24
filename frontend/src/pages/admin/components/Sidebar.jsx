@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import SidebarSkeleton from "../../../components/Skeleton/SidebarSkeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
 import { getPortalBase, withPortalPrefix } from "../../../utils/portal";
+import { useAuthContext } from "../../../redux/hooks/useAuthContext";
 
 const closeSidebarOnMobile = () => {
   if (window.innerWidth < 1025) {
@@ -18,14 +19,53 @@ const closeSidebarOnMobile = () => {
 
 const iconNameSet = new Set(iconNames);
 
+const ICON_ALIASES = {
+  dashboard: "Home",
+  modules: "Grid",
+  tags: "Tag",
+  tag: "Tag",
+  users: "Users",
+  "file-text": "FileText",
+  package: "Package",
+  gift: "Gift",
+};
+
+const ROUTE_ALIASES = {
+  "/users": "/user",
+  "/modules": "/module",
+};
+
+const SUPER_ADMIN_FALLBACK_MENU = [
+  { id: "fallback-dashboard", name: "Dashboard", url: "/dashboard", icon: "Home", children: [] },
+  { id: "fallback-users", name: "Users", url: "/user", icon: "Users", children: [] },
+  { id: "fallback-modules", name: "Modules", url: "/module", icon: "Grid", children: [] },
+];
+
+const resolveMenuUrl = (rawUrl, pathname) => {
+  const normalized = ROUTE_ALIASES[rawUrl] || rawUrl || "/dashboard";
+  return withPortalPrefix(normalized, pathname);
+};
+
+const resolveIconName = (iconName = "") => {
+  if (iconNameSet.has(iconName)) return iconName;
+  const normalized = String(iconName).trim().toLowerCase();
+  if (ICON_ALIASES[normalized]) return ICON_ALIASES[normalized];
+  const pascal = normalized
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+  return iconNameSet.has(pascal) ? pascal : "Grid";
+};
+
 const renderIcon = (iconName) => {
-  const safeName = iconNameSet.has(iconName) ? iconName : "Grid";
+  const safeName = resolveIconName(iconName);
   const IconComponent = FeatherIcons[safeName] || FeatherIcons.Grid;
   return <IconComponent size={20} className="icon-dual" />;
 };
 
 const SimpleMenuItem = ({ mod, pathname, portalBase }) => {
-  const targetUrl = withPortalPrefix(mod.url || "/dashboard", pathname);
+  const targetUrl = resolveMenuUrl(mod.url, pathname);
   const dashboardUrl = `${portalBase}/dashboard`;
 
   return (
@@ -67,7 +107,7 @@ const CollapsibleMenuItem = ({ mod, isOpen, onToggle, pathname }) => (
           <Nav.Item key={child.id}>
             <NavLink
               onClick={closeSidebarOnMobile}
-              to={child.url ? withPortalPrefix(child.url, pathname) : "#"}
+              to={child.url ? resolveMenuUrl(child.url, pathname) : "#"}
               className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
             >
               {child.name}
@@ -82,19 +122,28 @@ const CollapsibleMenuItem = ({ mod, isOpen, onToggle, pathname }) => (
 const Sidebar = () => {
   const { pathname } = useLocation();
   const portalBase = getPortalBase(pathname);
+  const { authUserRole, isAdminPortal } = useAuthContext();
   const [toggledMenu, setToggledMenu] = useState(undefined);
   const { list, loading } = useSelector((state) => state.modules);
 
+  const menuItems = useMemo(() => {
+    if (Array.isArray(list) && list.length > 0) return list;
+    if (isAdminPortal && String(authUserRole).toLowerCase() === "super_admin") {
+      return SUPER_ADMIN_FALLBACK_MENU;
+    }
+    return [];
+  }, [authUserRole, isAdminPortal, list]);
+
   const activeParentId = useMemo(() => {
-    const parent = list.find((mod) =>
+    const parent = menuItems.find((mod) =>
       mod.children?.some((child) => {
         if (!child.url) return false;
-        const resolvedUrl = withPortalPrefix(child.url, pathname);
+        const resolvedUrl = resolveMenuUrl(child.url, pathname);
         return pathname.startsWith(resolvedUrl);
       })
     );
     return parent?.id ?? null;
-  }, [list, pathname]);
+  }, [menuItems, pathname]);
 
   const openMenu = toggledMenu !== undefined ? toggledMenu : activeParentId;
 
@@ -119,10 +168,10 @@ const Sidebar = () => {
         <SimpleBar id="scrollbar" className="h-100">
           <Container fluid>
             {loading ? (
-              <SidebarSkeleton count={list?.length || 7} />
+              <SidebarSkeleton count={menuItems.length || 7} />
             ) : (
               <ul className="navbar-nav nav" id="navbar-nav">
-                {list.map((mod) =>
+                {menuItems.map((mod) =>
                   !mod.children || mod.children.length === 0 ? (
                     <SimpleMenuItem
                       key={mod.id}
