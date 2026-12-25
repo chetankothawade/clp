@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import { DashboardSkeleton } from "../../../components/Skeleton";
 import { MetricCard } from "../../../components/DashboardWidgets";
 import { formatDisplayDate } from "../../../utils/helpers";
@@ -117,37 +118,31 @@ const Dashboard = () => {
 
   return (
     <LayoutWrapper>
-      <Row className="mb-3">
-        <Col>
-          <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <h4 className="mb-1">{t("dashboard.admin.title")}</h4>
-              <div className="text-muted small">
-                {t("dashboard.admin.welcome", { name: authUserName })}
-              </div>
-            </div>
-
-            <div className="d-flex align-items-center gap-2">
-              {authUserRole === "super_admin" && (
-                <Button as={Link} to="/admin/module/permission/role" size="sm" variant="outline-secondary">
-                  {t("dashboard.admin.role_access")}
-                </Button>
-              )}
-              <Button
-                size="sm"
-                variant="primary"
-                disabled={refreshing}
-                onClick={() => {
-                  setRefreshing(true);
-                  loadSummary({ silent: true });
-                }}
-              >
-                {refreshing ? t("button.refreshing") : t("button.refresh")}
+      <PageHeader
+        title={t("dashboard.admin.title")}
+        subtitle={t("dashboard.admin.welcome", { name: authUserName })}
+        className="mb-3"
+        actions={
+          <>
+            {authUserRole === "super_admin" && (
+              <Button as={Link} to="/admin/module/permission/role" size="sm" variant="outline-secondary">
+                {t("dashboard.admin.role_access")}
               </Button>
-            </div>
-          </div>
-        </Col>
-      </Row>
+            )}
+            <Button
+              size="sm"
+              variant="primary"
+              disabled={refreshing}
+              onClick={() => {
+                setRefreshing(true);
+                loadSummary({ silent: true });
+              }}
+            >
+              {refreshing ? t("button.refreshing") : t("button.refresh")}
+            </Button>
+          </>
+        }
+      />
 
       <Row className="g-3 mb-4">
         {kpiCards.map((card) => (

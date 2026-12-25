@@ -17,6 +17,9 @@ import {
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
 import Pagination from "../../components/Pagination";
+import PageHeader from "../../components/PageHeader";
+import ActionIconButton from "../../components/ActionIconButton";
+import StatusBadge from "../../components/StatusBadge";
 import { PurchasesSkeleton } from "../../components/Skeleton";
 import productService from "../../services/productService";
 import purchaseService, { createIdempotencyKey } from "../../services/purchaseService";
@@ -202,27 +205,29 @@ const Purchases = () => {
 
   return (
     <LayoutWrapper>
-      <Row className="mb-3">
-        <Col>
-          <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <h4 className="mb-1">{t("purchases.title")}</h4>
-              <div className="text-muted small">
-                {t("purchases.subtitle")}
-              </div>
-            </div>
-            <div className="d-flex align-items-center gap-2">
-              <span className="badge badge-soft-success fs-6 px-3 py-2">
-                <i className="ri-coin-line me-1" />
-                {t("purchases.available_badge", { points: availablePoints })}
-              </span>
-              <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
-                {t("purchases.browse_rewards")}
-              </Button>
-            </div>
-          </div>
-        </Col>
-      </Row>
+      <PageHeader
+        title={t("purchases.title")}
+        subtitle={t("purchases.subtitle")}
+        className="mb-3"
+        actions={
+          <>
+            <StatusBadge
+              tone="success"
+              uppercase={false}
+              className="fs-6 px-3 py-2"
+              label={
+                <>
+                  <i className="ri-coin-line me-1" aria-hidden="true" />
+                  {t("purchases.available_badge", { points: availablePoints })}
+                </>
+              }
+            />
+            <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
+              {t("purchases.browse_rewards")}
+            </Button>
+          </>
+        }
+      />
 
       <Row className="g-3 mb-4">
         <Col lg={12}>
@@ -376,7 +381,7 @@ const Purchases = () => {
                             <small className="text-muted">{item.productSku}</small>
                           </td>
                           <td>
-                            <span className="badge badge-soft-info">{item.itemType || "General"}</span>
+                            <StatusBadge tone="info" uppercase={false} label={item.itemType || "General"} />
                           </td>
                           <td>{item.quantity}</td>
                           <td>{formatCurrency(item.totalAmount)}</td>
@@ -387,24 +392,16 @@ const Purchases = () => {
                             {formatDisplayDate(item.purchaseDate)}
                           </td>
                           <td>
-                            <span
-                              className={`text-uppercase badge ${
-                                item.status === "completed"
-                                  ? "badge-soft-primary"
-                                  : "badge-soft-secondary"
-                              }`}
-                            >
-                              {item.status}
-                            </span>
+                            <StatusBadge status={item.status} />
                           </td>
                           <td>
-                            <Button
-                              size="sm"
+                            <ActionIconButton
+                              tooltip={t("tooltip.view")}
+                              variant="info"
                               className="btn-soft-info"
+                              icon="ri-eye-fill"
                               onClick={() => openReceipt(item.uuid)}
-                            >
-                              <i className="ri-eye-fill" />
-                            </Button>
+                            />
                           </td>
                         </tr>
                       ))

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Button } from "react-bootstrap";
+import { Button, Col, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
@@ -59,26 +59,26 @@ const RegisterSuccess = () => {
 
         <p className="text-muted mb-4">{t("auth.success.description")}</p>
 
-        <div className="row g-2 mb-4 text-start small">
-          <div className="col-4">
+        <Row className="g-2 mb-4 text-start small">
+          <Col xs={4}>
             <div className="p-2 rounded-3 bg-light text-center h-100">
-              <i className="ri-shopping-bag-3-line text-primary fs-5 d-block mb-1" />
+              <i className="ri-shopping-bag-3-line text-primary fs-5 d-block mb-1" aria-hidden="true" />
               <span className="fw-medium">{t("auth.success.earn_points")}</span>
             </div>
-          </div>
-          <div className="col-4">
+          </Col>
+          <Col xs={4}>
             <div className="p-2 rounded-3 bg-light text-center h-100">
-              <i className="ri-coin-line text-warning fs-5 d-block mb-1" />
+              <i className="ri-coin-line text-warning fs-5 d-block mb-1" aria-hidden="true" />
               <span className="fw-medium">{t("auth.success.track_balance")}</span>
             </div>
-          </div>
-          <div className="col-4">
+          </Col>
+          <Col xs={4}>
             <div className="p-2 rounded-3 bg-light text-center h-100">
-              <i className="ri-gift-line text-success fs-5 d-block mb-1" />
+              <i className="ri-gift-line text-success fs-5 d-block mb-1" aria-hidden="true" />
               <span className="fw-medium">{t("auth.success.redeem_rewards")}</span>
             </div>
-          </div>
-        </div>
+          </Col>
+        </Row>
 
         <div className="d-grid">
           <Button

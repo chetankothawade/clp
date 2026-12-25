@@ -1,21 +1,16 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import {
-  Row,
-  Col,
-  Card,
-  Form,
-  Button,
-  Table,
-  OverlayTrigger,
-  Tooltip,
-} from "react-bootstrap";
+import { Row, Col, Card, Button, Table } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
+import PageHeader from "../../../components/PageHeader";
+import SearchInput from "../../../components/SearchInput";
+import ActionIconButton from "../../../components/ActionIconButton";
+import StatusBadge from "../../../components/StatusBadge";
 import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
 import categoryService from "../../../services/categoryService";
 import useTableQueryState from "../../../hooks/useTableQueryState";
@@ -26,7 +21,6 @@ import { formatDisplayDate } from "../../../utils/helpers";
 const CategoryList = () => {
   const { t } = useTranslation();
   const { parentId } = useParams();
-  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -143,31 +137,14 @@ const CategoryList = () => {
         </SkeletonLayout>
       ) : (
         <>
-          <Row>
-            <Col>
-              <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">
-                  {parentId ? t("categories.sub_title") : t("categories.title")}
-                </h4>
-
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
-                    </li>
-                    {parentId && (
-                      <li className="breadcrumb-item">
-                        <Link to="/admin/categories">{t("categories.title")}</Link>
-                      </li>
-                    )}
-                    <li className="breadcrumb-item active">
-                      {parentId ? t("categories.sub_title") : t("categories.title")}
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={parentId ? t("categories.sub_title") : t("categories.title")}
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: "/admin/dashboard" },
+              ...(parentId ? [{ label: t("categories.title"), to: "/admin/categories" }] : []),
+              { label: parentId ? t("categories.sub_title") : t("categories.title"), active: true },
+            ]}
+          />
 
           <Row>
             <Col>
@@ -175,37 +152,33 @@ const CategoryList = () => {
                 <Card.Header className="border-0">
                   <Row className="g-4 align-items-center">
                     <Col sm={4} md={3}>
-                      <div className="search-box">
-                        <Form.Control
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                          placeholder={t("placeholder.search")}
-                        />
-                        <i className="ri-search-line search-icon" />
-                      </div>
+                      <SearchInput
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder={t("placeholder.search")}
+                      />
                     </Col>
 
                     <Col sm="auto" className="ms-auto d-flex gap-2">
                       {canCreate && (
-                        <Link
+                        <Button
+                          as={Link}
                           to={
                             parentId
                               ? `/admin/categories/create?parentId=${parentId}`
                               : "/admin/categories/create"
                           }
-                          className="btn btn-soft-success"
+                          variant="outline-success"
+                          className="btn-soft-success"
                         >
-                          <i className="ri-add-line me-1 align-bottom" />
+                          <i className="ri-add-line me-1 align-bottom" aria-hidden="true" />
                           {parentId ? t("categories.add_sub") : t("categories.add")}
-                        </Link>
+                        </Button>
                       )}
 
                       {parentId && (
-                        <Button
-                          variant="secondary"
-                          onClick={() => navigate("/admin/categories")}
-                        >
-                          <i className="ri-arrow-go-back-line me-1" />
+                        <Button as={Link} to="/admin/categories" variant="secondary">
+                          <i className="ri-arrow-go-back-line me-1" aria-hidden="true" />
                           {t("button.back")}
                         </Button>
                       )}
@@ -257,105 +230,82 @@ const CategoryList = () => {
                               </td>
                               {!parentId && (
                                 <td>
-                                  <span className="badge badge-soft-info">
-                                    {cat.subcategories?.length || 0}
-                                  </span>
+                                  <StatusBadge
+                                    tone="info"
+                                    uppercase={false}
+                                    label={cat.subcategories?.length || 0}
+                                  />
                                 </td>
                               )}
                               <td>
-                                <span
-                                  className={`text-uppercase badge ${
-                                    cat.status === "active"
-                                      ? "badge-soft-primary"
-                                      : "badge-soft-secondary"
-                                  }`}
-                                >
-                                  {cat.status}
-                                </span>
+                                <StatusBadge status={cat.status} />
                               </td>
                               <td>
                                 <div className="d-flex gap-2">
                                   {canStatus && (
-                                    <OverlayTrigger
-                                      placement="top"
-                                      overlay={
-                                        <Tooltip>
-                                          {cat.status === "active"
-                                            ? "Deactivate Category"
-                                            : "Activate Category"}
-                                        </Tooltip>
+                                    <ActionIconButton
+                                      tooltip={
+                                        cat.status === "active"
+                                          ? "Deactivate Category"
+                                          : "Activate Category"
                                       }
-                                    >
-                                      <Button
-                                        size="sm"
-                                        variant={cat.status === "active" ? "soft-success" : "soft-secondary"}
-                                        onClick={() => toggleStatus(cat.uuid, cat.status)}
-                                      >
-                                        <i
-                                          className={
-                                            cat.status === "active"
-                                              ? "ri-checkbox-circle-line"
-                                              : "ri-close-circle-line"
-                                          }
-                                        />
-                                      </Button>
-                                    </OverlayTrigger>
+                                      variant={cat.status === "active" ? "success" : "secondary"}
+                                      className={
+                                        cat.status === "active"
+                                          ? "btn-soft-success"
+                                          : "btn-soft-secondary"
+                                      }
+                                      icon={
+                                        cat.status === "active"
+                                          ? "ri-checkbox-circle-line"
+                                          : "ri-close-circle-line"
+                                      }
+                                      onClick={() => toggleStatus(cat.uuid, cat.status)}
+                                    />
                                   )}
 
                                   {canView && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>View Category</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-info"
-                                        onClick={() =>
-                                          navigate(`/admin/categories/view/${cat.uuid}?page=${page}`)
-                                        }
-                                      >
-                                        <i className="ri-eye-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="View Category"
+                                      variant="info"
+                                      className="btn-soft-info"
+                                      icon="ri-eye-fill"
+                                      to={`/admin/categories/view/${cat.uuid}?page=${page}`}
+                                    />
                                   )}
 
                                   {canEdit && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>Edit Category</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-warning"
-                                        onClick={() =>
-                                          navigate(
-                                            parentId
-                                              ? `/admin/categories/edit/${cat.uuid}?page=${page}&parentId=${parentId}`
-                                              : `/admin/categories/edit/${cat.uuid}?page=${page}`
-                                          )
-                                        }
-                                      >
-                                        <i className="ri-pencil-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="Edit Category"
+                                      variant="warning"
+                                      className="btn-soft-warning"
+                                      icon="ri-pencil-fill"
+                                      to={
+                                        parentId
+                                          ? `/admin/categories/edit/${cat.uuid}?page=${page}&parentId=${parentId}`
+                                          : `/admin/categories/edit/${cat.uuid}?page=${page}`
+                                      }
+                                    />
                                   )}
 
                                   {canDelete && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>Delete Category</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-danger"
-                                        onClick={() => deleteCategory(cat.uuid)}
-                                      >
-                                        <i className="ri-delete-bin-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="Delete Category"
+                                      variant="danger"
+                                      className="btn-soft-danger"
+                                      icon="ri-delete-bin-fill"
+                                      onClick={() => deleteCategory(cat.uuid)}
+                                    />
                                   )}
 
                                   {!parentId && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>View Sub Categories</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-primary"
-                                        onClick={() => navigate(`/admin/categories/${cat.id}`)}
-                                      >
-                                        <i className="ri-file-list-2-line" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="View Sub Categories"
+                                      variant="primary"
+                                      className="btn-soft-primary"
+                                      icon="ri-file-list-2-line"
+                                      to={`/admin/categories/${cat.id}`}
+                                    />
                                   )}
                                 </div>
                               </td>

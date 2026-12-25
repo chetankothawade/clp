@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from "react";
 import SimpleBar from "simplebar-react";
 import * as FeatherIcons from "react-feather";
-import { Container, Nav } from "react-bootstrap";
+import { Button, Collapse, Container, Nav } from "react-bootstrap";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -105,35 +105,35 @@ const SimpleMenuItem = ({ mod, pathname, portalBase }) => {
 
 const CollapsibleMenuItem = ({ mod, isOpen, onToggle, pathname }) => (
   <li className="nav-item">
-    <button
+    <Button
       type="button"
-      className={`nav-link menu-link d-flex align-items-center w-100 border-0 bg-transparent text-start ${isOpen ? "" : "collapsed"}`}
+      variant="link"
+      className={`nav-link menu-link d-flex align-items-center w-100 border-0 bg-transparent text-start text-decoration-none ${isOpen ? "" : "collapsed"}`}
       onClick={() => onToggle(mod.id)}
       aria-controls={`submenu-${mod.id}`}
-      aria-expanded={isOpen ? "true" : "false"}
+      aria-expanded={isOpen}
     >
       {renderIcon(mod.icon)}
       <span className="ms-2">{mod.name}</span>
-    </button>
+    </Button>
 
-    <div
-      id={`submenu-${mod.id}`}
-      className={`menu-dropdown collapse ${isOpen ? "show" : ""}`}
-    >
-      <Nav className="nav-sm flex-column">
-        {mod.children.map((child) => (
-          <Nav.Item key={child.id}>
-            <NavLink
-              onClick={closeSidebarOnMobile}
-              to={child.url ? resolveMenuUrl(child.url, pathname) : "#"}
-              className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-            >
-              {child.name}
-            </NavLink>
-          </Nav.Item>
-        ))}
-      </Nav>
-    </div>
+    <Collapse in={isOpen}>
+      <div id={`submenu-${mod.id}`} className="menu-dropdown">
+        <Nav className="nav-sm flex-column">
+          {mod.children.map((child) => (
+            <Nav.Item key={child.id}>
+              <NavLink
+                onClick={closeSidebarOnMobile}
+                to={child.url ? resolveMenuUrl(child.url, pathname) : "#"}
+                className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              >
+                {child.name}
+              </NavLink>
+            </Nav.Item>
+          ))}
+        </Nav>
+      </div>
+    </Collapse>
   </li>
 );
 

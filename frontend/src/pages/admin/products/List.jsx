@@ -1,21 +1,16 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import {
-  Row,
-  Col,
-  Card,
-  Form,
-  Button,
-  Table,
-  OverlayTrigger,
-  Tooltip,
-} from "react-bootstrap";
+import { Row, Col, Card, Form, Button, Table } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
+import PageHeader from "../../../components/PageHeader";
+import SearchInput from "../../../components/SearchInput";
+import ActionIconButton from "../../../components/ActionIconButton";
+import StatusBadge from "../../../components/StatusBadge";
 import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
 import productService from "../../../services/productService";
 import useTableQueryState from "../../../hooks/useTableQueryState";
@@ -25,7 +20,6 @@ import { formatCurrency, formatDisplayDate } from "../../../utils/helpers";
 
 const ProductList = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -122,22 +116,13 @@ const ProductList = () => {
         </SkeletonLayout>
       ) : (
         <>
-          <Row>
-            <Col>
-              <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("products.title")}</h4>
-
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
-                    </li>
-                    <li className="breadcrumb-item active">{t("products.title")}</li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={t("products.title")}
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: "/admin/dashboard" },
+              { label: t("products.title"), active: true },
+            ]}
+          />
 
           <Row>
             <Col>
@@ -145,14 +130,11 @@ const ProductList = () => {
                 <Card.Header className="border-0">
                   <Row className="g-3 align-items-center">
                     <Col sm={4} md={3}>
-                      <div className="search-box">
-                        <Form.Control
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                          placeholder={t("products.search_placeholder")}
-                        />
-                        <i className="ri-search-line search-icon" />
-                      </div>
+                      <SearchInput
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder={t("products.search_placeholder")}
+                      />
                     </Col>
 
                     <Col sm={3} md={2}>
@@ -172,10 +154,15 @@ const ProductList = () => {
 
                     <Col sm="auto" className="ms-auto">
                       {canCreate && (
-                        <Link to="/admin/products/create" className="btn btn-soft-success">
-                          <i className="ri-add-line me-1 align-bottom" />
+                        <Button
+                          as={Link}
+                          to="/admin/products/create"
+                          variant="outline-success"
+                          className="btn-soft-success"
+                        >
+                          <i className="ri-add-line me-1 align-bottom" aria-hidden="true" />
                           {t("products.add")}
-                        </Link>
+                        </Button>
                       )}
                     </Col>
                   </Row>
@@ -237,88 +224,71 @@ const ProductList = () => {
                               </td>
                               <td>
                                 {product.category?.name ? (
-                                  <span className="badge badge-soft-info">
-                                    {product.category.name}
-                                  </span>
+                                  <StatusBadge
+                                    tone="info"
+                                    uppercase={false}
+                                    label={product.category.name}
+                                  />
                                 ) : (
                                   <span className="text-muted">-</span>
                                 )}
                               </td>
                               <td>{formatCurrency(product.price)}</td>
                               <td>
-                                <span className="badge badge-soft-warning">
-                                  {product.loyalty_points ?? 0} pts
-                                </span>
+                                <StatusBadge
+                                  tone="warning"
+                                  uppercase={false}
+                                  label={`${product.loyalty_points ?? 0} pts`}
+                                />
                               </td>
                               <td className="text-muted">
                                 {formatDisplayDate(product.createdAt || product.created_at)}
                               </td>
                               <td>
-                                <span
-                                  className={`text-uppercase badge ${
-                                    product.status === "active"
-                                      ? "badge-soft-primary"
-                                      : "badge-soft-secondary"
-                                  }`}
-                                >
-                                  {product.status}
-                                </span>
+                                <StatusBadge status={product.status} />
                               </td>
                               <td>
                                 <div className="d-flex gap-2">
                                   {canStatus && (
-                                    <OverlayTrigger
-                                      placement="top"
-                                      overlay={
-                                        <Tooltip>
-                                          {product.status === "active"
-                                            ? "Deactivate Product"
-                                            : "Activate Product"}
-                                        </Tooltip>
+                                    <ActionIconButton
+                                      tooltip={
+                                        product.status === "active"
+                                          ? "Deactivate Product"
+                                          : "Activate Product"
                                       }
-                                    >
-                                      <Button
-                                        size="sm"
-                                        variant={product.status === "active" ? "soft-success" : "soft-secondary"}
-                                        onClick={() => toggleStatus(product.uuid, product.status)}
-                                      >
-                                        <i
-                                          className={
-                                            product.status === "active"
-                                              ? "ri-checkbox-circle-line"
-                                              : "ri-close-circle-line"
-                                          }
-                                        />
-                                      </Button>
-                                    </OverlayTrigger>
+                                      variant={product.status === "active" ? "success" : "secondary"}
+                                      className={
+                                        product.status === "active"
+                                          ? "btn-soft-success"
+                                          : "btn-soft-secondary"
+                                      }
+                                      icon={
+                                        product.status === "active"
+                                          ? "ri-checkbox-circle-line"
+                                          : "ri-close-circle-line"
+                                      }
+                                      onClick={() => toggleStatus(product.uuid, product.status)}
+                                    />
                                   )}
 
                                   {canView && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>View Product</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-info"
-                                        onClick={() =>
-                                          navigate(`/admin/products/view/${product.uuid}?page=${page}`)
-                                        }
-                                      >
-                                        <i className="ri-eye-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="View Product"
+                                      variant="info"
+                                      className="btn-soft-info"
+                                      icon="ri-eye-fill"
+                                      to={`/admin/products/view/${product.uuid}?page=${page}`}
+                                    />
                                   )}
 
                                   {canEdit && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>Edit Product</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-warning"
-                                        onClick={() =>
-                                          navigate(`/admin/products/edit/${product.uuid}?page=${page}`)
-                                        }
-                                      >
-                                        <i className="ri-pencil-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="Edit Product"
+                                      variant="warning"
+                                      className="btn-soft-warning"
+                                      icon="ri-pencil-fill"
+                                      to={`/admin/products/edit/${product.uuid}?page=${page}`}
+                                    />
                                   )}
                                 </div>
                               </td>

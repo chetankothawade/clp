@@ -1,21 +1,16 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import {
-  Row,
-  Col,
-  Card,
-  Form,
-  Button,
-  Table,
-  OverlayTrigger,
-  Tooltip,
-} from "react-bootstrap";
+import { Row, Col, Card, Button, Table } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
+import PageHeader from "../../../components/PageHeader";
+import SearchInput from "../../../components/SearchInput";
+import ActionIconButton from "../../../components/ActionIconButton";
+import StatusBadge from "../../../components/StatusBadge";
 import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
 import cmsService from "../../../services/cmsService";
 import useTableQueryState from "../../../hooks/useTableQueryState";
@@ -25,7 +20,6 @@ import { formatDisplayDate } from "../../../utils/helpers";
 
 const CmsList = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -142,22 +136,13 @@ const CmsList = () => {
         </SkeletonLayout>
       ) : (
         <>
-          <Row>
-            <Col>
-              <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("cms.title")}</h4>
-
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
-                    </li>
-                    <li className="breadcrumb-item active">{t("cms.title")}</li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={t("cms.title")}
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: "/admin/dashboard" },
+              { label: t("cms.title"), active: true },
+            ]}
+          />
 
           <Row>
             <Col>
@@ -165,22 +150,24 @@ const CmsList = () => {
                 <Card.Header className="border-0">
                   <Row className="g-4 align-items-center">
                     <Col sm={4} md={3}>
-                      <div className="search-box">
-                        <Form.Control
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                          placeholder={t("placeholder.search")}
-                        />
-                        <i className="ri-search-line search-icon" />
-                      </div>
+                      <SearchInput
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder={t("placeholder.search")}
+                      />
                     </Col>
 
                     <Col sm="auto" className="ms-auto">
                       {canCreate && (
-                        <Link to="/admin/cms/create" className="btn btn-soft-success">
-                          <i className="ri-add-line me-1 align-bottom" />
+                        <Button
+                          as={Link}
+                          to="/admin/cms/create"
+                          variant="outline-success"
+                          className="btn-soft-success"
+                        >
+                          <i className="ri-add-line me-1 align-bottom" aria-hidden="true" />
                           {t("cms.add")}
-                        </Link>
+                        </Button>
                       )}
                     </Col>
                   </Row>
@@ -228,83 +215,60 @@ const CmsList = () => {
                                 {formatDisplayDate(cms.createdAt || cms.created_at)}
                               </td>
                               <td>
-                                <span
-                                  className={`text-uppercase badge ${
-                                    cms.status === "active"
-                                      ? "badge-soft-primary"
-                                      : "badge-soft-secondary"
-                                  }`}
-                                >
-                                  {cms.status}
-                                </span>
+                                <StatusBadge status={cms.status} />
                               </td>
                               <td>
                                 <div className="d-flex gap-2">
                                   {canStatus && (
-                                    <OverlayTrigger
-                                      placement="top"
-                                      overlay={
-                                        <Tooltip>
-                                          {cms.status === "active"
-                                            ? "Deactivate Page"
-                                            : "Activate Page"}
-                                        </Tooltip>
+                                    <ActionIconButton
+                                      tooltip={
+                                        cms.status === "active"
+                                          ? "Deactivate Page"
+                                          : "Activate Page"
                                       }
-                                    >
-                                      <Button
-                                        size="sm"
-                                        variant={cms.status === "active" ? "soft-success" : "soft-secondary"}
-                                        onClick={() => toggleStatus(cms.uuid, cms.status)}
-                                      >
-                                        <i
-                                          className={
-                                            cms.status === "active"
-                                              ? "ri-checkbox-circle-line"
-                                              : "ri-close-circle-line"
-                                          }
-                                        />
-                                      </Button>
-                                    </OverlayTrigger>
+                                      variant={cms.status === "active" ? "success" : "secondary"}
+                                      className={
+                                        cms.status === "active"
+                                          ? "btn-soft-success"
+                                          : "btn-soft-secondary"
+                                      }
+                                      icon={
+                                        cms.status === "active"
+                                          ? "ri-checkbox-circle-line"
+                                          : "ri-close-circle-line"
+                                      }
+                                      onClick={() => toggleStatus(cms.uuid, cms.status)}
+                                    />
                                   )}
 
                                   {canView && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>View Page</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-info"
-                                        onClick={() =>
-                                          navigate(`/admin/cms/view/${cms.uuid}?page=${page}`)
-                                        }
-                                      >
-                                        <i className="ri-eye-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="View Page"
+                                      variant="info"
+                                      className="btn-soft-info"
+                                      icon="ri-eye-fill"
+                                      to={`/admin/cms/view/${cms.uuid}?page=${page}`}
+                                    />
                                   )}
 
                                   {canEdit && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>Edit Page</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-warning"
-                                        onClick={() =>
-                                          navigate(`/admin/cms/edit/${cms.uuid}?page=${page}`)
-                                        }
-                                      >
-                                        <i className="ri-pencil-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="Edit Page"
+                                      variant="warning"
+                                      className="btn-soft-warning"
+                                      icon="ri-pencil-fill"
+                                      to={`/admin/cms/edit/${cms.uuid}?page=${page}`}
+                                    />
                                   )}
 
                                   {canDelete && (
-                                    <OverlayTrigger placement="top" overlay={<Tooltip>Delete Page</Tooltip>}>
-                                      <Button
-                                        size="sm"
-                                        className="btn-soft-danger"
-                                        onClick={() => deleteCms(cms.uuid)}
-                                      >
-                                        <i className="ri-delete-bin-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip="Delete Page"
+                                      variant="danger"
+                                      className="btn-soft-danger"
+                                      icon="ri-delete-bin-fill"
+                                      onClick={() => deleteCms(cms.uuid)}
+                                    />
                                   )}
                                 </div>
                               </td>

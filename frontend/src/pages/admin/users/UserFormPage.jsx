@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import userService from "../../../services/userService";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
 import { useAuthHandlers } from "../../../redux/authHelpers";
@@ -151,28 +152,17 @@ const UserFormPage = ({ mode = "edit" }) => {
         </SkeletonLayout>
       ) : (
         <>
-          <Row>
-            <Col>
-              <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{pageTitle}</h4>
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to={dashboardPath}>{t("breadcrumb.dashboard")}</Link>
-                    </li>
-                    {!isProfileMode && (
-                      <li className="breadcrumb-item">
-                        <Link to={userListPath}>{t("breadcrumb.users")}</Link>
-                      </li>
-                    )}
-                    <li className="breadcrumb-item active">
-                      {isProfileMode ? t("user.profile_title") : t("breadcrumb.edit")}
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={pageTitle}
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: dashboardPath },
+              ...(!isProfileMode ? [{ label: t("breadcrumb.users"), to: userListPath }] : []),
+              {
+                label: isProfileMode ? t("user.profile_title") : t("breadcrumb.edit"),
+                active: true,
+              },
+            ]}
+          />
 
           <Form onSubmit={handleSubmit(updateUser)} noValidate>
             <Row>

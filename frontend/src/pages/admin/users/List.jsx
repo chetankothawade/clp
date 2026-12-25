@@ -1,22 +1,18 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
-import toast from "react-hot-toast";
-import { useTranslation } from "react-i18next";
-
 import {
   Row,
   Col,
   Card,
-  Form,
   Button,
   Table,
-  OverlayTrigger,
-  Tooltip,
 } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
+import PageHeader from "../../../components/PageHeader";
+import SearchInput from "../../../components/SearchInput";
+import ActionIconButton from "../../../components/ActionIconButton";
+import StatusBadge from "../../../components/StatusBadge";
 import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
 
 // Services
@@ -26,14 +22,16 @@ import userService from "../../../services/userService";
 import useTableQueryState from "../../../hooks/useTableQueryState";
 import useAccess from "../../../hooks/useAccess";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
+import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { extractPagination, isApiSuccess } from "../../../utils/apiResponse";
 import { formatDisplayDate } from "../../../utils/helpers";
 
 const List = () => {
   const { t } = useTranslation();
   const { authUserRole: userRole } = useAuthContext();
-
-  const navigate = useNavigate();
 
   /* ----------------- Local State ----------------- */
   const [loading, setLoading] = useState(true);
@@ -183,25 +181,13 @@ const List = () => {
       ) : (
         <>
           {/* Page Header */}
-          <Row>
-            <Col>
-              <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("user.list_title")}</h4>
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">
-                        {t("breadcrumb.dashboard")}
-                      </Link>
-                    </li>
-                    <li className="breadcrumb-item active">
-                      {t("breadcrumb.users")}
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={t("user.list_title")}
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: "/admin/dashboard" },
+              { label: t("breadcrumb.users"), active: true },
+            ]}
+          />
 
           {/* Search + Buttons */}
           <Row>
@@ -210,25 +196,24 @@ const List = () => {
                 <Card.Header className="border-0">
                   <Row className="g-4 align-items-center">
                     <Col sm={4} md={3}>
-                      <div className="search-box">
-                        <Form.Control
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Search..."
-                        />
-                        <i className="ri-search-line  search-icon" />
-                      </div>
+                      <SearchInput
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search..."
+                      />
                     </Col>
 
                     <Col sm="auto" className="ms-auto d-flex justify-content-end gap-2">
                       {canCreate && (
-                        <Link
+                        <Button
+                          as={Link}
                           to="/admin/user/create"
-                          className="btn btn-soft-success"
+                          variant="outline-success"
+                          className="btn-soft-success"
                         >
-                          <i className="ri-add-line me-1 align-bottom" />
+                          <i className="ri-add-line me-1 align-bottom" aria-hidden="true" />
                           {t("button.add_user")}
-                        </Link>
+                        </Button>
                       )}
                     </Col>
                   </Row>
@@ -292,142 +277,80 @@ const List = () => {
                               <td className="text-muted">{formatDisplayDate(u.createdAt || u.created_at)}</td>
 
                               <td>
-                                <span
-                                  className={`text-uppercase badge ${u.status === "active"
-                                    ? "badge-soft-primary"
-                                    : "badge-soft-secondary"
-                                    }`}
-                                >
-                                  {t(`status.${u.status}`)}
-                                </span>
+                                <StatusBadge
+                                  status={u.status}
+                                  label={t(`status.${u.status}`)}
+                                />
                               </td>
 
                               <td>
                                 <div className="d-flex gap-2">
                                   {/* STATUS TOGGLE */}
                                   {canApprove && (
-                                    <OverlayTrigger
-                                      placement="top"
-                                      overlay={
-                                        <Tooltip>
-                                          {u.status === "active"
-                                            ? t("tooltip.deactivate")
-                                            : t("tooltip.activate")}
-                                        </Tooltip>
+                                    <ActionIconButton
+                                      tooltip={
+                                        u.status === "active"
+                                          ? t("tooltip.deactivate")
+                                          : t("tooltip.activate")
                                       }
-                                    >
-                                      <Button
-                                        size="sm"
-                                        variant={
-                                          u.status === "active"
-                                            ? "soft-success"
-                                            : "soft-secondary"
-                                        }
-                                        onClick={() =>
-                                          toggleUserStatus(u.uuid, u.status)
-                                        }
-                                      >
-                                        <i
-                                          className={
-                                            u.status === "active"
-                                              ? "ri-checkbox-circle-line"
-                                              : "ri-close-circle-line"
-                                          }
-                                        />
-                                      </Button>
-                                    </OverlayTrigger>
+                                      variant={u.status === "active" ? "success" : "secondary"}
+                                      className={
+                                        u.status === "active"
+                                          ? "btn-soft-success"
+                                          : "btn-soft-secondary"
+                                      }
+                                      icon={
+                                        u.status === "active"
+                                          ? "ri-checkbox-circle-line"
+                                          : "ri-close-circle-line"
+                                      }
+                                      onClick={() => toggleUserStatus(u.uuid, u.status)}
+                                    />
                                   )}
 
                                   {/* VIEW */}
                                   {canView && (
-                                    <OverlayTrigger
-                                      placement="top"
-                                      overlay={
-                                        <Tooltip>{t("tooltip.view")}</Tooltip>
-                                      }
-                                    >
-                                      <Button
-                                        size="sm"
-                                        variant="info"
-                                        className="btn-soft-info"
-                                        onClick={() =>
-                                          navigate(
-                                            `/admin/user/view/${u.uuid}?page=${page}`
-                                          )
-                                        }
-                                      >
-                                        <i className="ri-eye-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip={t("tooltip.view")}
+                                      variant="info"
+                                      className="btn-soft-info"
+                                      icon="ri-eye-fill"
+                                      to={`/admin/user/view/${u.uuid}?page=${page}`}
+                                    />
                                   )}
 
                                   {/* EDIT */}
                                   {canEdit && (
-                                    <OverlayTrigger
-                                      placement="top"
-                                      overlay={
-                                        <Tooltip>{t("tooltip.edit")}</Tooltip>
-                                      }
-                                    >
-                                      <Button
-                                        size="sm"
-                                        variant="warning"
-                                        className="btn-soft-warning"
-                                        onClick={() =>
-                                          navigate(
-                                            `/admin/user/edit/${u.uuid}?page=${page}`
-                                          )
-                                        }
-                                      >
-                                        <i className="ri-pencil-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip={t("tooltip.edit")}
+                                      variant="warning"
+                                      className="btn-soft-warning"
+                                      icon="ri-pencil-fill"
+                                      to={`/admin/user/edit/${u.uuid}?page=${page}`}
+                                    />
                                   )}
 
                                   {/* DELETE */}
                                   {canDelete && (
-                                    <OverlayTrigger
-                                      placement="top"
-                                      overlay={
-                                        <Tooltip>{t("tooltip.delete")}</Tooltip>
-                                      }
-                                    >
-                                      <Button
-                                        size="sm"
-                                        variant="danger"
-                                        className="btn-soft-danger"
-                                        onClick={() => deleteUser(u.uuid)}
-                                      >
-                                        <i className="ri-delete-bin-fill" />
-                                      </Button>
-                                    </OverlayTrigger>
+                                    <ActionIconButton
+                                      tooltip={t("tooltip.delete")}
+                                      variant="danger"
+                                      className="btn-soft-danger"
+                                      icon="ri-delete-bin-fill"
+                                      onClick={() => deleteUser(u.uuid)}
+                                    />
                                   )}
 
                                   {/* MODULE PERMISSIONS */}
-                                  {
-                                    userRole === "super_admin" && (
-                                      <OverlayTrigger
-                                        placement="top"
-                                        overlay={
-                                          <Tooltip>
-                                            {t("tooltip.module_permission")}
-                                          </Tooltip>
-                                        }
-                                      >
-                                        <Button
-                                          size="sm"
-                                          variant="primary"
-                                          className="btn-soft-primary"
-                                          onClick={() =>
-                                            navigate(
-                                              `/admin/module/permission/${u.uuid}?page=${page}`
-                                            )
-                                          }
-                                        >
-                                          <i className="ri-settings-2-line" />
-                                        </Button>
-                                      </OverlayTrigger>
-                                    )}
+                                  {userRole === "super_admin" && (
+                                    <ActionIconButton
+                                      tooltip={t("tooltip.module_permission")}
+                                      variant="primary"
+                                      className="btn-soft-primary"
+                                      icon="ri-settings-2-line"
+                                      to={`/admin/module/permission/${u.uuid}?page=${page}`}
+                                    />
+                                  )}
                                 </div>
                               </td>
                             </tr>

@@ -519,11 +519,12 @@ export default function FormField({
                         {...baseProps}
                     />
                     <Button
+                        type="button"
                         variant="outline-secondary"
                         onClick={() => setShowPassword((v) => !v)}
-                        tabIndex={-1}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                     >
-                        <i className={showPassword ? "ri-eye-off-fill" : "ri-eye-fill"} />
+                        <i className={showPassword ? "ri-eye-off-fill" : "ri-eye-fill"} aria-hidden="true" />
                     </Button>
                     {suffix && <InputGroup.Text>{suffix}</InputGroup.Text>}
                 </InputGroup>

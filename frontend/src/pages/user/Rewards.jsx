@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { Badge, Button, Card, Col, Form, Row, Spinner } from "react-bootstrap";
+import { Badge, Button, Card, Col, Row, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
 import Pagination from "../../components/Pagination";
+import PageHeader from "../../components/PageHeader";
+import SearchInput from "../../components/SearchInput";
+import StatusBadge from "../../components/StatusBadge";
 import { RewardsCatalogSkeleton } from "../../components/Skeleton";
 import rewardService from "../../services/rewardService";
 import redemptionService from "../../services/redemptionService";
@@ -114,39 +117,37 @@ const Rewards = () => {
 
   return (
     <LayoutWrapper>
-      <Row className="mb-3">
-        <Col>
-          <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <h4 className="mb-1">{t("rewards.catalog_title")}</h4>
-              <div className="text-muted small">
-                {t("rewards.catalog_subtitle")}
-              </div>
-            </div>
-
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <span className="badge badge-soft-success fs-6 px-3 py-2">
-                <i className="ri-coin-line me-1" />
-                {t("purchases.available_badge", { points: availablePoints })}
-              </span>
-              <Button as={Link} to="/redemptions" size="sm" variant="outline-primary">
-                {t("nav.my_redemptions")}
-              </Button>
-            </div>
-          </div>
-        </Col>
-      </Row>
+      <PageHeader
+        title={t("rewards.catalog_title")}
+        subtitle={t("rewards.catalog_subtitle")}
+        className="mb-3"
+        actions={
+          <>
+            <StatusBadge
+              tone="success"
+              uppercase={false}
+              className="fs-6 px-3 py-2"
+              label={
+                <>
+                  <i className="ri-coin-line me-1" aria-hidden="true" />
+                  {t("purchases.available_badge", { points: availablePoints })}
+                </>
+              }
+            />
+            <Button as={Link} to="/redemptions" size="sm" variant="outline-primary">
+              {t("nav.my_redemptions")}
+            </Button>
+          </>
+        }
+      />
 
       <Row className="mb-3">
         <Col sm={6} md={4}>
-          <div className="search-box">
-            <Form.Control
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("rewards.search_placeholder")}
-            />
-            <i className="ri-search-line search-icon" />
-          </div>
+          <SearchInput
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("rewards.search_placeholder")}
+          />
         </Col>
       </Row>
 
@@ -171,9 +172,7 @@ const Rewards = () => {
                 <Card className="shadow-sm h-100 d-flex flex-column">
                   <Card.Body className="d-flex flex-column">
                     <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                      <span className="badge badge-soft-info text-uppercase">
-                        {rewardType || "Reward"}
-                      </span>
+                      <StatusBadge tone="info" label={rewardType || "Reward"} />
                       <Badge bg="warning" text="dark">
                         {pointsRequired} pts
                       </Badge>

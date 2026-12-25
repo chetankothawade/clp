@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Alert, Button, Form, InputGroup } from "react-bootstrap";
+import { Alert, Button, Form, InputGroup, Spinner } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
@@ -179,7 +179,9 @@ const ResetPassword = () => {
             disabled={isSubmitting}
             className="rounded-3 nack-btn-brand"
           >
-            {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
+            {isSubmitting && (
+              <Spinner as="span" size="sm" animation="border" className="me-2" aria-hidden="true" />
+            )}
             {t("auth.reset.submit")}
           </Button>
         </div>

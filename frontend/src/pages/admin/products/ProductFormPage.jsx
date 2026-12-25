@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Form, Button, Spinner } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import FormField from "../../../components/FormFields/FormField";
 import { SkeletonLayout, SkeletonForm } from "../../../components/Skeleton";
 import productService from "../../../services/productService";
@@ -150,28 +151,17 @@ const ProductFormPage = ({ mode = "create" }) => {
         </SkeletonLayout>
       ) : (
         <>
-          <Row>
-            <Col>
-              <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 className="mb-0">
-                  {isEditMode ? t("products.edit_title") : t("products.create_title")}
-                </h4>
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
-                    </li>
-                    <li className="breadcrumb-item">
-                      <Link to={cancelPath}>{t("products.title")}</Link>
-                    </li>
-                    <li className="breadcrumb-item active">
-                      {isEditMode ? t("breadcrumb.edit") : t("breadcrumb.create")}
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={isEditMode ? t("products.edit_title") : t("products.create_title")}
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: "/admin/dashboard" },
+              { label: t("products.title"), to: cancelPath },
+              {
+                label: isEditMode ? t("breadcrumb.edit") : t("breadcrumb.create"),
+                active: true,
+              },
+            ]}
+          />
 
           <Form onSubmit={handleSubmit(onSubmit)} noValidate>
             <Row>

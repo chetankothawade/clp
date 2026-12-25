@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import * as FeatherIcons from "react-feather";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import moduleService, { normalizeModule } from "../../../services/moduleService";
 import { applyServerValidationErrors, isApiSuccess } from "../../../utils/apiResponse";
 
@@ -114,26 +115,14 @@ const ModuleCreate = () => {
     <LayoutWrapper>
       <>
           {/* Header */}
-          <Row>
-            <Col>
-              <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">
-                  {isSubModule === "Y" ? "Create Sub Module" : "Create Module"}
-                </h4>
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
-                    </li>
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/module">Modules</Link>
-                    </li>
-                    <li className="breadcrumb-item active">Create</li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={isSubModule === "Y" ? "Create Sub Module" : "Create Module"}
+            breadcrumbs={[
+              { label: "Dashboard", to: "/admin/dashboard" },
+              { label: "Modules", to: "/admin/module" },
+              { label: "Create", active: true },
+            ]}
+          />
 
           {/* FORM */}
           <Form onSubmit={handleSubmit(saveModule)} noValidate>

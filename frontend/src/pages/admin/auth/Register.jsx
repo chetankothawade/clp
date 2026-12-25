@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
-import { Alert, Button, Col, Form, InputGroup, Modal, Row } from "react-bootstrap";
+import { Alert, Button, Col, Form, InputGroup, Modal, Row, Spinner } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
@@ -259,13 +259,14 @@ const Register = () => {
               label={
                 <>
                   {t("auth.register.agree_prefix")}{" "}
-                  <button
+                  <Button
                     type="button"
-                    className="btn btn-link p-0 align-baseline nack-link"
+                    variant="link"
+                    className="p-0 align-baseline nack-link"
                     onClick={() => setShowTermsModal(true)}
                   >
                     {t("auth.register.terms_link")}
-                  </button>
+                  </Button>
                 </>
               }
               {...register("terms", { required: t("auth.register.terms_required") })}
@@ -282,7 +283,9 @@ const Register = () => {
               disabled={isSubmitting}
               className="rounded-3 nack-btn-brand"
             >
-              {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
+              {isSubmitting && (
+                <Spinner as="span" size="sm" animation="border" className="me-2" aria-hidden="true" />
+              )}
               {t("auth.register.submit")}
             </Button>
           </div>

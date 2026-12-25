@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom"
 import toast from "react-hot-toast";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import { SkeletonLayout, SkeletonDetails } from "../../../components/Skeleton";
 
 import { Row, Col, Card, Table, Button } from "react-bootstrap";
@@ -61,24 +62,15 @@ const ViewModule = () => {
       ) : (
         <>
           {/* Page Header */}
-          <Row className="mb-3">
-            <Col>
-              <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">View Module</h4>
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">Dashboard</Link>
-                    </li>
-                    <li className="breadcrumb-item">
-                      <Link to={`/admin/module?page=${page}`}>Modules</Link>
-                    </li>
-                    <li className="breadcrumb-item active">View</li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title="View Module"
+            className="mb-3"
+            breadcrumbs={[
+              { label: "Dashboard", to: "/admin/dashboard" },
+              { label: "Modules", to: `/admin/module?page=${page}` },
+              { label: "View", active: true },
+            ]}
+          />
 
           {/* Module Details */}
           <Row>

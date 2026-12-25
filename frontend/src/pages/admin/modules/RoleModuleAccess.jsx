@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Row, Col, Card, Table, Form } from "react-bootstrap";
 import toast from "react-hot-toast";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import permissionService from "../../../services/permissionService";
 import { isApiSuccess } from "../../../utils/apiResponse";
 import { SkeletonTableList } from "../../../components/Skeleton";
@@ -95,17 +95,13 @@ const RoleModuleAccess = () => {
   return (
     <LayoutWrapper>
       {/* Header */}
-      <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-        <h4 className="mb-0">Role Module Access</h4>
-        <div className="page-title-right">
-          <ol className="breadcrumb m-0">
-            <li className="breadcrumb-item">
-              <Link to="/admin/dashboard">Dashboard</Link>
-            </li>
-            <li className="breadcrumb-item active">Role Module Access</li>
-          </ol>
-        </div>
-      </div>
+      <PageHeader
+        title="Role Module Access"
+        breadcrumbs={[
+          { label: "Dashboard", to: "/admin/dashboard" },
+          { label: "Role Module Access", active: true },
+        ]}
+      />
 
       <Row>
         <Col>

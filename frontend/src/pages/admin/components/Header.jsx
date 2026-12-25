@@ -1,6 +1,6 @@
 // src/components/Header.jsx
 import React, { useCallback } from "react";
-import { Dropdown } from "react-bootstrap";
+import { Button, Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -81,11 +81,13 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
 
           {/* Sidebar Toggle */}
           <div className="d-flex">
-            <button
+            <Button
+              size="sm"
+              variant="link"
               onClick={toggleMenu}
               type="button"
               aria-label={t("header.toggle_menu")}
-              className="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger"
+              className="px-3 fs-16 header-item vertical-menu-btn topnav-hamburger text-decoration-none"
               id="topnav-hamburger-icon"
             >
               <span className="hamburger-icon">
@@ -93,7 +95,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                 <span />
                 <span />
               </span>
-            </button>
+            </Button>
           </div>
 
           <div className="d-flex align-items-center">

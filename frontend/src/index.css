@@ -356,63 +356,6 @@ input[type="number"].is-invalid {
 }
 
 
-/* ===============
-   Responsive Table
-   ===============*/
-@media only screen and (max-width: 800px) {
-
-  #no-more-tables table,
-  #no-more-tables thead,
-  #no-more-tables tbody,
-  #no-more-tables th,
-  #no-more-tables td,
-  #no-more-tables tr {
-    display: block;
-  }
-
-  #no-more-tables thead tr {
-    left: -9999px;
-    position: absolute;
-    top: -9999px;
-  }
-
-  #no-more-tables tr {
-    border: 1px solid var(--bs-border-color);
-    padding-top: 13px;
-    background-color: var(--bs-table-bg);
-  }
-
-
-  #no-more-tables td {
-    background-color: var(--vz-table-bg);
-    border-bottom: 1px solid var(--vz-border-color);
-    border-color: var(--vz-border-color);
-    border-image: none;
-    border-style: none none solid;
-    border-width: medium medium 1px;
-    position: relative;
-    text-align: left;
-    white-space: normal;
-  }
-
-  #no-more-tables td::before {
-    font-weight: bold;
-    left: 6px;
-    padding-right: 20px;
-    position: absolute;
-    text-align: left;
-    top: -10px;
-    white-space: nowrap;
-    width: 40%;
-  }
-
-  #no-more-tables td::before {
-    content: attr(data-title);
-  }
-
-}
-
-
 /* ======================================================
    VERTICAL / SEM IBOX MENU ACTIVE ICON COLOR FIX
 ====================================================== */

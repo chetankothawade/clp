@@ -1,5 +1,6 @@
 // src/components/Footer.jsx
 import React from "react";
+import { Col, Container, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 const Footer = () => {
@@ -9,20 +10,17 @@ const Footer = () => {
 
   return (
     <footer className="footer">
-      <div className="container-fluid">
-        <div className="row align-items-center">
-          <div className="col-sm-6">
-            {t("footer.copyright", { year, site })}
-          </div>
+      <Container fluid>
+        <Row className="align-items-center">
+          <Col sm={6}>{t("footer.copyright", { year, site })}</Col>
 
-          <div className="col-sm-6 text-end d-none d-sm-block">
+          <Col sm={6} className="text-end d-none d-sm-block">
             {t("footer.developed_by", { site })}
-          </div>
-        </div>
-      </div>
+          </Col>
+        </Row>
+      </Container>
     </footer>
   );
 };
 
 export default React.memo(Footer);
-

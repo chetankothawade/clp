@@ -6,6 +6,9 @@ import { Badge, Button, Card, Col, Modal, Row, Spinner, Table } from "react-boot
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
 import Pagination from "../../components/Pagination";
+import PageHeader from "../../components/PageHeader";
+import ActionIconButton from "../../components/ActionIconButton";
+import StatusBadge from "../../components/StatusBadge";
 import { SkeletonLayout, SkeletonTable } from "../../components/Skeleton";
 import redemptionService from "../../services/redemptionService";
 import useTableQueryState from "../../hooks/useTableQueryState";
@@ -98,22 +101,17 @@ const Redemptions = () => {
         </SkeletonLayout>
       ) : (
         <>
-          <Row className="mb-3">
-            <Col>
-              <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div>
-                  <h4 className="mb-1">{t("redemptions.title")}</h4>
-                  <div className="text-muted small">
-                    {t("redemptions.subtitle")}
-                  </div>
-                </div>
-                <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
-                  <i className="ri-gift-line me-1" />
-                  {t("redemptions.browse_rewards")}
-                </Button>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={t("redemptions.title")}
+            subtitle={t("redemptions.subtitle")}
+            className="mb-3"
+            actions={
+              <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
+                <i className="ri-gift-line me-1" aria-hidden="true" />
+                {t("redemptions.browse_rewards")}
+              </Button>
+            }
+          />
 
           <Row>
             <Col>
@@ -154,9 +152,7 @@ const Redemptions = () => {
                               </td>
                               <td className="fw-medium">{item.reward?.name || "Reward"}</td>
                               <td>
-                                <span className="badge badge-soft-info text-uppercase">
-                                  {item.reward?.rewardType || "-"}
-                                </span>
+                                <StatusBadge tone="info" label={item.reward?.rewardType || "-"} />
                               </td>
                               <td>
                                 <Badge bg="warning" text="dark">
@@ -167,24 +163,16 @@ const Redemptions = () => {
                                 {formatDisplayDate(item.redeemedAt)}
                               </td>
                               <td>
-                                <span
-                                  className={`text-uppercase badge ${
-                                    item.status === "completed"
-                                      ? "badge-soft-primary"
-                                      : "badge-soft-secondary"
-                                  }`}
-                                >
-                                  {item.status}
-                                </span>
+                                <StatusBadge status={item.status} />
                               </td>
                               <td>
-                                <Button
-                                  size="sm"
+                                <ActionIconButton
+                                  tooltip={t("tooltip.view")}
+                                  variant="info"
                                   className="btn-soft-info"
+                                  icon="ri-eye-fill"
                                   onClick={() => openDetails(item.uuid)}
-                                >
-                                  <i className="ri-eye-fill" />
-                                </Button>
+                                />
                               </td>
                             </tr>
                           ))

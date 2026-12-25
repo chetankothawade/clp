@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Button } from "react-bootstrap";
 
 const RightSidebar = () => {
   const [visible, setVisible] = useState(false);
@@ -20,11 +21,12 @@ const RightSidebar = () => {
   };
 
   return (
-    <button
+    <Button
       type="button"
+      variant="danger"
       onClick={toTop}
       aria-label="Scroll to top"
-      className="btn btn-danger btn-icon"
+      className="btn-icon"
       id="back-to-top"
       style={{
         display: visible ? "inline-flex" : "none",
@@ -32,8 +34,8 @@ const RightSidebar = () => {
         justifyContent: "center",
       }}
     >
-      <i className="ri-arrow-up-line" />
-    </button>
+      <i className="ri-arrow-up-line" aria-hidden="true" />
+    </Button>
   );
 };
 

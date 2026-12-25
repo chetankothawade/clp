@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Card, Col, ListGroup, Row } from "react-bootstrap";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
+import PageHeader from "../../components/PageHeader";
 import { GuidesArticleSkeleton, GuidesSkeleton } from "../../components/Skeleton";
 import cmsService from "../../services/cmsService";
 import { isApiSuccess } from "../../utils/apiResponse";
@@ -85,16 +86,11 @@ const Guides = () => {
         <GuidesSkeleton />
       ) : (
         <>
-          <Row className="mb-3">
-            <Col>
-              <div className="page-title-box">
-                <h4 className="mb-1">{t("guides.title")}</h4>
-                <div className="text-muted small">
-                  {t("guides.subtitle")}
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={t("guides.title")}
+            subtitle={t("guides.subtitle")}
+            className="mb-3"
+          />
 
           {pages.length === 0 ? (
             <Card className="shadow-sm">

@@ -1,4 +1,5 @@
 import React from "react";
+import { Col, Row } from "react-bootstrap";
 
 const SkeletonHeader = ({
   showActions = false,
@@ -40,20 +41,20 @@ const SkeletonHeader = ({
       </div>
 
       {showActions && (
-        <div className="row g-3 align-items-center mt-2">
-          <div className="col-sm-4 col-md-3">
+        <Row className="g-3 align-items-center mt-2">
+          <Col sm={4} md={3}>
             <div
               className="skeleton"
               style={{ width: "100%", height: "38px", borderRadius: "6px" }}
             />
-          </div>
-          <div className="col-sm-auto ms-auto">
+          </Col>
+          <Col sm="auto" className="ms-auto">
             <div
               className="skeleton ms-auto"
               style={{ width: "120px", height: "38px", borderRadius: "6px" }}
             />
-          </div>
-        </div>
+          </Col>
+        </Row>
       )}
     </div>
   );

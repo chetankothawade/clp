@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../admin/components/LayoutWrapper";
+import PageHeader from "../../components/PageHeader";
+import StatusBadge from "../../components/StatusBadge";
 import { DashboardSkeleton } from "../../components/Skeleton";
 import { MetricCard } from "../../components/DashboardWidgets";
 import { formatCurrency, formatDisplayDate } from "../../utils/helpers";
@@ -127,40 +129,34 @@ const UserDashboard = () => {
 
   return (
     <LayoutWrapper>
-      <Row className="mb-3">
-        <Col>
-          <div className="page-title-box d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <h4 className="mb-1">{t("dashboard.user.title")}</h4>
-              <div className="text-muted small">
-                {t("dashboard.user.welcome", { name: authUserName })}
-              </div>
-            </div>
-
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <Button as={Link} to="/purchases" size="sm" variant="outline-primary">
-                <i className="ri-add-line me-1" />
-                {t("dashboard.user.earn_points")}
-              </Button>
-              <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
-                <i className="ri-gift-line me-1" />
-                {t("dashboard.user.redeem_rewards")}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline-secondary"
-                disabled={refreshing}
-                onClick={() => {
-                  setRefreshing(true);
-                  loadDashboard({ silent: true });
-                }}
-              >
-                {refreshing ? t("button.refreshing") : t("button.refresh")}
-              </Button>
-            </div>
-          </div>
-        </Col>
-      </Row>
+      <PageHeader
+        title={t("dashboard.user.title")}
+        subtitle={t("dashboard.user.welcome", { name: authUserName })}
+        className="mb-3"
+        actions={
+          <>
+            <Button as={Link} to="/purchases" size="sm" variant="outline-primary">
+              <i className="ri-add-line me-1" aria-hidden="true" />
+              {t("dashboard.user.earn_points")}
+            </Button>
+            <Button as={Link} to="/rewards" size="sm" className="nack-btn-brand">
+              <i className="ri-gift-line me-1" aria-hidden="true" />
+              {t("dashboard.user.redeem_rewards")}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline-secondary"
+              disabled={refreshing}
+              onClick={() => {
+                setRefreshing(true);
+                loadDashboard({ silent: true });
+              }}
+            >
+              {refreshing ? t("button.refreshing") : t("button.refresh")}
+            </Button>
+          </>
+        }
+      />
 
       <Row className="g-3 mb-4">
         {kpiCards.map((card) => (
@@ -303,9 +299,11 @@ const UserDashboard = () => {
                           <td>{row.purchaseCount}</td>
                           <td>{formatCurrency(row.totalAmountSpent)}</td>
                           <td>
-                            <span className="badge badge-soft-success">
-                              +{row.totalPointsEarned} pts
-                            </span>
+                            <StatusBadge
+                              tone="success"
+                              uppercase={false}
+                              label={`+${row.totalPointsEarned} pts`}
+                            />
                           </td>
                         </tr>
                       ))
@@ -345,9 +343,11 @@ const UserDashboard = () => {
                           <td className="fw-medium text-uppercase">{row.rewardType}</td>
                           <td>{row.redemptionCount}</td>
                           <td>
-                            <span className="badge badge-soft-warning">
-                              -{row.totalPointsUsed} pts
-                            </span>
+                            <StatusBadge
+                              tone="warning"
+                              uppercase={false}
+                              label={`-${row.totalPointsUsed} pts`}
+                            />
                           </td>
                         </tr>
                       ))

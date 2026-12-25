@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import Select from 'react-select'
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import permissionService from "../../../services/permissionService";
 import userService from "../../../services/userService";
 import { isApiSuccess } from "../../../utils/apiResponse";
@@ -162,21 +163,13 @@ const ModuleAccess = () => {
   return (
     <LayoutWrapper>
       {/* Header */}
-      <div className="row">
-        <div className="col-12">
-          <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 className="mb-0">Module Access Permissions</h4>
-            <div className="page-title-right">
-              <ol className="breadcrumb m-0">
-                <li className="breadcrumb-item">
-                  <Link to="/admin/dashboard">Dashboard</Link>
-                </li>
-                <li className="breadcrumb-item active">Module Access Permissions</li>
-              </ol>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Module Access Permissions"
+        breadcrumbs={[
+          { label: "Dashboard", to: "/admin/dashboard" },
+          { label: "Module Access Permissions", active: true },
+        ]}
+      />
 
       <Row>
         <Col>
@@ -205,7 +198,7 @@ const ModuleAccess = () => {
               ) : !selectedUser ? (
                 <div className="text-muted">Please select a user to view permissions.</div>
               ) : (
-                <Table bordered hover className="align-middle text-center">
+                <Table bordered hover responsive className="align-middle text-center">
                   <thead className="table-light">
                     <tr>
                       <th style={{ width: "20%" }}>Module</th>

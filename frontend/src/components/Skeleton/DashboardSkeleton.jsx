@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Col, Row } from "react-bootstrap";
+import { Card, Col, Row, Table } from "react-bootstrap";
 
 const SkeletonBlock = ({ width = "100%", height = 14, className = "", style = {} }) => (
   <div
@@ -17,33 +17,31 @@ const TableCardSkeleton = ({ columns = 4, rows = 4, showHeaderAction = true }) =
       )}
     </Card.Header>
     <Card.Body className="p-0">
-      <div className="table-responsive">
-        <table className="table align-middle mb-0">
-          <thead className="table-light">
-            <tr>
-              {Array.from({ length: columns }).map((_, index) => (
-                <th key={index}>
-                  <SkeletonBlock width="65%" height={13} />
-                </th>
+      <Table responsive className="align-middle mb-0">
+        <thead className="table-light">
+          <tr>
+            {Array.from({ length: columns }).map((_, index) => (
+              <th key={index}>
+                <SkeletonBlock width="65%" height={13} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: rows }).map((_, rowIndex) => (
+            <tr key={rowIndex}>
+              {Array.from({ length: columns }).map((__, colIndex) => (
+                <td key={colIndex}>
+                  <SkeletonBlock
+                    width={`${55 + ((rowIndex + colIndex) % 3) * 15}%`}
+                    height={15}
+                  />
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: rows }).map((_, rowIndex) => (
-              <tr key={rowIndex}>
-                {Array.from({ length: columns }).map((__, colIndex) => (
-                  <td key={colIndex}>
-                    <SkeletonBlock
-                      width={`${55 + ((rowIndex + colIndex) % 3) * 15}%`}
-                      height={15}
-                    />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </Table>
     </Card.Body>
   </Card>
 );

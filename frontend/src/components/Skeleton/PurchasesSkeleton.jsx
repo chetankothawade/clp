@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Col, Row } from "react-bootstrap";
+import { Card, Col, Row, Table } from "react-bootstrap";
 
 const PurchasesSkeleton = () => {
   return (
@@ -77,7 +77,7 @@ const PurchasesSkeleton = () => {
         </Card.Header>
         <Card.Body>
           <div className="table-responsive table-card">
-            <table className="table align-middle mb-0">
+            <Table className="align-middle mb-0">
               <thead className="table-light">
                 <tr>
                   {Array.from({ length: 6 }).map((_, index) => (
@@ -104,7 +104,7 @@ const PurchasesSkeleton = () => {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         </Card.Body>
       </Card>

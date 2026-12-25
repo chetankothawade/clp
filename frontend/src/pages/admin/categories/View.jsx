@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Row, Col, Card, Table, Button, Badge } from "react-bootstrap";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import { SkeletonLayout, SkeletonDetails } from "../../../components/Skeleton";
 import categoryService from "../../../services/categoryService";
 import { isApiSuccess } from "../../../utils/apiResponse";
@@ -58,24 +59,15 @@ const ViewCategory = () => {
         </SkeletonLayout>
       ) : (
         <>
-          <Row className="mb-3">
-            <Col>
-              <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("categories.view_title")}</h4>
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">{t("breadcrumb.dashboard")}</Link>
-                    </li>
-                    <li className="breadcrumb-item">
-                      <Link to={backPath}>{t("categories.title")}</Link>
-                    </li>
-                    <li className="breadcrumb-item active">{t("breadcrumb.view")}</li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={t("categories.view_title")}
+            className="mb-3"
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: "/admin/dashboard" },
+              { label: t("categories.title"), to: backPath },
+              { label: t("breadcrumb.view"), active: true },
+            ]}
+          />
 
           <Row>
             <Col lg={12}>

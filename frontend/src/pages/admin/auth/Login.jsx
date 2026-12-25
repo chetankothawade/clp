@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
-import { Button, Form, InputGroup } from "react-bootstrap";
+import { Button, Form, InputGroup, Spinner } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 import AuthLayout from "./components/AuthLayout";
@@ -179,7 +179,9 @@ const Login = () => {
             disabled={isSubmitting}
             className="rounded-3 nack-btn-brand"
           >
-            {isSubmitting && <span className="spinner-border spinner-border-sm me-2" />}
+            {isSubmitting && (
+              <Spinner as="span" size="sm" animation="border" className="me-2" aria-hidden="true" />
+            )}
             {t("auth.login.submit")}
           </Button>
         </div>

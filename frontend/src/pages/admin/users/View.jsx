@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../components/LayoutWrapper";
+import PageHeader from "../../../components/PageHeader";
 import userService from "../../../services/userService";
 import { isApiSuccess } from "../../../utils/apiResponse";
 import { formatDisplayDate } from "../../../utils/helpers";
@@ -63,31 +64,15 @@ const View = () => {
       ) : (
         <>
           {/* HEADER */}
-          <Row className="mb-3">
-            <Col>
-              <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("user.view_title")}</h4>
-
-                <div className="page-title-right">
-                  <ol className="breadcrumb m-0">
-                    <li className="breadcrumb-item">
-                      <Link to="/admin/dashboard">
-                        {t("breadcrumb.dashboard")}
-                      </Link>
-                    </li>
-                    <li className="breadcrumb-item">
-                      <Link to={`/admin/user?page=${page}`}>
-                        {t("breadcrumb.users")}
-                      </Link>
-                    </li>
-                    <li className="breadcrumb-item active">
-                      {t("breadcrumb.view")}
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <PageHeader
+            title={t("user.view_title")}
+            className="mb-3"
+            breadcrumbs={[
+              { label: t("breadcrumb.dashboard"), to: "/admin/dashboard" },
+              { label: t("breadcrumb.users"), to: `/admin/user?page=${page}` },
+              { label: t("breadcrumb.view"), active: true },
+            ]}
+          />
 
           {/* DETAILS */}
           <Row>

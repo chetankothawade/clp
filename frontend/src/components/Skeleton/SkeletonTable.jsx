@@ -1,4 +1,5 @@
 import React from "react";
+import { Table } from "react-bootstrap";
 
 const FIXED_START = [{ key: "index", width: 28 }];
 
@@ -29,7 +30,7 @@ const SkeletonTable = ({
 
   return (
     <div className="table-responsive table-card">
-      <table className="table align-middle mb-0">
+      <Table className="align-middle mb-0">
         <thead className="table-light">
           <tr>
             {finalColumns.map((col, i) => (
@@ -85,7 +86,7 @@ const SkeletonTable = ({
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
     </div>
   );
 };

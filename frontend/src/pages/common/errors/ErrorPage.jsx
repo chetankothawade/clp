@@ -1,4 +1,5 @@
 import React from "react";
+import { Button, Col, Container, Row } from "react-bootstrap";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getPortalBase } from "../../../utils/portal";
@@ -17,10 +18,10 @@ function ErrorPage({
 
   return (
     <div className="auth-page-wrapper py-5 d-flex justify-content-center align-items-center min-vh-100">
-      <div className="auth-page-content overflow-hidden p-0">
-        <div className="container-fluid">
-          <div className="row justify-content-center">
-            <div className={code === 500 ? "col-xl-4 text-center" : "col-xl-7 col-lg-8 text-center"}>
+      <div className="auth-page-content overflow-hidden p-0 w-100">
+        <Container fluid>
+          <Row className="justify-content-center">
+            <Col xl={code === 500 ? 4 : 7} lg={code === 500 ? undefined : 8} className="text-center">
               {imageSrc && (
                 <div className={code === 500 ? "error-500 position-relative" : undefined}>
                   <img src={imageSrc} alt={imageAlt || String(code)} className={imageClassName} />
@@ -39,14 +40,14 @@ function ErrorPage({
                     <p className="text-muted mb-4">{message}</p>
                   </>
                 )}
-                <Link to={homePath} className="btn btn-primary w-sm">
-                  <i className="mdi mdi-home me-1" />
+                <Button as={Link} to={homePath} variant="primary" className="w-sm">
+                  <i className="mdi mdi-home me-1" aria-hidden="true" />
                   {t("errors.back_to_home")}
-                </Link>
+                </Button>
               </div>
-            </div>
-          </div>
-        </div>
+            </Col>
+          </Row>
+        </Container>
       </div>
     </div>
   );

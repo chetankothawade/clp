@@ -1,4 +1,5 @@
 import React from "react";
+import { Button } from "react-bootstrap";
 
 const layoutModeTypes = {
   LIGHTMODE: "light",
@@ -11,14 +12,15 @@ const LightDark = ({ layoutMode, onChangeLayoutMode }) => {
 
   return (
     <div className="ms-1 header-item d-none d-sm-flex">
-      <button
+      <Button
         type="button"
+        variant="link"
         onClick={() => onChangeLayoutMode(nextMode)}
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        className="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle light-dark-mode"
+        className="btn-icon btn-topbar btn-ghost-secondary rounded-circle light-dark-mode text-decoration-none"
       >
-        <i className={`bx ${isDark ? "bx-sun" : "bx-moon"} fs-22`} />
-      </button>
+        <i className={`bx ${isDark ? "bx-sun" : "bx-moon"} fs-22`} aria-hidden="true" />
+      </Button>
     </div>
   );
 };
