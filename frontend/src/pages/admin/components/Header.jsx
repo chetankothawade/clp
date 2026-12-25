@@ -1,4 +1,4 @@
-// src/components/Header.jsx
+// src/pages/admin/components/Header.jsx
 import React, { useCallback } from "react";
 import { Button, Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";

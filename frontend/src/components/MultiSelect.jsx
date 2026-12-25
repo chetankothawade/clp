@@ -113,7 +113,8 @@ const MultiSelect = ({
     [multiMeta.selectAllLabel]
   );
 
-  const customFilterOption = ({ value, label }, input) =>
+  // Exclude the synthetic `*` Select-All sentinel unless an un-filtered dropdown still has items to select.
+const customFilterOption = ({ value, label }, input) =>
     (value !== "*" && String(label || "").toLowerCase().includes(input.toLowerCase())) ||
     (value === "*" && filteredOptions.length > 0);
 
@@ -130,6 +131,7 @@ const MultiSelect = ({
     }
   };
 
+  // Toggle either only the currently filtered subset (when `*` is clicked) or individual item selections.
   const handleChange = (selected = []) => {
     if (
       selected.length > 0 &&

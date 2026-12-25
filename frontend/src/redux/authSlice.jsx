@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { isAdminRole } from "../utils/portal";
 import { isUsableToken } from "../utils/token";
 
+// Isolate admin and customer sessions in separate storage buckets so both portals can operate concurrently.
 const prefixForRole = (role) => (isAdminRole(role) ? "admin" : "customer");
 
 const safeParse = (value) => {
@@ -27,6 +28,9 @@ const clearStorageBucket = (prefix) => {
   localStorage.removeItem(`${prefix}_is_auth`);
 };
 
+/**
+ * Rehydrates one portal auth bucket from localStorage and purges stale/expired or cross-portal tokens.
+ */
 const getAuthFromStorage = (prefix) => {
   const token = localStorage.getItem(`${prefix}_auth_token`);
   const role = localStorage.getItem(`${prefix}_role`);
@@ -104,6 +108,7 @@ const authSlice = createSlice({
     logout: (state, action) => {
       const role = action.payload?.role;
 
+      // Omit role to sign out both portals; otherwise clear only the targeted portal session.
       if (!role) {
         state.admin = emptyAuthBucket();
         state.user = emptyAuthBucket();

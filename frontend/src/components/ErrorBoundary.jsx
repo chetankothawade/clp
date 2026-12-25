@@ -3,6 +3,9 @@ import { Alert, Button, Container } from "react-bootstrap";
 import i18n from "../i18n";
 import { isAdminPath } from "../utils/portal";
 
+/**
+ * Top-level error boundary resetting safely to the active portal dashboard while masking details in prod.
+ */
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);

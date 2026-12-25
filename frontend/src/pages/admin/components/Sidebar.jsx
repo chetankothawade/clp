@@ -153,6 +153,7 @@ const Sidebar = () => {
     return [];
   }, [authUserRole, isAdminPortal, list]);
 
+  // Compute active parent menu from current route while letting explicit user clicks override it.
   const activeParentId = useMemo(() => {
     const parent = menuItems.find((mod) =>
       mod.children?.some((child) => {
@@ -164,6 +165,7 @@ const Sidebar = () => {
     return parent?.id ?? null;
   }, [menuItems, pathname]);
 
+  // Explicit user toggle takes precedence until another toggle occurs; otherwise follow route match.
   const openMenu = toggledMenu !== undefined ? toggledMenu : activeParentId;
 
   const handleToggleMenu = (id) => {

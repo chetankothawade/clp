@@ -1,4 +1,4 @@
-// src/components/Footer.jsx
+// src/pages/admin/components/Footer.jsx
 import React from "react";
 import { Col, Container, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";

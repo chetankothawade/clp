@@ -25,6 +25,7 @@ const dashboardService = {
     return http.get("dashboard", config);
   },
 
+  // Use allSettled so partial module permission denials on one card do not break the entire dashboard.
   async getAdminSummary(config = {}) {
     const [usersRes, modulesRes, productsRes, rewardsRes] = await Promise.allSettled([
       userService.list({ page: 1, limit: 5 }, config),

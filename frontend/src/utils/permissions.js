@@ -12,6 +12,9 @@ const PERMISSION_ALIASES = {
   approve: ["approve", "status"],
 };
 
+/**
+ * Checks whether the current user possesses the requested action permission on a module.
+ */
 export const hasModulePermission = (userData, accessList, moduleName, permission = "view") => {
   if (!userData || !moduleName) return false;
 
@@ -43,6 +46,9 @@ export const hasModulePermission = (userData, accessList, moduleName, permission
   return acceptable.some((perm) => normalizedPermissions.includes(perm));
 };
 
+/**
+ * Checks whether the user's role grants access to the given top-level module.
+ */
 export const hasRoleModuleAccess = (userData, roleModules = [], moduleName) => {
   if (!userData || !moduleName) return false;
 

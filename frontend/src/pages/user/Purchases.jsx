@@ -83,6 +83,7 @@ const Purchases = () => {
   const selectedQuantity = useWatch({ control, name: "quantity" });
 
   useEffect(() => {
+    // Fetch catalog products, paginated history, and current point balance in parallel with abort cleanup.
     const controller = new AbortController();
 
     Promise.allSettled([
@@ -128,6 +129,7 @@ const Purchases = () => {
   );
 
   const preview = useMemo(() => {
+    // Estimate points and currency total client-side; authoritative pricing is calculated server-side on submit.
     const qty = Number(selectedQuantity);
     if (!selectedProduct || !Number.isInteger(qty) || qty <= 0) {
       return { totalAmount: 0, pointsEarned: 0 };
@@ -154,6 +156,7 @@ const Purchases = () => {
             ? `Purchase recorded! +${created.pointsEarned} loyalty points earned.`
             : response?.data?.message || "Purchase recorded successfully"
         );
+        // Mint a fresh key after success so subsequent purchases are not deduplicated as retries.
         setIdempotencyKey(createIdempotencyKey());
         reset({ product_uuid: "", quantity: 1 });
         setPage(1);

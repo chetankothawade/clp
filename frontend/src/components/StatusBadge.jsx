@@ -10,6 +10,9 @@ const TONE_CLASS_MAP = {
   info: "badge-soft-info",
 };
 
+/**
+ * Unified NACK soft-pill badge mapping statuses (`active`, `completed`, `inactive`) to theme tokens.
+ */
 const StatusBadge = ({
   status,
   label,

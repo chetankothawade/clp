@@ -1,4 +1,4 @@
-// src/pages/users/Create.js
+// src/pages/admin/users/Create.jsx
 import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";

@@ -1,4 +1,4 @@
-// src/pages/admin/users/View.js
+// src/pages/admin/users/View.jsx
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";

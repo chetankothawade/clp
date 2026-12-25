@@ -113,6 +113,7 @@ const ModuleAccess = () => {
       return;
     }
 
+    // Apply optimistic checkbox toggle and revert state if persistence fails.
     setUserPermissions((prev) =>
       isChecked
         ? prev.includes(modulePermissionId)

@@ -6,6 +6,9 @@ import { fetchModules } from "../../../redux/modulesSlice";
 import { fetchAccess } from "../../../redux/accessSlice";
 import { isAdminPath } from "../../../utils/portal";
 
+/**
+ * Preloads admin sidebar navigation and user RBAC permissions once per active admin session.
+ */
 const AppBootstrap = ({ children }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();

@@ -12,6 +12,9 @@ const layoutModeTypes = {
   DARKMODE: "dark",
 };
 
+/**
+ * Core authenticated layout shell managing mobile drawer dismissal, scroll shadow, and theme mode.
+ */
 const LayoutShell = ({ children, loading = false }) => {
   const [headerClass, setHeaderClass] = useState("");
   const [layoutMode, setLayoutMode] = useState(
@@ -40,6 +43,7 @@ const LayoutShell = ({ children, loading = false }) => {
   }, [handleOutsideClick]);
 
   useEffect(() => {
+    // Throttle scroll shadow updates to animation frames to avoid layout thrashing during fast scrolling.
     let rafId = null;
 
     const scrollNavigation = () => {

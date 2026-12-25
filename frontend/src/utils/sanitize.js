@@ -38,11 +38,15 @@ const URL_ATTRS = new Set([
 
 const RASTER_DATA_IMAGE_RE = /^data:image\/(png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=]+$/i;
 
+// Strip control characters (e.g., tabs/newlines) before scheme checks to block obfuscated `java\tscript:` URLs.
 const stripControlAndWhitespace = (value = "") =>
   Array.from(String(value))
     .filter((ch) => ch.charCodeAt(0) > 32 && ch.charCodeAt(0) !== 127)
     .join("");
 
+/**
+ * Validates URLs against an explicit safe scheme allowlist, blocking protocol-relative (`//`) and script URIs.
+ */
 export const isSafeUrl = (value = "", { allowDataImage = false, allowMailTel = false } = {}) => {
   const trimmed = String(value || "").trim();
   if (!trimmed) return false;
@@ -89,6 +93,9 @@ export const isSafeUrl = (value = "", { allowDataImage = false, allowMailTel = f
 
 export const encodePathSegment = (value) => encodeURIComponent(String(value ?? "").trim());
 
+/**
+ * Sanitizes CMS HTML by stripping executable tags/handlers, unsafe styles/URLs, and enforcing `noopener noreferrer`.
+ */
 export const sanitizeHtmlContent = (html = "") => {
   if (!html || typeof html !== "string") return "";
 

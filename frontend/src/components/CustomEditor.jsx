@@ -3,6 +3,7 @@ import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import http from "../utils/http";
 import { isSafeUrl } from "../utils/helpers";
 
+// CKEditor Classic build accepts only raster image MIME types here to block SVG script execution.
 const READ_ONLY_LOCK_ID = "custom-editor-readonly";
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -72,6 +73,9 @@ function CustomUploadPlugin(editor) {
   };
 }
 
+/**
+ * Managed CKEditor 5 wrapper that serializes async mount/destroy lifecycles under React StrictMode.
+ */
 const CustomEditor = ({
   value = "",
   onChange,
@@ -86,6 +90,7 @@ const CustomEditor = ({
   const readOnlyRef = useRef(Boolean(readOnly));
   const [initError, setInitError] = useState(null);
 
+  // Keep the latest callback ref so the editor listener does not force re-creating CKEditor on re-renders.
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
@@ -121,6 +126,7 @@ const CustomEditor = ({
     let instance = null;
     const EditorConstructor = ClassicEditor?.default || ClassicEditor;
 
+    // Chain editor create/destroy promises sequentially so StrictMode double-mounts never leave orphaned editors.
     lifecycleQueueRef.current = lifecycleQueueRef.current
       .catch(() => {})
       .then(async () => {

@@ -1,4 +1,4 @@
-// src/pages/module/Edit.js
+// src/pages/admin/modules/Edit.jsx
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";

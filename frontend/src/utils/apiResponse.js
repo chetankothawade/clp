@@ -2,6 +2,7 @@
  * Normalized API response and error helpers matching backend @loyalty/shared envelope.
  */
 
+/** Normalizes `success` (current) and `status` (legacy) API response envelopes. */
 export const isApiSuccess = (response) => {
   const payload = response?.data;
   if (!payload || typeof payload !== "object") return false;
@@ -20,6 +21,7 @@ export const extractPagination = (responseData = {}) => {
   };
 };
 
+/** Maps backend `422` field validation errors into React Hook Form `setError` calls. */
 export const applyServerValidationErrors = (error, setError) => {
   if (error?.response?.status !== 422 || typeof setError !== "function") {
     return false;

@@ -1,6 +1,7 @@
 import http from "../utils/http";
 import { encodePathSegment } from "../utils/helpers";
 
+/** Generates a unique client key so purchase retries do not credit duplicate loyalty points. */
 export const createIdempotencyKey = () => {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();

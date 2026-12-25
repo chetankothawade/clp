@@ -89,6 +89,7 @@ const Rewards = () => {
 
       if (!confirm.isConfirmed) return;
 
+      // Track active reward UUID to disable concurrent clicks while keeping other cards interactive.
       setRedeemingUuid(reward.uuid);
       try {
         const response = await redemptionService.create({ reward_uuid: reward.uuid });

@@ -18,6 +18,7 @@ export const useTableQueryState = ({
   const sortedField = searchParams.get("sortedField") || defaultSortField;
   const sortedBy = searchParams.get("sortedBy") || defaultSortOrder;
 
+  // Pair local search input with its source urlSearch so browser back/forward resets the draft without extra effects.
   const [searchDraft, setSearchDraft] = useState({
     value: urlSearch,
     forUrl: urlSearch,
@@ -66,6 +67,7 @@ export const useTableQueryState = ({
     [updateQueryParams]
   );
 
+  // React-paginate uses 0-based page indexes while query params store 1-based page numbers.
   const handlePageClick = useCallback(
     (event) => {
       setPage(event.selected + 1);

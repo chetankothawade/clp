@@ -6,6 +6,7 @@ import { logout, selectPortalAuth } from "../redux/authSlice";
 import { isAdminPath } from "./portal";
 import { isUsableToken } from "./token";
 
+// Prevent duplicate error toasts when parallel dashboard/bootstrap calls fail simultaneously.
 let toastShown = false;
 const showToastOnce = (message) => {
   if (!toastShown) {
@@ -35,6 +36,7 @@ const isPublicAuthRoute = (pathname = "") =>
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
+// Ensure Bearer tokens are never sent to unintended third-party hosts if an absolute URL is passed.
 const isAllowedApiRequestUrl = (url = "", baseURL = "") => {
   const target = String(url || "").trim();
   if (!target.startsWith("http://") && !target.startsWith("https://") && !target.startsWith("//")) {
@@ -50,6 +52,9 @@ const isAllowedApiRequestUrl = (url = "", baseURL = "") => {
   }
 };
 
+/**
+ * Attaches portal-isolated auth headers, Accept-Language, expiry guards, and global error handling.
+ */
 export const setupAxiosInterceptors = (store) => {
   http.interceptors.request.use(
     (config) => {
@@ -60,6 +65,7 @@ export const setupAxiosInterceptors = (store) => {
       const token = portalAuth?.token;
 
       if (token) {
+        // Evict locally expired JWTs before issuing network requests and redirect off protected routes.
         if (!isUsableToken(token)) {
           store.dispatch(logout({ role: isAdminPortal ? "admin" : "user" }));
           if (!isPublicAuthRoute(pathname)) {
@@ -88,6 +94,7 @@ export const setupAxiosInterceptors = (store) => {
   http.interceptors.response.use(
     (response) => response,
     (error) => {
+      // Ignore intentionally aborted requests (component unmount / search change) without showing error toasts.
       if (axios.isCancel(error) || error?.code === "ERR_CANCELED") {
         return Promise.reject(error);
       }

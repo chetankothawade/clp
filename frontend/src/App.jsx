@@ -31,6 +31,7 @@ function App() {
   const userAuth = useSelector(selectUserAuth);
 
   useEffect(() => {
+    // Re-sync Redux auth state across browser tabs whenever portal storage keys change.
     const handleStorageSync = (event) => {
       if (
         !event.key ||
@@ -45,6 +46,7 @@ function App() {
     return () => window.removeEventListener("storage", handleStorageSync);
   }, [dispatch]);
 
+  // Evaluate admin and customer sessions independently so one portal login never overrides the other.
   const adminToken = adminAuth?.token || localStorage.getItem("admin_auth_token");
   const adminRole = adminAuth?.role || adminAuth?.user?.role || localStorage.getItem("admin_role");
   const isAdminAuthenticated = isUsableToken(adminToken) && isAdminRole(adminRole);

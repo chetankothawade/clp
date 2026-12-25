@@ -1,3 +1,4 @@
+// Handle URL-safe base64 JWT segments in both browsers (atob + UTF-8) and Node test environments.
 const decodeBase64Url = (segment = "") => {
   const normalized = String(segment).replace(/-/g, "+").replace(/_/g, "/");
   const padding = normalized.length % 4 === 0 ? "" : "=".repeat(4 - (normalized.length % 4));
@@ -36,6 +37,12 @@ export const parseJwtPayload = (token) => {
   }
 };
 
+/**
+ * Checks JWT `exp` claim with a small clock-skew buffer; opaque non-JWT tokens are treated as non-expired.
+ * @param {string} token
+ * @param {number} [skewSeconds=5]
+ * @returns {boolean}
+ */
 export const isTokenExpired = (token, skewSeconds = 5) => {
   const payload = parseJwtPayload(token);
   if (!payload || typeof payload.exp !== "number") {

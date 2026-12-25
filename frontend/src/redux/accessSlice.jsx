@@ -21,6 +21,7 @@ export const fetchAccess = createAsyncThunk(
     }
   },
   {
+    // Prevent duplicate concurrent or repeated RBAC permission fetches once loaded for the session.
     condition: (userUuid, { getState }) => {
       const access = getState()?.access;
       return Boolean(userUuid) && !access?.loading && !access?.loaded;
@@ -61,6 +62,7 @@ const accessSlice = createSlice({
       })
       .addCase(logout, (state, action) => {
         const role = action.payload?.role;
+        // Customer logout must not clear cached admin RBAC permissions when both sessions coexist.
         if (!role || isAdminRole(role)) {
           return initialState;
         }

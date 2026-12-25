@@ -2,6 +2,9 @@ import React from "react";
 import { Button, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
+/**
+ * Accessible compact icon button with an optional tooltip and automatic Router `<Link>` support via `to`.
+ */
 const ActionIconButton = ({
   tooltip,
   icon,

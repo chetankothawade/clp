@@ -2,6 +2,9 @@ import React from "react";
 import { Breadcrumb, Col, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
+/**
+ * Standardized page title header with optional subtitle, right-aligned action buttons, and breadcrumbs.
+ */
 const PageHeader = ({
   title,
   subtitle = null,

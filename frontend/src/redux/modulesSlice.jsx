@@ -16,6 +16,7 @@ export const fetchModules = createAsyncThunk(
     }
   },
   {
+    // Avoid refetching sidebar navigation modules while an active request or cache already exists.
     condition: (_, { getState }) => {
       const modules = getState()?.modules;
       return !modules?.loading && !modules?.loaded;
@@ -53,6 +54,7 @@ const modulesSlice = createSlice({
       })
       .addCase(logout, (state, action) => {
         const role = action.payload?.role;
+        // Preserve admin sidebar cache when only the end-user portal logs out.
         if (!role || isAdminRole(role)) {
           return initialState;
         }

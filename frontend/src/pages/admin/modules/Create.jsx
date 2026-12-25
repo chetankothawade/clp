@@ -1,4 +1,4 @@
-// src/pages/module/Create.js
+// src/pages/admin/modules/Create.jsx
 
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";

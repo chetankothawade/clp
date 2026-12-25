@@ -8,6 +8,9 @@ import { fetchAccess } from "../redux/accessSlice";
 import { hasModulePermission, hasRoleModuleAccess } from "../utils/permissions";
 import { isAdminPath } from "../utils/portal";
 
+/**
+ * Route guard enforcing role allowlists, super-admin bypass, lazy permission loading, and module RBAC.
+ */
 const ProtectedRoute = ({ element, permission = "view", module, allowedRoles }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
@@ -21,6 +24,7 @@ const ProtectedRoute = ({ element, permission = "view", module, allowedRoles }) 
   const hasFullAdminAccess = role === "super_admin" || role === "system_admin";
 
   useEffect(() => {
+    // Super/system admins bypass granular RBAC lookups; fetch user access matrix once for other roles.
     if (!hasFullAdminAccess && userData?.user?.uuid && !loading && !loaded) {
       dispatch(fetchAccess(userData.user.uuid));
     }

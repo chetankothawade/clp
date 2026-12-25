@@ -5,6 +5,9 @@ import toast from "react-hot-toast";
 import { loginSuccess, logout } from "./authSlice";
 import { isAdminPath, isAdminRole } from "../utils/portal";
 
+/**
+ * Exposes memoized authentication actions for login, portal-scoped logout, and profile resync.
+ */
 export const useAuthHandlers = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -30,6 +33,7 @@ export const useAuthHandlers = () => {
     [dispatch, navigate, pathname]
   );
 
+  // Updates stored user details after profile edits without issuing a navigation redirect.
   const handleLoginAuth = useCallback(
     (user, token, role) => {
       dispatch(loginSuccess({ user, token, role: role || user?.role }));
