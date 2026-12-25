@@ -1,3 +1,11 @@
+/**
+ * Creates an in-memory per-service circuit breaker supporting closed, open,
+ * and single-probe half-open states.
+ *
+ * @param {object} [options]
+ * @param {number} [options.failureThreshold=3] - Consecutive failures before tripping open.
+ * @param {number} [options.openMs=30000] - Cooldown duration in ms before permitting a half-open probe.
+ */
 export function createCircuitBreaker({ failureThreshold = 3, openMs = 30_000 } = {}) {
   const circuits = new Map();
 
@@ -12,6 +20,7 @@ export function createCircuitBreaker({ failureThreshold = 3, openMs = 30_000 } =
     const circuit = getCircuit(service);
     if (circuit.openedUntil === 0) return false;
     if (Date.now() < circuit.openedUntil) return true;
+    // Allow only one in-flight probe once the cooldown expires to avoid thundering-herd retries.
     if (circuit.halfOpenInFlight) return true;
     circuit.halfOpenInFlight = true;
     return false;

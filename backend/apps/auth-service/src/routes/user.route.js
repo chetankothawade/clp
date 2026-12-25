@@ -1,4 +1,4 @@
-//routes/user.route.js
+// src/routes/user.route.js
 import express from "express";
 import { getMe, updateMe, listUser, createUser, updateUser, deleteUser, getUser, userStatus, getUserList, exportUsersCSV } from "../controllers/user.controller.js";
 import authorizeRoles from "../middlewares/authorizeRoles.js";

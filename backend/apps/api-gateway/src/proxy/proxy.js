@@ -6,6 +6,19 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const isReadMethod = (method) => ["GET", "HEAD", "OPTIONS"].includes(method);
 const FORWARDED_RESPONSE_HEADERS = new Set(["content-type", "set-cookie", "content-disposition"]);
 
+/**
+ * Creates a downstream HTTP proxy handler with circuit-breaking, shared deadline enforcement,
+ * read-only retries, identity header forwarding, and streamed response size caps.
+ *
+ * @param {object} config
+ * @param {Record<string, string>} config.services - Base URLs keyed by logical service name.
+ * @param {number} config.timeoutMs - Total request deadline budget in milliseconds across attempts.
+ * @param {number} config.readRetryCount - Number of retries allowed for safe read methods.
+ * @param {number} config.maxResponseBytes - Maximum streamed upstream payload bytes allowed.
+ * @param {object} config.circuitBreaker - Circuit breaker instance.
+ * @param {object} config.logger - Logger instance.
+ * @returns {(service: string) => import("express").RequestHandler}
+ */
 export function createProxy({ services, timeoutMs, readRetryCount, maxResponseBytes, circuitBreaker, logger }) {
   const logProxy = (entry) => logger.info({ component: "api-gateway", ...entry }, "Gateway proxy request");
 
@@ -13,6 +26,7 @@ export function createProxy({ services, timeoutMs, readRetryCount, maxResponseBy
     const startedAt = Date.now();
     const safeRelativeUrl = `${req.normalizedPathname || req.originalUrl}${req.normalizedSearch || ""}`;
     const target = new URL(safeRelativeUrl, services[service]);
+    // Defend against protocol-relative or host-injected paths redirecting the upstream URL.
     if (target.origin !== new URL(services[service]).origin) {
       return res.status(400).json({ success: false, message: "Invalid upstream target", requestId: req.requestId });
     }
@@ -40,11 +54,13 @@ export function createProxy({ services, timeoutMs, readRetryCount, maxResponseBy
       if (contentType.includes("application/json")) {
         requestBody = JSON.stringify(req.body);
       } else if (!req.readableEnded) {
+        // Stream multipart/binary payloads directly without buffering whole files in gateway memory; Fetch requires `duplex: "half"`.
         requestBody = Readable.toWeb(req);
         duplex = "half";
       }
     }
 
+    // Retry only safe/idempotent HTTP methods (GET/HEAD/OPTIONS) and share one overall deadline across attempts.
     const maxAttempts = isReadMethod(req.method) ? readRetryCount + 1 : 1;
     const deadlineAt = Date.now() + timeoutMs;
     let lastError;
@@ -108,6 +124,7 @@ export function createProxy({ services, timeoutMs, readRetryCount, maxResponseBy
         res.end();
       } else {
         let totalBytes = 0;
+        // Enforce the byte cap during streaming as well, since chunked responses may omit Content-Length.
         const sizeGuard = new Transform({
           transform(chunk, _encoding, cb) {
             totalBytes += chunk.length;

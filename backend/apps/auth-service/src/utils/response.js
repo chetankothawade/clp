@@ -1,20 +1,6 @@
-// utils/response.js
+// src/utils/response.js
 
-// /**
-//  * Standardized API Response Utility
-//  * @param {object} res - Express response object
-//  * @param {number} status - HTTP status code
-//  * @param {boolean} success - Success flag
-//  * @param {string} message - Response message
-//  * @param {object} [data={}] - Additional response data
-//  */
-// export const sendResponse = (res, status, success, message, data = {}) => {
-//   return res.status(status).json({
-//     success,
-//     message,
-//     ...data,
-//   });
-// };
+import { sendResponse as sharedSendResponse, sendListResponse as sharedSendListResponse, handleError as sharedHandleError } from "@loyalty/shared";
 
 /**
  * Standardized API Response Utility with i18n support
@@ -25,8 +11,6 @@
  * @param {object} [data={}] - Additional response data
  * @param {object} [vars={}] - Variables for message interpolation
  */
-import { sendResponse as sharedSendResponse, sendListResponse as sharedSendListResponse, handleError as sharedHandleError } from "@loyalty/shared";
-
 export const sendResponse = (res, status, success, message, data = {}, vars = {}) => {
   return sharedSendResponse(res, status, success, message, data, vars);
 };

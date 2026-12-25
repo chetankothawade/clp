@@ -3,6 +3,14 @@ const capitalizeFirst = (value) => {
   return value.charAt(0).toUpperCase() + value.slice(1);
 };
 
+/**
+ * Creates Zod request validation middleware keyed by `<entity>.<action>`.
+ * Validates merged `query + params` for read methods or `body + params` for write methods,
+ * keeping the first translated error per field and attaching `req.validated`.
+ *
+ * @param {object} validationRegistry
+ * @returns {(key: string) => import("express").RequestHandler}
+ */
 export function createValidateRequest(validationRegistry) {
   return (key) => {
     return async (req, res, next) => {

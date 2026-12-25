@@ -9,6 +9,9 @@ import logger from "../utils/logger.js";
 const { User } = db;
 
 export const authService = {
+  /**
+   * Registers a new end-user account, forcing the `user` role and returning a signed JWT.
+   */
   async register(body) {
     const { name, email, password, phone } = body || {};
     if (!name || !email || !password) {
@@ -46,6 +49,9 @@ export const authService = {
     };
   },
 
+  /**
+   * Authenticates an active user with email/password credentials and issues an access token.
+   */
   async login(body) {
     const { email, password } = body || {};
     if (!email || !password) {
@@ -83,6 +89,9 @@ export const authService = {
     };
   },
 
+  /**
+   * Issues a short-lived password reset token (15m), storing only its SHA-256 digest in Postgres.
+   */
   async forgotPassword(body) {
     const { email } = body || {};
     if (!email) {
@@ -122,6 +131,9 @@ export const authService = {
     }
   },
 
+  /**
+   * Verifies a reset token against its unexpired SHA-256 hash and updates the user's password.
+   */
   async resetPassword(token, body) {
     const { password } = body || {};
     if (!token || typeof token !== "string") {

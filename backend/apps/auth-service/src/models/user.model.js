@@ -1,4 +1,4 @@
-// models/user.model.js
+// src/models/user.model.js
 import { DataTypes, Model } from "sequelize";
 import bcrypt from "bcryptjs";
 const SALT_ROUNDS = 10;
@@ -108,8 +108,6 @@ export default (sequelize) => {
       modelName: "User",
       timestamps: true,
       underscored: true,
-      // paranoid: true, // ✅ enables soft deletes (good practice)
-      // underscored: true, // ✅ snake_case columns (industry convention)
       defaultScope: {
         attributes: { exclude: ["password", "resetPasswordToken", "resetPasswordExpire"] },
       },

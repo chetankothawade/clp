@@ -1,4 +1,12 @@
+/**
+ * Applies proxy-safe HTTP timeouts and SIGINT/SIGTERM graceful shutdown handlers.
+ *
+ * @param {import("http").Server} server
+ * @param {object} [options]
+ * @returns {import("http").Server}
+ */
 export function configureHttpServer(server, { logger = console, onClose, serviceName = "service" } = {}) {
+  // Exceed typical 60s upstream/ALB idle timeouts to avoid premature socket resets on pooled requests.
   server.keepAliveTimeout = Number(process.env.HTTP_KEEP_ALIVE_TIMEOUT_MS || 65000);
   server.headersTimeout = Number(process.env.HTTP_HEADERS_TIMEOUT_MS || 66000);
 
@@ -17,6 +25,7 @@ export function configureHttpServer(server, { logger = console, onClose, service
         process.exit(1);
       }
     });
+    // Force exit if keep-alive or hung connections fail to drain within 10 seconds.
     setTimeout(() => process.exit(1), 10000).unref();
   };
 
@@ -25,6 +34,12 @@ export function configureHttpServer(server, { logger = console, onClose, service
   return server;
 }
 
+/**
+ * Bootstraps database readiness, starts HTTP listening, and wires graceful shutdown.
+ *
+ * @param {object} params
+ * @returns {Promise<import("http").Server>}
+ */
 export async function startService({ app, port, logger, db, ensureDatabase }) {
   try {
     if (ensureDatabase) {

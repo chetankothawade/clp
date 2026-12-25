@@ -1,4 +1,4 @@
-// models/category.model.js
+// src/models/category.model.js
 import { DataTypes } from "sequelize";
 
 export default (sequelize) => {

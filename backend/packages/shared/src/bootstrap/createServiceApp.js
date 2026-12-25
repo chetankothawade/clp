@@ -1,6 +1,20 @@
 import path from "path";
 import { apiCacheHeaders } from "../middlewares/apiCacheHeaders.js";
 
+/**
+ * Creates a configured Express application for a domain microservice with a consistent
+ * security, parsing, i18n, health-probe, versioning, and error-handling pipeline.
+ *
+ * @param {object} config
+ * @param {Function} config.express - Express module constructor.
+ * @param {Function} config.cookieParser - Cookie parser middleware factory.
+ * @param {object} config.db - Sequelize db registry used by the `/ready` probe.
+ * @param {object} config.middlewares - Service-bound middleware implementations.
+ * @param {object} [config.routes] - Optional `{ v1, v2, extra }` route mounts.
+ * @param {boolean} [config.enableUploads=false] - Serve static uploads with strict framing/MIME headers.
+ * @param {string} [config.uploadPath] - Relative upload folder path.
+ * @returns {import("express").Express}
+ */
 export function createServiceApp({
   express,
   cookieParser,
@@ -29,6 +43,7 @@ export function createServiceApp({
         dotfiles: "deny",
         index: false,
         setHeaders: (res) => {
+          // Force non-executable handling on user-uploaded assets even if misclassified.
           res.setHeader("X-Content-Type-Options", "nosniff");
           res.setHeader("Content-Security-Policy", "default-src 'none'");
         },
@@ -36,6 +51,7 @@ export function createServiceApp({
     );
   }
 
+  // Register tracing and security headers before parsers/limiters so rejections keep request context.
   app.use(requestId);
   app.use(helmetMiddleware);
   app.use(corsMiddleware);
@@ -47,6 +63,7 @@ export function createServiceApp({
   app.use(i18nMiddleware);
   app.use(limiter);
 
+  // Liveness stays DB-free; readiness verifies PostgreSQL connectivity before receiving traffic.
   app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok", requestId: req.id, timestamp: Date.now() });
   });

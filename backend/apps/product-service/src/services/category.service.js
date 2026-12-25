@@ -31,6 +31,7 @@ export const categoryService = {
         {
           model: Category,
           as: "subcategories",
+          // Run subcategories in a separate query so JOIN rows do not inflate paginated `findAndCountAll` counts.
           separate: true,
           attributes: ["id", "uuid", "name", "parentId", "status"],
           ...(isCustomer ? { where: { status: "active" }, required: false } : {}),
@@ -63,6 +64,7 @@ export const categoryService = {
     if (!category) BaseService.throwError(404, "error.not_found");
 
     if (parentId !== undefined && parentId !== null) {
+      // Prevent self-referencing category hierarchy cycles.
       if (Number(parentId) === Number(category.id)) {
         BaseService.throwError(422, "validation.invalid");
       }

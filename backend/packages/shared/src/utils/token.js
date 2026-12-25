@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
+// Bound and TTL-cap verified asymmetric JWT payloads to avoid repeating RSA/ECDSA verification on hot paths.
 const ASYMMETRIC_ALGORITHMS = new Set(["RS256", "ES256"]);
 const PLACEHOLDER_SECRETS = new Set(["replace-me", "changeme", "change-me"]);
 const VERIFY_CACHE_MAX = 1000;
@@ -55,6 +56,13 @@ const resolveAlgorithm = (overrideAlgorithm) => {
   return algorithm;
 };
 
+/**
+ * Signs an access JWT using asymmetric keys in production or configured HS256 secrets in dev/test.
+ *
+ * @param {object} payload - Token claims (`sub`, `role`, etc.).
+ * @param {object} [options] - Optional `jsonwebtoken` sign overrides.
+ * @returns {string} Signed JWT string.
+ */
 export function signToken(payload, options = {}) {
   const algorithm = resolveAlgorithm(options.algorithm);
   const isAsymmetric = ASYMMETRIC_ALGORITHMS.has(algorithm);
@@ -85,6 +93,13 @@ export function signToken(payload, options = {}) {
   return jwt.sign(payload, key, opts);
 }
 
+/**
+ * Verifies an access JWT against asymmetric public keys or role-scoped symmetric secrets.
+ *
+ * @param {string} token - Raw JWT string.
+ * @param {object|string} [opts] - Verification hint (`{ admin: true }` or `"admin"`).
+ * @returns {object} Decoded JWT claims.
+ */
 export function verifyToken(token, opts = {}) {
   const algorithm = resolveAlgorithm();
   const isAsymmetric = ASYMMETRIC_ALGORITHMS.has(algorithm);
@@ -136,6 +151,7 @@ export function verifyToken(token, opts = {}) {
     try {
       const decoded = jwt.verify(token, candidate.key, verifyOptions);
       const role = String(decoded?.role || "").toLowerCase();
+      // Reject admin-role tokens signed with the non-admin HS256 fallback key when separate keys exist.
       if (candidate.isUserOnlyKey && ["admin", "super_admin"].includes(role)) {
         continue;
       }

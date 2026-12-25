@@ -92,6 +92,17 @@ const fetchPurchaseDetails = async (productUuid, requestId) => {
 };
 
 export const purchaseService = {
+  /**
+   * Creates a purchase transactionally using authoritative product-service pricing and points.
+   * Enforces per-user `Idempotency-Key` deduplication (`409` on payload mismatch) and retries
+   * product-service lookup reads under a local circuit breaker.
+   *
+   * @param {string} userUuid
+   * @param {{ product_uuid: string, quantity: number }} payload
+   * @param {string} requestId
+   * @param {string} idempotencyKey
+   * @returns {Promise<import('sequelize').Model>}
+   */
   async createPurchase(userUuid, payload, requestId, idempotencyKey) {
     if (!idempotencyKey) BaseService.throwError(400, 'purchase.idempotency_key_required');
     if (typeof idempotencyKey !== 'string' || !IDEMPOTENCY_KEY_REGEX.test(idempotencyKey)) {
@@ -129,6 +140,7 @@ export const purchaseService = {
     if (!product) BaseService.throwError(503, 'purchase.product_service_unavailable');
     if (product.status !== 'active') BaseService.throwError(404, 'purchase.product_not_available');
 
+    // Compute prices in integer cents to avoid floating-point rounding drift before formatting DECIMAL(10, 2).
     const quantity = Number(payload.quantity);
     const unitCents = Math.round(Number(product.price) * 100);
     const totalCents = unitCents * quantity;
@@ -167,6 +179,7 @@ export const purchaseService = {
       });
     } catch (error) {
       if (error.name !== 'SequelizeUniqueConstraintError') throw error;
+      // Handle concurrent duplicate submissions racing past the initial IdempotencyKey lookup.
       const duplicate = await IdempotencyKey.findOne({
         where: { userUuid, key: idempotencyKey },
         attributes: ['purchaseUuid'],

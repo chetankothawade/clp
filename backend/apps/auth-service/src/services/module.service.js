@@ -63,6 +63,10 @@ export const moduleService = {
     };
   },
 
+  /**
+   * Creates a module and atomically seeds default CRUD+approve permission mappings
+   * plus `super_admin` role visibility within one transaction.
+   */
   async createModule(payload) {
     const name = payload.name;
     const url = payload.url;

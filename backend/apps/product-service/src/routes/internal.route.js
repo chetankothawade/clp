@@ -7,12 +7,16 @@ const PLACEHOLDER_KEYS = new Set(["replace-me", "changeme", "change-me"]);
 
 const hashKey = (value) => crypto.createHash("sha256").update(String(value)).digest();
 
+// Compare fixed-length SHA-256 digests in constant time to prevent key-length or timing leaks.
 const keysMatch = (provided = "", expected = "") => {
   if (!provided || !expected) return false;
   return crypto.timingSafeEqual(hashKey(provided), hashKey(expected));
 };
 
 const router = express.Router();
+/**
+ * Internal-only product snapshot endpoint consumed by `loyalty-service` during purchase creation.
+ */
 router.get("/products/:uuid/purchase-details", async (req, res, next) => {
   const requestId = req.get("X-Request-Id") || req.id;
   res.setHeader("X-Request-Id", requestId);

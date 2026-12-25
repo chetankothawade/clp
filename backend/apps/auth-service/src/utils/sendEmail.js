@@ -39,9 +39,13 @@ class EmailService {
     this.preloadPromise = null;
   }
 
+  /**
+   * Compiles and caches Handlebars templates once across concurrent cold-start sends.
+   */
   async ensureTemplatesLoaded() {
     if (this.templateCache.size > 0) return;
     if (!this.preloadPromise) {
+      // Share a single in-flight preload promise; clear on failure so a subsequent send can retry.
       this.preloadPromise = this.preloadTemplates(this.templatesDir).catch((err) => {
         this.preloadPromise = null;
         throw err;
@@ -85,6 +89,9 @@ class EmailService {
     return list;
   }
 
+  /**
+   * Renders a named Handlebars body inside `layout.html`, attaches inline brand logo if present, and sends via SMTP.
+   */
   async send(templateName, options = {}) {
     const { to, subject, cc, bcc, attachments, templateVars = {} } = options;
 
@@ -107,6 +114,7 @@ class EmailService {
     });
 
     const rawSubject = typeof subject === "function" ? subject(templateVars) : subject;
+    // Strip CR/LF characters to prevent SMTP email header injection.
     const emailSubject = String(rawSubject).replace(/[\r\n]+/g, " ").trim();
     const from = `"${process.env.MAIL_FROM_NAME || "No Reply"}" <${process.env.MAIL_FROM_EMAIL || "no-reply@example.com"}>`;
     const resolvedAttachments = await this.buildAttachments(attachments);

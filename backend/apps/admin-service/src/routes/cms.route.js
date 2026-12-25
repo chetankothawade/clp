@@ -1,4 +1,4 @@
-//routes/cms.route.js
+// src/routes/cms.route.js
 import express from "express";
 import { listCms, createCms, updateCms, deleteCms, getCms, cmsStatus } from "../controllers/cms.controller.js";
 import authorizeRoles from "../middlewares/authorizeRoles.js";

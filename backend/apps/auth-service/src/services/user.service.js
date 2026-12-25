@@ -50,6 +50,7 @@ const removeAvatarFromDisk = async (avatarUrl) => {
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const buildUserListWhereClause = ({ currentUserId, search = "" }) => {
+  // JWT `sub` can be a UUID or legacy numeric id; match against the appropriate column when excluding self.
   const exclusionFilter = UUID_REGEX.test(String(currentUserId || ""))
     ? { uuid: { [Op.ne]: String(currentUserId) } }
     : { id: { [Op.ne]: Number(currentUserId) || 0 } };
@@ -70,6 +71,7 @@ const buildUserListWhereClause = ({ currentUserId, search = "" }) => {
 
 const ALLOWED_USER_SORT_FIELDS = ["id", "uuid", "name", "email", "phone", "role", "status", "createdAt"];
 
+// Prevent non-super-admins from creating, modifying, or deleting `super_admin` accounts.
 const assertCanManageTargetRole = (currentUser, targetRole) => {
   const callerRole = String(currentUser?.role || "").toLowerCase();
   if (String(targetRole || "").toLowerCase() === "super_admin" && callerRole !== "super_admin") {
@@ -77,6 +79,7 @@ const assertCanManageTargetRole = (currentUser, targetRole) => {
   }
 };
 
+// Prevent admins from deactivating or deleting their own active session account.
 const assertNotSelfMutation = (currentUser, targetUser) => {
   const callerUuid = String(currentUser?.uuid || currentUser?.id || "");
   if (callerUuid && String(targetUser?.uuid || "") === callerUuid) {

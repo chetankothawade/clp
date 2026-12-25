@@ -14,6 +14,14 @@ const isValidImageSignature = (buf) => {
   return false;
 };
 
+/**
+ * Verifies the uploaded file's leading magic bytes match JPEG, PNG, or GIF signatures
+ * rather than trusting client-supplied filename extensions or MIME headers, unlinking invalid files.
+ *
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ */
 export async function verifyUploadedImage(req, res, next) {
   if (!req.file?.path) return next();
 

@@ -1,4 +1,4 @@
-// routes/editor.route.js
+// src/routes/editor.route.js
 import express from "express";
 import authorizeRoles from "../middlewares/authorizeRoles.js";
 import isAuthenticated from "../middlewares/isAuthenticated.js";
@@ -28,7 +28,8 @@ router.post(
 
       return res.json({
         success: true,
-        url: fileUrl, // 👈 CKEditor expects { default: "url" }, but we can handle that on frontend
+        // Returned as `{ url }` for the custom CKEditor upload adapter on the admin frontend.
+        url: fileUrl,
       });
     } catch (err) {
       logger.error({ err }, "Editor upload failed");

@@ -10,6 +10,9 @@ const hasValidKey = (value) => {
   return Boolean(trimmed) && !PLACEHOLDER_SECRETS.has(trimmed.toLowerCase());
 };
 
+/**
+ * Fails gateway startup early when JWT verification keys/secrets are missing or still placeholders.
+ */
 export function assertGatewayJwtConfig() {
   const jwtAlgorithm = process.env.JWT_ALGORITHM || (hasValidKey(process.env.JWT_PUBLIC_KEY) ? "RS256" : "HS256");
   const isAsymmetric = ["RS256", "ES256"].includes(jwtAlgorithm);
@@ -31,6 +34,14 @@ export function assertGatewayJwtConfig() {
   }
 }
 
+/**
+ * Verifies Bearer tokens at the gateway edge for protected routes and attaches `req.identity`
+ * so the proxy can stamp trusted `X-User-*` context headers for downstream services.
+ *
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next
+ */
 export function identityMiddleware(req, res, next) {
   const fullPath = req.normalizedPathname || (req.baseUrl + req.path);
   const isResetPassword = ["PUT", "POST"].includes(req.method) && RESET_PASSWORD_EXACT_PATTERN.test(fullPath);

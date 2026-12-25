@@ -1,4 +1,4 @@
-// models/index.js
+// src/models/index.js
 import { DataTypes } from 'sequelize';
 import sequelize from '../config/database.js';
 import createCmsModel from './cms.model.js';

@@ -29,8 +29,16 @@ const getAvailablePoints = async (userUuid, transaction) => {
 };
 
 export const redemptionService = {
+  /**
+   * Redeems a reward atomically while guarding against double-spend point races and overselling stock.
+   *
+   * @param {string} userUuid
+   * @param {{ reward_uuid: string }} payload
+   * @returns {Promise<import('sequelize').Model>}
+   */
   async createRedemption(userUuid, payload) {
     return sequelize.transaction(async (transaction) => {
+      // Serialize concurrent redemptions for the same customer via transaction-scoped PostgreSQL advisory lock.
       await sequelize.query('SELECT pg_advisory_xact_lock(hashtextextended(:userUuid, 0))', {
         replacements: { userUuid },
         transaction,
@@ -39,6 +47,7 @@ export const redemptionService = {
       // Compute user point balance under the per-user advisory lock before acquiring a row lock on Reward.
       const availablePoints = await getAvailablePoints(userUuid, transaction);
 
+      // Lock the reward row so concurrent stock decrements cannot oversell remaining inventory.
       const reward = await Reward.findOne({
         where: availableRewardWhere(payload.reward_uuid),
         transaction,

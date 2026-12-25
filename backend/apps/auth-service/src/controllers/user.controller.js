@@ -1,4 +1,4 @@
-// controllers/user.controller.js
+// src/controllers/user.controller.js
 import { Parser } from "json2csv";
 import { sendResponse, handleError } from "../utils/response.js";
 import { userService, userCsvFields } from "../services/user.service.js";
@@ -149,6 +149,7 @@ export const getUserList = async (req, res) => {
   }
 };
 
+// Prefix spreadsheet formula triggers (`=`, `+`, `-`, `@`, tab, CR) to prevent CSV formula injection in Excel/Sheets.
 const sanitizeCsvValue = (value) => {
   if (typeof value !== "string") return value;
   return /^\s*[=+\-@\t\r]/.test(value) ? `'${value}` : value;

@@ -8,6 +8,9 @@ export const userPermissionService = {
       .filter((id) => Number.isInteger(id) && id > 0);
   },
 
+  /**
+   * Resolves a user identifier accepting either primary numeric ID or public UUID.
+   */
   async resolveUser(userIdentifier, attributes = { id: true, role: true }) {
     const raw = String(userIdentifier ?? "").trim();
 
@@ -80,6 +83,10 @@ export const userPermissionService = {
     return this.getModulePermissionMatrix(user.id, "N");
   },
 
+  /**
+   * Builds the role-scoped module/permission grid and the user's granted `modulePermissionId` list.
+   * Accepts a pre-loaded user record and role-module set to avoid duplicate queries during sidebar generation.
+   */
   async getModulePermissionMatrix(userOrId, isPermission = "N", preloadedRoleModules = null) {
     const user = typeof userOrId === "object" && userOrId !== null
       ? userOrId
@@ -151,6 +158,9 @@ export const userPermissionService = {
     };
   },
 
+  /**
+   * Returns `{ roleModules, permissions }` keyed by module name for frontend route and button guards.
+   */
   async getUserModuleAccess(userId) {
     const user = await this.resolveUser(userId, { id: true, role: true });
     const roleModules = await userPermissionRepository.findRoleModules(user.role);
@@ -208,6 +218,9 @@ export const userPermissionService = {
     };
   },
 
+  /**
+   * Constructs the hierarchical admin sidebar tree filtered by role modules and user permissions.
+   */
   async buildSidebarMenu(userId) {
     const user = await this.resolveUser(userId, { id: true, role: true });
     const roleModules = await userPermissionRepository.findRoleModules(user.role);
@@ -242,6 +255,7 @@ export const userPermissionService = {
       const userHasReadOrView = Boolean(readOrViewMPId && userPermissionSet.has(readOrViewMPId));
       const userHasAny = configuredPermissionIds.some((id) => userPermissionSet.has(id));
 
+      // Keep menu item visible for super_admin, un-permissioned modules, read/view grants, or action-only modules lacking explicit view rows.
       if (isSuperAdmin || !hasConfigured || userHasReadOrView || (!readOrViewMPId && userHasAny)) {
         moduleMap[m.id] = {
           id: m.id,

@@ -1,6 +1,15 @@
 import { verifyToken } from "../utils/token.js";
 import logger from "../utils/logger.js";
 
+/**
+ * Builds JWT authentication middleware that independently verifies Bearer tokens and ensures
+ * any gateway-injected `X-User-Id` / `X-User-Role` headers match the cryptographically verified claims.
+ *
+ * @param {object} [options]
+ * @param {Function} [options.verifyFn] - Token verification function.
+ * @param {object} [options.log] - Logger instance.
+ * @returns {import("express").RequestHandler}
+ */
 export function createIsAuthenticated({ verifyFn = verifyToken, log = logger } = {}) {
   return async (req, res, next) => {
     try {
@@ -30,6 +39,7 @@ export function createIsAuthenticated({ verifyFn = verifyToken, log = logger } =
       const tokenUserId = decoded.sub || decoded.id;
       const tokenRole = String(decoded.role || "").trim().toLowerCase();
 
+      // Reject mismatched forwarded identity headers so services never trust forged X-User-* values.
       if (gatewayUserId && String(gatewayUserId) !== String(tokenUserId)) {
         return res.status(401).json({
           success: false,

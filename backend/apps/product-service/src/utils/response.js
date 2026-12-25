@@ -1,4 +1,4 @@
-// utils/response.js
+// src/utils/response.js
 
 import {
   sendResponse as sharedSendResponse,

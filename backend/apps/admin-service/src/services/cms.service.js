@@ -6,6 +6,13 @@ import { getPaginationParams, buildPaginationMeta } from "./pagination.service.j
 const { CMS } = db;
 const ALLOWED_CMS_SORT_FIELDS = ["id", "uuid", "title", "status", "createdAt"];
 
+/**
+ * Strips dangerous active tags, inline event handlers, and scriptable URI schemes from CMS HTML before persistence.
+ * Acts as server-side defense-in-depth alongside frontend DOM sanitization.
+ *
+ * @param {unknown} html
+ * @returns {unknown}
+ */
 const sanitizeCmsHtml = (html) => {
   if (typeof html !== "string") return html;
   return html

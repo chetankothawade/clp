@@ -1,4 +1,4 @@
-// routes/category.route.js
+// src/routes/category.route.js
 import express from "express";
 import {
   listCategories,

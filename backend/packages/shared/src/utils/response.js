@@ -1,5 +1,15 @@
 import logger from "./logger.js";
 
+/**
+ * Sends a standardized JSON envelope and localizes string message keys via `req.__`.
+ *
+ * @param {import("express").Response} res
+ * @param {number} status
+ * @param {boolean} success
+ * @param {string|string[]} message
+ * @param {object} [data={}]
+ * @param {object} [vars={}]
+ */
 export const sendResponse = (res, status, success, message, data = {}, vars = {}) => {
   const req = res.req;
   let localizedMessage = message;
@@ -16,6 +26,9 @@ export const sendResponse = (res, status, success, message, data = {}, vars = {}
   });
 };
 
+/**
+ * Sends a standardized paginated list envelope with optional pagination metadata.
+ */
 export const sendListResponse = (
   res,
   status,
@@ -41,6 +54,9 @@ export const sendListResponse = (
   });
 };
 
+/**
+ * Maps service/ORM errors to HTTP responses while keeping unexposed internal errors generic (500).
+ */
 export const handleError = (
   req,
   res,
