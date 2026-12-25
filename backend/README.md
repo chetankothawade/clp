@@ -34,8 +34,6 @@ backend/
     admin-service/        # CMS / editor / admin
   packages/
     shared/               # @loyalty/shared utilities, middlewares & app/server bootstrap
-  infra/
-    k8s/                  # Kubernetes manifests (reserved)
   Dockerfile              # Shared multi-stage workspace image
   docs/                   # Architecture & operations docs
   uploads/                # Uploaded files (images, docs, etc.)
@@ -44,7 +42,6 @@ backend/
 
 - `apps/` — runnable domain services.
 - `packages/shared/` — shared logger, response helpers, error handling, token utilities, pagination, base classes, middleware factories, and app/server bootstrap helpers.
-- `infra/` — Kubernetes manifest templates (`k8s/`); consolidated full-stack Docker Compose orchestration lives at `../infra/docker/`.
 - `docs/` — migration guide, loyalty program details, and testing/operations notes.
 
 ### Shared package (`@loyalty/shared`)
@@ -321,10 +318,6 @@ docker compose -f ../infra/docker/docker-compose.yml --profile seed run --rm db-
 ```
 
 The Compose setup runs `postgres:16-alpine`, executes Sequelize database creation & migrations (`db-migrate`), starts internal domain services (`auth-service`, `product-service`, `loyalty-service`, `admin-service`) with `/ready` healthchecks and persistent volumes (`postgres_data`, `auth_uploads`, `admin_uploads`), exposes `api-gateway` on port `8000`, and serves the Nginx-backed React frontend on port `3060`.
-
-## Kubernetes
-
-The `infra/k8s/` folder is reserved for future Kubernetes manifests and deployment templates (one deployment per service, shared ingress, and service discovery). See `infra/k8s/README.md`.
 
 ## Documentation
 
