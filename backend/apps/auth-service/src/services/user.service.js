@@ -201,8 +201,12 @@ export const userService = {
     assertCanManageTargetRole(currentUser, user.role);
     assertNotSelfMutation(currentUser, user);
 
-    // Existing UI toggles status using provided value as current state.
-    user.status = payload.status === "active" ? "inactive" : "active";
+    const nextStatus = String(payload.status || "").trim().toLowerCase();
+    if (nextStatus !== "active" && nextStatus !== "inactive") {
+      BaseService.throwError(400, "validation.in");
+    }
+
+    user.status = nextStatus;
     await user.save();
     return user;
   },
