@@ -6,10 +6,18 @@ import handlebars from "handlebars";
 import logger from "./logger.js";
 
 const DEFAULT_TEMPLATES_DIR = fileURLToPath(new URL("../../emails/templates", import.meta.url));
+const LOGO_CID = "nack-logo";
+
+const resolveBaseUrl = () => {
+  const raw = process.env.FRONTEND_USER_URL || process.env.CLIENT_ORIGIN || "";
+  const firstOrigin = String(raw).split(",")[0]?.trim() || "";
+  return firstOrigin.replace(/\/+$/, "");
+};
 
 class EmailService {
   constructor(templatesDir = DEFAULT_TEMPLATES_DIR) {
     this.templatesDir = templatesDir;
+    this.logoPath = path.join(templatesDir, "logo.png");
     this.transporter = nodemailer.createTransport({
       host: process.env.MAIL_HOST,
       port: Number(process.env.MAIL_PORT) || 2525,
@@ -22,8 +30,9 @@ class EmailService {
     });
 
     this.layoutVars = {
-      siteName: process.env.APP_NAME || "MySite",
-      baseUrl: process.env.CLIENT_ORIGIN || "",
+      siteName: process.env.APP_NAME || "Customer Loyalty Program",
+      baseUrl: resolveBaseUrl(),
+      year: new Date().getFullYear(),
     };
 
     this.templateCache = new Map();
@@ -57,6 +66,25 @@ class EmailService {
     logger.info(`Preloaded ${this.templateCache.size} email templates`);
   }
 
+  async buildAttachments(attachments = []) {
+    const list = Array.isArray(attachments) ? [...attachments] : [];
+    const hasLogoCid = list.some((item) => item?.cid === LOGO_CID);
+    if (hasLogoCid) return list;
+
+    try {
+      await fs.access(this.logoPath);
+      list.push({
+        filename: "logo.png",
+        path: this.logoPath,
+        cid: LOGO_CID,
+      });
+    } catch {
+      // Skip inline attachment when no logo file exists on disk.
+    }
+
+    return list;
+  }
+
   async send(templateName, options = {}) {
     const { to, subject, cc, bcc, attachments, templateVars = {} } = options;
 
@@ -81,6 +109,7 @@ class EmailService {
     const rawSubject = typeof subject === "function" ? subject(templateVars) : subject;
     const emailSubject = String(rawSubject).replace(/[\r\n]+/g, " ").trim();
     const from = `"${process.env.MAIL_FROM_NAME || "No Reply"}" <${process.env.MAIL_FROM_EMAIL || "no-reply@example.com"}>`;
+    const resolvedAttachments = await this.buildAttachments(attachments);
 
     try {
       const info = await this.transporter.sendMail({
@@ -90,7 +119,7 @@ class EmailService {
         bcc,
         subject: emailSubject,
         html,
-        attachments,
+        attachments: resolvedAttachments,
       });
 
       logger.info({ to, messageId: info.messageId }, "Email sent");

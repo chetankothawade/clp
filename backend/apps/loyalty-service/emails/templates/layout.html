@@ -1,39 +1,68 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>{{siteName}}</title>
    </head>
-   <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4;">
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f4;">
+   <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #F8FAFC; color: #1A1A1A;">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F8FAFC; padding: 28px 12px;" bgcolor="#F8FAFC">
          <tr>
             <td align="center">
                <!-- Wrapper Table -->
                <table width="600" cellpadding="0" cellspacing="0" border="0"
-                  style="width: 100%; max-width: 600px; background-color: #ffffff; border: 1px solid #cccccc;"
-                  bgcolor="#ffffff">
+                  style="width: 100%; max-width: 600px; background-color: #FFFFFF; border: 1px solid #E0E4EA; border-radius: 10px; overflow: hidden;"
+                  bgcolor="#FFFFFF">
+                  <!-- Top Brand Strip -->
+                  <tr>
+                     <td>
+                        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                           <tr>
+                              <td width="34%" height="4" style="background-color: #0B1F4B; font-size: 0; line-height: 0;" bgcolor="#0B1F4B">&nbsp;</td>
+                              <td width="46%" height="4" style="background-color: #0A6EF0; font-size: 0; line-height: 0;" bgcolor="#0A6EF0">&nbsp;</td>
+                              <td width="20%" height="4" style="background-color: #FF8A00; font-size: 0; line-height: 0;" bgcolor="#FF8A00">&nbsp;</td>
+                           </tr>
+                        </table>
+                     </td>
+                  </tr>
+
                   <!-- Header -->
                   <tr>
-                     <td align="center" style="padding: 20px;">
-                        <img src="logo.png" alt="{{siteName}}" style="display: block; max-width: 200px; height: auto;">
+                     <td align="center" style="padding: 24px 28px 20px 28px; background-color: #FFFFFF; border-bottom: 1px solid #E0E4EA;" bgcolor="#FFFFFF">
+                        <img src="cid:nack-logo" alt="{{siteName}}" style="display: block; max-width: 170px; height: auto; border: 0;" />
                      </td>
                   </tr>
+
                   <!-- Content -->
                   <tr>
-                     <td style="padding: 20px; font-size: 14px; line-height: 1.5; color: #333333;">
+                     <td style="padding: 28px; font-size: 14px; line-height: 1.65; color: #1A1A1A; background-color: #FFFFFF;" bgcolor="#FFFFFF">
                         {{{body}}}
-                        <p>Thanks,<br />The {{siteName}} Team</p>
-                        <p style="font-size: 12px; color: #ed4444; margin-top: 10px;">
-                           Note: This is a system generated email, please do not reply to this email id.
+                        <p style="margin: 22px 0 18px 0; color: #1A1A1A;">
+                           Thanks,<br />
+                           <strong style="color: #0B1F4B;">The {{siteName}} Team</strong>
                         </p>
+
+                        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #FFF4E6; border-left: 4px solid #FF8A00; border-radius: 4px;" bgcolor="#FFF4E6">
+                           <tr>
+                              <td style="padding: 10px 14px; font-size: 12px; line-height: 1.5; color: #6B7280;">
+                                 <strong style="color: #1A1A1A;">Note:</strong> This is a system generated email, please do not reply to this email address.
+                              </td>
+                           </tr>
+                        </table>
                      </td>
                   </tr>
+
                   <!-- Footer -->
-                  <tr bgcolor="#3498db">
-                     <td align="center" style="padding: 10px; font-size: 14px; color: #ffffff;">
-                        <a href="{{baseUrl}}" style="color: #ffffff; text-decoration: none;">Privacy Policy</a> |
-                        <a href="{{baseUrl}}" style="color: #ffffff; text-decoration: none;">Terms of Use</a>
+                  <tr>
+                     <td align="center" style="padding: 16px 24px; font-size: 13px; background-color: #0B1F4B; color: #E8F3FF;" bgcolor="#0B1F4B">
+                        <div style="margin-bottom: 6px;">
+                           <a href="{{baseUrl}}" style="color: #FFFFFF; text-decoration: none; font-weight: 500;">Privacy Policy</a>
+                           <span style="color: #FF8A00; margin: 0 8px;">|</span>
+                           <a href="{{baseUrl}}" style="color: #FFFFFF; text-decoration: none; font-weight: 500;">Terms of Use</a>
+                        </div>
+                        <div style="font-size: 11px; color: #E8F3FF;">
+                           &copy; {{year}} {{siteName}}. All rights reserved.
+                        </div>
                      </td>
                   </tr>
                </table>
