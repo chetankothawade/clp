@@ -154,7 +154,7 @@ routes -> middlewares -> controllers -> services -> repositories / models -> Pos
 
 ### Defense-in-Depth Trust Boundary
 Downstream services **do not** blindly trust `X-User-Role` or `X-User-Id` headers:
-- `createIsAuthenticated` in [isAuthenticated.js](file:///d:/Projects/customer-loyalty-program/backend/packages/shared/src/middlewares/isAuthenticated.js) re-verifies the `Bearer` JWT, verifies that any `X-User-Id` / `X-User-Role` headers match the token's `sub` and `role`, and populates `req.user` strictly from `decoded`.
+- `createIsAuthenticated` in [isAuthenticated.js](../../packages/shared/src/middlewares/isAuthenticated.js) re-verifies the `Bearer` JWT, verifies that any `X-User-Id` / `X-User-Role` headers match the token's `sub` and `role`, and populates `req.user` strictly from `decoded`.
 
 ### RBAC & Privilege Boundaries
 - **Roles:** `user`, `admin`, `super_admin`.
@@ -231,4 +231,4 @@ Redemptions stay entirely inside `loyalty_db` to avoid distributed transactions:
 3. **Run services & tests:**
    - Start all services: `npm run dev` (or individually: `npm run dev:gateway`, `npm run dev:auth`, etc.).
    - Run all test suites: `npm test`.
-   - Import [postman_collection.json](file:///d:/Projects/customer-loyalty-program/backend/postman_collection.json) and point `base_url` to `http://localhost:8000`.
+   - Import [postman_collection.json](../postman_collection.json) and point `base_url` to `http://localhost:8000`.
