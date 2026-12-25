@@ -35,8 +35,8 @@ backend/
   packages/
     shared/               # @loyalty/shared utilities, middlewares & app/server bootstrap
   infra/
-    docker/               # docker-compose.yml
     k8s/                  # Kubernetes manifests (reserved)
+  Dockerfile              # Shared multi-stage workspace image
   docs/                   # Architecture & operations docs
   uploads/                # Uploaded files (images, docs, etc.)
   postman_collection.json # Sample API requests
@@ -304,14 +304,20 @@ npm run lint
 
 ## Docker
 
-A `docker-compose.yml` is provided under `infra/docker/`:
+A single consolidated Docker Compose setup under `../infra/docker/` (`../infra/docker/docker-compose.yml` + `../infra/docker/.env.docker.example`) builds and runs both the backend (`Dockerfile`) and frontend (`../frontend/Dockerfile`):
 
 ```bash
-cd infra/docker
-docker-compose up
+# Full stack (frontend + API gateway + 4 domain services + Postgres + migrations)
+docker compose -f ../infra/docker/docker-compose.yml up --build
+
+# Backend stack only (starts api-gateway + domain services + Postgres + migrations)
+docker compose -f ../infra/docker/docker-compose.yml up --build api-gateway
+
+# Optional: seed demo data in dependency order
+docker compose -f ../infra/docker/docker-compose.yml --profile seed run --rm db-seed
 ```
 
-This starts `postgres:16-alpine` along with `api-gateway` (published on port `8000`) and the internal services `auth-service`, `product-service`, `loyalty-service`, and `admin-service` (exposed only on the internal Docker network on ports `8001`–`8004`), mounting the repository into Node 20 Alpine containers.
+The Compose setup runs `postgres:16-alpine`, executes Sequelize database creation & migrations (`db-migrate`), starts internal domain services (`auth-service`, `product-service`, `loyalty-service`, `admin-service`) with `/ready` healthchecks and persistent volumes (`postgres_data`, `auth_uploads`, `admin_uploads`), exposes `api-gateway` on port `8000`, and serves the Nginx-backed React frontend on port `3060`.
 
 ## Kubernetes
 

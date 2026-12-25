@@ -129,3 +129,11 @@ Centralized CSS custom properties in [src/styles/nack-theme.css](./src/styles/na
 Unit tests (`npm test`, **14 tests across 5 suites**) cover:
 - [tests/frontend-utils.test.mjs](./tests/frontend-utils.test.mjs): API response normalization, pagination extraction, `422` validation mapping, RBAC permission resolution, and portal routing helpers.
 - [tests/security.test.mjs](./tests/security.test.mjs): JWT format & expiration checks (`token.js`), URL scheme allowlisting, path-segment encoding, and HTML fallback escaping (`sanitize.js`).
+
+## Docker
+
+A multi-stage [Dockerfile](./Dockerfile) (`node:22-alpine` build → `nginx:1.27-alpine`) and [nginx.conf](./nginx.conf) serve the production SPA bundle on port `80` (mapped to `3060` by default) and proxy `/api/` and `/uploads/` requests to the backend services. Start the full stack using the consolidated Compose file at `../infra/docker/docker-compose.yml`:
+
+```bash
+docker compose -f ../infra/docker/docker-compose.yml up --build
+```

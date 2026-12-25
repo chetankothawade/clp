@@ -88,10 +88,11 @@ backend/
     product-service/               # Categories, products, internal product contract
     loyalty-service/               # Purchases, rewards, redemptions, dashboard
     admin-service/                 # CMS pages, editor image uploads
+  Dockerfile                       # Shared multi-stage backend workspace image
   infra/
-    docker/docker-compose.yml      # Postgres + internal network + exposed gateway (:8000)
     k8s/                           # Reserved for Kubernetes manifests
   docs/                            # Architecture, loyalty domain & operations docs
+# Full-stack Docker Compose lives at the repository root in ../infra/docker/docker-compose.yml
 ```
 
 ---

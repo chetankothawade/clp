@@ -1,0 +1,248 @@
+x-db-common: &db-common
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_USER: ${DB_USER:-postgres}
+  DB_PASS: ${DB_PASS:-postgres}
+  DB_DIALECT: postgres
+  DB_SSL: ${DB_SSL:-false}
+  DB_SSL_REJECT_UNAUTHORIZED: ${DB_SSL_REJECT_UNAUTHORIZED:-true}
+
+x-jwt-verify: &jwt-verify
+  JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+  JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
+  SECRET_KEY: ${SECRET_KEY:-dev-local-jwt-secret-change-in-prod}
+  ADMIN_SECRET_KEY: ${ADMIN_SECRET_KEY:-dev-local-admin-secret-change-in-prod}
+
+x-service-common: &service-common
+  NODE_ENV: ${NODE_ENV:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+  CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:3060,http://localhost:5173}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-migrate:
+    build:
+      context: ../../backend
+      target: migrator
+    restart: "no"
+    environment:
+      <<: [*service-common, *db-common]
+      AUTH_DB_NAME: ${AUTH_DB_NAME:-auth_db}
+      PRODUCT_DB_NAME: ${PRODUCT_DB_NAME:-product_db}
+      LOYALTY_DB_NAME: ${LOYALTY_DB_NAME:-loyalty_db}
+      ADMIN_DB_NAME: ${ADMIN_DB_NAME:-admin_db}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  db-seed:
+    build:
+      context: ../../backend
+      target: migrator
+    profiles: ["seed"]
+    restart: "no"
+    command: >
+      sh -c "
+        npm --workspace apps/auth-service run db:seed &&
+        npm --workspace apps/product-service run db:seed &&
+        npm --workspace apps/loyalty-service run db:seed &&
+        npm --workspace apps/admin-service run db:seed
+      "
+    environment:
+      <<: [*service-common, *db-common]
+      ALLOW_PROD_SEED: ${ALLOW_PROD_SEED:-false}
+      AUTH_DB_NAME: ${AUTH_DB_NAME:-auth_db}
+      PRODUCT_DB_NAME: ${PRODUCT_DB_NAME:-product_db}
+      LOYALTY_DB_NAME: ${LOYALTY_DB_NAME:-loyalty_db}
+      ADMIN_DB_NAME: ${ADMIN_DB_NAME:-admin_db}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+
+  auth-service:
+    build:
+      context: ../../backend
+      target: runtime
+      args:
+        APP_WORKSPACE: apps/auth-service
+    environment:
+      <<: [*service-common, *db-common, *jwt-verify]
+      PORT: 8001
+      AUTH_DB_NAME: ${AUTH_DB_NAME:-auth_db}
+      DB_NAME: ${AUTH_DB_NAME:-auth_db}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      FRONTEND_USER_URL: ${FRONTEND_USER_URL:-http://localhost:3060}
+      FRONTEND_ADMIN_URL: ${FRONTEND_ADMIN_URL:-http://localhost:3060/admin}
+      UPLOAD_PATH: uploads
+      MAIL_HOST: ${MAIL_HOST:-smtp.mailtrap.io}
+      MAIL_PORT: ${MAIL_PORT:-2525}
+      MAIL_SECURE: ${MAIL_SECURE:-false}
+      MAIL_REQUIRE_TLS: ${MAIL_REQUIRE_TLS:-false}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Customer Loyalty Program}
+      MAIL_FROM_EMAIL: ${MAIL_FROM_EMAIL:-no-reply@example.com}
+    volumes:
+      - auth_uploads:/app/apps/auth-service/uploads
+    expose:
+      - "8001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8001/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
+
+  product-service:
+    build:
+      context: ../../backend
+      target: runtime
+      args:
+        APP_WORKSPACE: apps/product-service
+    environment:
+      <<: [*service-common, *db-common, *jwt-verify]
+      PORT: 8002
+      PRODUCT_DB_NAME: ${PRODUCT_DB_NAME:-product_db}
+      DB_NAME: ${PRODUCT_DB_NAME:-product_db}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-dev-local-internal-service-key-change-in-prod}
+    expose:
+      - "8002"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8002/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
+
+  loyalty-service:
+    build:
+      context: ../../backend
+      target: runtime
+      args:
+        APP_WORKSPACE: apps/loyalty-service
+    environment:
+      <<: [*service-common, *db-common, *jwt-verify]
+      PORT: 8003
+      LOYALTY_DB_NAME: ${LOYALTY_DB_NAME:-loyalty_db}
+      DB_NAME: ${LOYALTY_DB_NAME:-loyalty_db}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:-dev-local-internal-service-key-change-in-prod}
+      PRODUCT_SERVICE_URL: http://product-service:8002
+      ALLOW_CUSTOMER_MANUAL_PURCHASES: ${ALLOW_CUSTOMER_MANUAL_PURCHASES:-false}
+    expose:
+      - "8003"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8003/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
+
+  admin-service:
+    build:
+      context: ../../backend
+      target: runtime
+      args:
+        APP_WORKSPACE: apps/admin-service
+    environment:
+      <<: [*service-common, *db-common, *jwt-verify]
+      PORT: 8004
+      ADMIN_DB_NAME: ${ADMIN_DB_NAME:-admin_db}
+      DB_NAME: ${ADMIN_DB_NAME:-admin_db}
+      UPLOAD_PATH: uploads
+    volumes:
+      - admin_uploads:/app/apps/admin-service/uploads
+    expose:
+      - "8004"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8004/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
+
+  api-gateway:
+    build:
+      context: ../../backend
+      target: runtime
+      args:
+        APP_WORKSPACE: apps/api-gateway
+    environment:
+      <<: [*service-common, *jwt-verify]
+      PORT: 8000
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      AUTH_SERVICE_URL: http://auth-service:8001
+      PRODUCT_SERVICE_URL: http://product-service:8002
+      LOYALTY_SERVICE_URL: http://loyalty-service:8003
+      ADMIN_SERVICE_URL: http://admin-service:8004
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+      loyalty-service:
+        condition: service_healthy
+      admin-service:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../../frontend
+      target: runtime
+      args:
+        VITE_API_BASE_URL: /api/v1/
+        VITE_ENV_NAME: ${VITE_ENV_NAME:-production}
+        VITE_SITE_NAME: ${VITE_SITE_NAME:-Customer Loyalty Program}
+    ports:
+      - "${FRONTEND_PORT:-3060}:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  auth_uploads:
+  admin_uploads:

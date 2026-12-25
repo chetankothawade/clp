@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+dist
+coverage
+*.log
+npm-debug.log*
+apps/*/uploads/*
+!apps/*/uploads/.gitkeep
+jest-output.json
+diagnose-output.txt
