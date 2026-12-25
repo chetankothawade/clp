@@ -6,6 +6,20 @@ import logger from '../utils/logger.js';
 const { Purchase, IdempotencyKey, sequelize } = db;
 
 const formatCurrencyFromCents = (cents) => (cents / 100).toFixed(2);
+const ALLOWED_PURCHASE_SORT_FIELDS = [
+  'id',
+  'uuid',
+  'productName',
+  'productSku',
+  'itemType',
+  'quantity',
+  'unitPrice',
+  'totalAmount',
+  'pointsEarned',
+  'purchaseDate',
+  'status',
+  'createdAt',
+];
 const IDEMPOTENCY_KEY_REGEX = /^[\x21-\x7e]{1,255}$/;
 const MAX_PG_INT32 = 2147483647;
 const MAX_DECIMAL_10_2 = 99999999.99;
@@ -92,7 +106,11 @@ export const purchaseService = {
       }
     };
 
-    const previous = await IdempotencyKey.findOne({ where: { userUuid, key: idempotencyKey } });
+    const previous = await IdempotencyKey.findOne({
+      where: { userUuid, key: idempotencyKey },
+      attributes: ['purchaseUuid'],
+      raw: true,
+    });
     if (previous) {
       const existingPurchase = await this.getPurchase(userUuid, previous.purchaseUuid);
       assertIdempotencyPayloadMatches(existingPurchase);
@@ -149,7 +167,11 @@ export const purchaseService = {
       });
     } catch (error) {
       if (error.name !== 'SequelizeUniqueConstraintError') throw error;
-      const duplicate = await IdempotencyKey.findOne({ where: { userUuid, key: idempotencyKey } });
+      const duplicate = await IdempotencyKey.findOne({
+        where: { userUuid, key: idempotencyKey },
+        attributes: ['purchaseUuid'],
+        raw: true,
+      });
       if (duplicate) {
         const existingPurchase = await this.getPurchase(userUuid, duplicate.purchaseUuid);
         assertIdempotencyPayloadMatches(existingPurchase);
@@ -160,13 +182,31 @@ export const purchaseService = {
   },
 
   async listPurchases(userUuid, query) {
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, { sortedField: 'purchaseDate' });
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      sortedField: 'purchaseDate',
+      allowedSortFields: ALLOWED_PURCHASE_SORT_FIELDS,
+    });
     const { count, rows } = await Purchase.findAndCountAll({
       where: { userUuid },
+      attributes: [
+        'id',
+        'uuid',
+        'userUuid',
+        'productUuid',
+        'productName',
+        'productSku',
+        'itemType',
+        'quantity',
+        'unitPrice',
+        'totalAmount',
+        'pointsEarned',
+        'purchaseDate',
+        'status',
+        'createdAt',
+      ],
       limit,
       offset,
       order: [[sortedField, sortedBy]],
-      distinct: true,
     });
 
     return { purchases: rows, pagination: buildPaginationMeta(count, page, limit) };

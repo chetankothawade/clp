@@ -38,9 +38,13 @@ class ModuleRepository extends BaseRepository {
   }
 
   async updateById(id, data, transaction = null) {
-    const module = await Module.findByPk(id, { transaction });
-    if (!module) return null;
-    return module.update(data, { transaction });
+    const [affectedCount, updatedRows] = await Module.update(data, {
+      where: { id },
+      returning: true,
+      transaction,
+    });
+    if (!affectedCount) return null;
+    return updatedRows?.[0] || null;
   }
 
   deleteById(id, transaction = null) {

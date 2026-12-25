@@ -6,6 +6,8 @@ import { buildPaginationMeta, getPaginationParams } from './pagination.service.j
 const { Category, Product } = db;
 
 const categoryInclude = [{ model: Category, as: 'category', attributes: ['id', 'uuid', 'name', 'status'] }];
+const ALLOWED_PRODUCT_SORT_FIELDS = ['id', 'uuid', 'name', 'sku', 'price', 'loyalty_points', 'status', 'createdAt'];
+const PRODUCT_LIST_ATTRIBUTES = ['id', 'uuid', 'name', 'sku', 'price', 'loyalty_points', 'category_id', 'status', 'createdAt'];
 
 const ensureCategoryExists = async (categoryId) => {
   const category = await Category.findByPk(categoryId, { attributes: ['id', 'uuid', 'name', 'status'] });
@@ -32,7 +34,9 @@ const toProductAttributes = (payload) => ({
 
 export const productService = {
   async listProducts(query, role) {
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query);
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      allowedSortFields: ALLOWED_PRODUCT_SORT_FIELDS,
+    });
     const search = query.search?.trim();
     const isCustomer = role === 'user';
     const where = {
@@ -42,11 +46,11 @@ export const productService = {
 
     const { count, rows } = await Product.findAndCountAll({
       where,
+      attributes: PRODUCT_LIST_ATTRIBUTES,
       include: categoryInclude,
       limit,
       offset,
       order: [[sortedField, sortedBy]],
-      distinct: true,
     });
 
     return { products: rows, pagination: buildPaginationMeta(count, page, limit) };

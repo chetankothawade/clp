@@ -5,6 +5,8 @@ import { buildPaginationMeta, getPaginationParams } from './pagination.service.j
 
 const { Purchase, Redemption, Reward, sequelize } = db;
 
+const ALLOWED_REDEMPTION_SORT_FIELDS = ['id', 'uuid', 'pointsUsed', 'redeemedAt', 'status', 'createdAt'];
+
 const rewardInclude = [{
   model: Reward,
   as: 'reward',
@@ -34,6 +36,9 @@ export const redemptionService = {
         transaction,
       });
 
+      // Compute user point balance under the per-user advisory lock before acquiring a row lock on Reward.
+      const availablePoints = await getAvailablePoints(userUuid, transaction);
+
       const reward = await Reward.findOne({
         where: availableRewardWhere(payload.reward_uuid),
         transaction,
@@ -41,7 +46,6 @@ export const redemptionService = {
       });
       if (!reward) BaseService.throwError(404, 'redemption.reward_not_available');
 
-      const availablePoints = await getAvailablePoints(userUuid, transaction);
       if (availablePoints < reward.pointsRequired) BaseService.throwError(422, 'redemption.insufficient_points');
 
       const redemption = await Redemption.create({
@@ -59,9 +63,13 @@ export const redemptionService = {
   },
 
   async listRedemptions(userUuid, query) {
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, { sortedField: 'redeemedAt' });
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      sortedField: 'redeemedAt',
+      allowedSortFields: ALLOWED_REDEMPTION_SORT_FIELDS,
+    });
     const { count, rows } = await Redemption.findAndCountAll({
       where: { userUuid },
+      attributes: ['id', 'uuid', 'userUuid', 'rewardId', 'pointsUsed', 'redeemedAt', 'status', 'createdAt'],
       include: rewardInclude,
       limit,
       offset,

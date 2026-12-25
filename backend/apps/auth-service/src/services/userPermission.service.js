@@ -159,22 +159,17 @@ export const userPermissionService = {
     const [modules, userPermissions] = await Promise.all([
       userPermissionRepository.findModules({
         where: { id: roleModuleIds },
-        include: [
-          {
-            association: "modulePermissions",
-            include: [{ association: "permission" }],
-          },
-        ],
+        attributes: ["id", "name"],
+        raw: true,
       }),
       userPermissionRepository.findUserPermissions({
         where: { userId: user.id },
+        attributes: ["id", "modulePermissionId"],
         include: [
           {
             association: "modulePermission",
-            include: [
-              { association: "permission" },
-              { association: "module" },
-            ],
+            attributes: ["id", "moduleId"],
+            include: [{ association: "permission", attributes: ["action"] }],
           },
         ],
       }),

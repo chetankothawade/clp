@@ -40,14 +40,31 @@ class UserRepository extends BaseRepository {
     });
   }
 
-  listForCsv(attributes, limit = Number(process.env.CSV_EXPORT_LIMIT || 10000)) {
-    return this.findAll({
-      attributes,
-      where: { status: { [Op.ne]: "suspended" } },
-      order: [["createdAt", "DESC"]],
-      limit,
-      raw: true,
-    });
+  async listForCsv(attributes, maxRows = Number(process.env.CSV_EXPORT_LIMIT || 10000)) {
+    const batchSize = Math.min(500, Math.max(1, maxRows));
+    const rows = [];
+    let lastId = null;
+
+    while (rows.length < maxRows) {
+      const remaining = maxRows - rows.length;
+      const chunk = await this.findAll({
+        attributes,
+        where: {
+          status: { [Op.ne]: "suspended" },
+          ...(lastId !== null ? { id: { [Op.lt]: lastId } } : {}),
+        },
+        order: [["id", "DESC"]],
+        limit: Math.min(batchSize, remaining),
+        raw: true,
+      });
+
+      if (!chunk.length) break;
+      rows.push(...chunk);
+      lastId = chunk[chunk.length - 1].id;
+      if (chunk.length < batchSize) break;
+    }
+
+    return rows;
   }
 }
 

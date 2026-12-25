@@ -26,7 +26,7 @@ export const cmsService = {
     const whereClause = {
       ...(isCustomer ? { status: "active" } : {}),
       ...(search && {
-        [Op.or]: [{ title: { [Op.iLike]: `%${search}%` } }, { content: { [Op.iLike]: `%${search}%` } }],
+        title: { [Op.iLike]: `%${search}%` },
       }),
     };
 

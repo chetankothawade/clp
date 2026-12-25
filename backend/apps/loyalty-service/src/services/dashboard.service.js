@@ -21,31 +21,12 @@ export const dashboardService = {
     const redemptionWhere = completedRedemptionWhere(userUuid);
 
     const [
-      purchaseAggregate,
-      redemptionAggregate,
       pointsByItemTypeRows,
       redemptionsByTypeRows,
       recentPurchases,
       recentRedemptions,
       availableRewards,
     ] = await Promise.all([
-      Purchase.findOne({
-        where: purchaseWhere,
-        attributes: [
-          [fn('COUNT', col('id')), 'totalPurchases'],
-          [fn('COALESCE', fn('SUM', col('total_amount')), 0), 'totalAmountSpent'],
-          [fn('COALESCE', fn('SUM', col('points_earned')), 0), 'totalPointsEarned'],
-        ],
-        raw: true,
-      }),
-      Redemption.findOne({
-        where: redemptionWhere,
-        attributes: [
-          [fn('COUNT', col('id')), 'totalRewardsRedeemed'],
-          [fn('COALESCE', fn('SUM', col('points_used')), 0), 'totalPointsRedeemed'],
-        ],
-        raw: true,
-      }),
       Purchase.findAll({
         where: purchaseWhere,
         attributes: [
@@ -70,11 +51,14 @@ export const dashboardService = {
       }),
       Purchase.findAll({
         where: purchaseWhere,
+        attributes: ['uuid', 'productName', 'itemType', 'quantity', 'totalAmount', 'pointsEarned', 'purchaseDate'],
         order: [['purchaseDate', 'DESC']],
         limit: 5,
+        raw: true,
       }),
       Redemption.findAll({
         where: redemptionWhere,
+        attributes: ['uuid', 'pointsUsed', 'redeemedAt'],
         include: [{ model: Reward, as: 'reward', attributes: ['name', 'rewardType'] }],
         order: [['redeemedAt', 'DESC']],
         limit: 5,
@@ -82,11 +66,35 @@ export const dashboardService = {
       Reward.count({ where: availableRewardWhere() }),
     ]);
 
-    const totalPurchases = toNumber(purchaseAggregate?.totalPurchases);
-    const totalAmountSpent = toNumber(purchaseAggregate?.totalAmountSpent);
-    const earnedPoints = toNumber(purchaseAggregate?.totalPointsEarned);
-    const totalRewardsRedeemed = toNumber(redemptionAggregate?.totalRewardsRedeemed);
-    const redeemedPoints = toNumber(redemptionAggregate?.totalPointsRedeemed);
+    const pointsByItemType = (pointsByItemTypeRows || []).map((row) => ({
+      itemType: row.itemType || 'General',
+      purchaseCount: toNumber(row.purchaseCount),
+      totalAmountSpent: toNumber(row.totalAmountSpent),
+      totalPointsEarned: toNumber(row.totalPointsEarned),
+    }));
+
+    const redemptionsByType = (redemptionsByTypeRows || []).map((row) => ({
+      rewardType: row.rewardType || 'other',
+      redemptionCount: toNumber(row.redemptionCount),
+      totalPointsUsed: toNumber(row.totalPointsUsed),
+    }));
+
+    const { totalPurchases, totalAmountSpent, earnedPoints } = pointsByItemType.reduce(
+      (acc, row) => ({
+        totalPurchases: acc.totalPurchases + row.purchaseCount,
+        totalAmountSpent: acc.totalAmountSpent + row.totalAmountSpent,
+        earnedPoints: acc.earnedPoints + row.totalPointsEarned,
+      }),
+      { totalPurchases: 0, totalAmountSpent: 0, earnedPoints: 0 }
+    );
+
+    const { totalRewardsRedeemed, redeemedPoints } = redemptionsByType.reduce(
+      (acc, row) => ({
+        totalRewardsRedeemed: acc.totalRewardsRedeemed + row.redemptionCount,
+        redeemedPoints: acc.redeemedPoints + row.totalPointsUsed,
+      }),
+      { totalRewardsRedeemed: 0, redeemedPoints: 0 }
+    );
 
     return {
       user: { uuid: userUuid },
@@ -98,17 +106,8 @@ export const dashboardService = {
         totalPointsRedeemed: redeemedPoints,
         availablePoints: earnedPoints - redeemedPoints,
       },
-      pointsByItemType: (pointsByItemTypeRows || []).map((row) => ({
-        itemType: row.itemType || 'General',
-        purchaseCount: toNumber(row.purchaseCount),
-        totalAmountSpent: toNumber(row.totalAmountSpent),
-        totalPointsEarned: toNumber(row.totalPointsEarned),
-      })),
-      redemptionsByType: (redemptionsByTypeRows || []).map((row) => ({
-        rewardType: row.rewardType || 'other',
-        redemptionCount: toNumber(row.redemptionCount),
-        totalPointsUsed: toNumber(row.totalPointsUsed),
-      })),
+      pointsByItemType,
+      redemptionsByType,
       recentPurchases: recentPurchases.map((purchase) => ({
         purchaseUuid: purchase.uuid,
         productName: purchase.productName,

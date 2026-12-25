@@ -5,6 +5,31 @@ import { buildPaginationMeta, getPaginationParams } from './pagination.service.j
 
 const { Reward } = db;
 
+const ALLOWED_REWARD_SORT_FIELDS = [
+  'id',
+  'uuid',
+  'name',
+  'rewardType',
+  'pointsRequired',
+  'stock',
+  'expiryDate',
+  'status',
+  'createdAt',
+];
+
+const REWARD_LIST_ATTRIBUTES = [
+  'id',
+  'uuid',
+  'name',
+  'description',
+  'rewardType',
+  'pointsRequired',
+  'stock',
+  'expiryDate',
+  'status',
+  'createdAt',
+];
+
 const toRewardAttributes = (payload) => ({
   name: payload.name,
   description: payload.description || null,
@@ -22,7 +47,9 @@ const customerAvailabilityWhere = () => ({
 
 export const rewardService = {
   async listRewards(query, role) {
-    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query);
+    const { page, limit, offset, sortedField, sortedBy } = getPaginationParams(query, {
+      allowedSortFields: ALLOWED_REWARD_SORT_FIELDS,
+    });
     const search = query.search?.trim();
     const isCustomer = role === 'user';
     const where = {
@@ -30,7 +57,13 @@ export const rewardService = {
       ...(!isCustomer && query.status ? { status: query.status } : {}),
       ...(search ? { [Op.or]: [{ name: { [Op.iLike]: `%${search}%` } }, { rewardType: { [Op.iLike]: `%${search}%` } }] } : {}),
     };
-    const { count, rows } = await Reward.findAndCountAll({ where, limit, offset, order: [[sortedField, sortedBy]] });
+    const { count, rows } = await Reward.findAndCountAll({
+      where,
+      attributes: REWARD_LIST_ATTRIBUTES,
+      limit,
+      offset,
+      order: [[sortedField, sortedBy]],
+    });
     return { rewards: rows, pagination: buildPaginationMeta(count, page, limit) };
   },
 

@@ -20,6 +20,7 @@ if (isProduction && (!username || !password || password === "postgres")) {
 
 const statementTimeoutMs = Number(process.env.DB_STATEMENT_TIMEOUT_MS || 15000);
 const idleTxTimeoutMs = Number(process.env.DB_IDLE_TX_TIMEOUT_MS || 30000);
+const lockTimeoutMs = Number(process.env.DB_LOCK_TIMEOUT_MS || 4000);
 
 const sequelize = new Sequelize(database, username, password, {
   host,
@@ -30,6 +31,7 @@ const sequelize = new Sequelize(database, username, password, {
       ? {
           statement_timeout: statementTimeoutMs,
           idle_in_transaction_session_timeout: idleTxTimeoutMs,
+          lock_timeout: lockTimeoutMs,
         }
       : {}),
     ...(useSsl
@@ -44,7 +46,7 @@ const sequelize = new Sequelize(database, username, password, {
   logging: !isProduction && process.env.DB_LOGGING === "true" ? (msg) => logger.debug({ sql: msg }) : false,
   pool: {
     max: Number(process.env.DB_POOL_MAX || 10),
-    min: Number(process.env.DB_POOL_MIN || 0),
+    min: Number(process.env.DB_POOL_MIN ?? (isProduction ? 1 : 0)),
     acquire: Number(process.env.DB_POOL_ACQUIRE || 30000),
     idle: Number(process.env.DB_POOL_IDLE || 10000),
   },

@@ -23,11 +23,6 @@ export default (sequelize) => {
       tableName: "role_modules",
       timestamps: true,
       underscored: true,
-      indexes: [
-        { unique: true, fields: ["role", "module_id"], name: "role_module_unique" },
-        { fields: ["module_id"], name: "role_modules_module_id_foreign" },
-        { fields: ["role"], name: "role_modules_role_index" },
-      ],
     }
   );
 

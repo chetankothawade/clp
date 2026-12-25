@@ -23,13 +23,21 @@ export const categoryService = {
 
     const { count, rows } = await Category.findAndCountAll({
       where,
+      attributes: ["id", "uuid", "name", "parentId", "status", "createdAt"],
       limit,
       offset,
       order: [[sortedField, sortedBy]],
-      distinct: true,
       include: [
-        { model: Category, as: "subcategories", ...(isCustomer ? { where: { status: "active" }, required: false } : {}) },
-        { model: Category, as: "parent" },
+        {
+          model: Category,
+          as: "subcategories",
+          separate: true,
+          attributes: ["id", "uuid", "name", "parentId", "status"],
+          ...(isCustomer ? { where: { status: "active" }, required: false } : {}),
+        },
+        ...(parentId
+          ? [{ model: Category, as: "parent", attributes: ["id", "uuid", "name"] }]
+          : []),
       ],
     });
 
@@ -98,9 +106,11 @@ export const categoryService = {
     const isCustomer = String(role || "").toLowerCase() === "user";
     return Category.findAll({
       where: {
-        [Op.or]: [{ parentId: 0 }, { parentId: null }],
+        parentId: null,
         ...(isCustomer ? { status: "active" } : {}),
       },
+      attributes: ["id", "uuid", "name", "status"],
+      order: [["name", "ASC"]],
     });
   },
 };
