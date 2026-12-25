@@ -44,7 +44,7 @@ backend/
 
 - `apps/` — runnable domain services.
 - `packages/shared/` — shared logger, response helpers, error handling, token utilities, pagination, base classes, middleware factories, and app/server bootstrap helpers.
-- `infra/` — deployment and environment configuration.
+- `infra/` — Kubernetes manifest templates (`k8s/`); consolidated full-stack Docker Compose orchestration lives at `../infra/docker/`.
 - `docs/` — migration guide, loyalty program details, and testing/operations notes.
 
 ### Shared package (`@loyalty/shared`)
@@ -93,7 +93,7 @@ DB_NAME=loyalty_db
 DB_USER=postgres
 DB_PASS=postgres
 DB_DIALECT=postgres
-CLIENT_ORIGIN=http://localhost:3000
+CLIENT_ORIGIN=http://localhost:3060,http://localhost:3000,http://localhost:5173
 ```
 
 ### 3. Run migrations and seeders
@@ -199,6 +199,8 @@ Common environment variables across services:
 | `DB_SSL` / `DB_SSL_REJECT_UNAUTHORIZED` | Enable PostgreSQL TLS (defaults on in production) | `false` (dev) / `true` (prod) |
 | `DB_STATEMENT_TIMEOUT_MS` | PostgreSQL query statement timeout (ms) | `15000` |
 | `DB_IDLE_TX_TIMEOUT_MS` | PostgreSQL idle-in-transaction timeout (ms) | `30000` |
+| `DB_LOCK_TIMEOUT_MS` | PostgreSQL lock wait timeout (ms) | `4000` |
+| `APP_TIMEZONE` | Process timezone configured at startup | `Asia/Kolkata` |
 | `CLIENT_ORIGIN` | Allowed CORS origin(s), comma-separated (required outside dev/test) | `http://localhost:5173` (dev/test) |
 | `JWT_EXPIRES_IN` | Access token lifetime | `15m` |
 | `RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX` | Service rate limit (15m window) / auth endpoint limit (15m window) | `300` / `20` |
@@ -262,6 +264,7 @@ GET /ready    -> { status: "ready", ... }
 - **Circuit breaker, timeouts & graceful shutdown** — opens after repeated downstream failures (`503`), enforces deadline-bounded jittered read retries (`504`/`502`), sets `keepAliveTimeout` (`65s`), and drains HTTP + Sequelize connections on `SIGTERM`/`SIGINT`.
 - **Readiness checks** — downstream `/ready` endpoints verify PostgreSQL connectivity (`503` when unreachable).
 - **Security & logging** — Helmet, `CLIENT_ORIGIN`-restricted CORS, CMS HTML sanitization, Pino redaction of auth headers/secrets, query-string & reset-token redaction in HTTP logs, and `1MB` body limits.
+- **Email branding & safety** — `auth-service` preloads NACK-branded Handlebars templates with inline `logo.png` CID attachments and strips CR/LF characters from email subjects.
 
 If an endpoint returns `Downstream service temporarily unavailable`, the gateway circuit breaker is open for that target service. Confirm the downstream service health endpoint returns `200`, then wait `DOWNSTREAM_CIRCUIT_OPEN_MS` (default `30000`) or restart the gateway to clear the in-memory circuit state.
 
@@ -304,7 +307,7 @@ npm run lint
 
 ## Docker
 
-A single consolidated Docker Compose setup under `../infra/docker/` (`../infra/docker/docker-compose.yml` + `../infra/docker/.env.docker.example`) builds and runs both the backend (`Dockerfile`) and frontend (`../frontend/Dockerfile`):
+A single consolidated Docker Compose setup under `../infra/docker/` (`../infra/docker/docker-compose.yml` + `../infra/docker/.env.docker.example`, auto-loading `../infra/docker/.env` if present) builds and runs both the backend (`Dockerfile`, `node:22-alpine`) and frontend (`../frontend/Dockerfile`):
 
 ```bash
 # Full stack (frontend + API gateway + 4 domain services + Postgres + migrations)

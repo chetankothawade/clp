@@ -63,7 +63,7 @@ frontend/
   public/
     assets/images/         # Static logos, error illustrations, default avatar
   src/
-    components/            # Shared UI, guards (PrivateRoute, PublicRoute, ProtectedRoute), FormField, CustomEditor, Pagination, Skeleton
+    components/            # Shared UI (PageHeader, ActionIconButton, StatusBadge, SearchInput, Pagination), guards (PrivateRoute, PublicRoute, ProtectedRoute), FormField, CustomEditor, Skeleton
     hooks/                 # Custom hooks (useAccess, usePageTitle, useTableQueryState)
     i18n/                  # i18next setup and English translation strings (locales/en/common.json)
     pages/
@@ -84,8 +84,11 @@ frontend/
     routes/                # AuthRoutes, AdminRoutes, UserRoutes
     services/              # Axios API service modules (auth, user, module, permission, category, cms, product, reward, purchase, redemption, dashboard)
     styles/                # Centralized NACK Brand Palette CSS tokens (nack-theme.css)
-    utils/                 # API response/error normalizers, permissions, portal detection, Axios interceptors, JWT validation (token.js), sanitization (sanitize.js)
+    utils/                 # API response/error normalizers, date formatter (`DD/MM/YYYY HH:mm:ss` in date.js), permissions, portal detection, Axios interceptors, JWT validation (token.js), sanitization (sanitize.js)
   tests/                   # Node unit tests (frontend-utils.test.mjs, security.test.mjs)
+  Dockerfile               # Multi-stage Vite build -> nginx:1.27-alpine runtime
+  .dockerignore            # Excludes node_modules, dist, local .env files
+  nginx.conf               # SPA routing, security headers, and /api + /uploads reverse proxy
 ```
 
 ## Portal Architecture & Features
@@ -110,6 +113,11 @@ Authentication state in [authSlice.jsx](./src/redux/authSlice.jsx), [portal.js](
 - **User & RBAC Management (`/admin/user/*`, `/admin/module/*`)**: Full CRUD for `user` and `admin` roles, self-profile via `/admin/user/profile/:uuid`, module/submodule hierarchy, and Super-Admin permission matrices (`/admin/module/permission`, `/admin/module/permission/role`).
 - **Catalog, Rewards & CMS**: Full CRUD + status toggles for **Categories** (`/admin/categories/*`), **Products** (`/admin/products/*`), **Rewards** (`/admin/rewards/*`), and **CMS Pages** (`/admin/cms/*` with CKEditor 5 image upload via `/api/v1/editor/upload`).
 
+## UI Components & Date Formatting
+
+- **Shared React-Bootstrap UI**: Standardized `PageHeader`, `ActionIconButton`, `StatusBadge`, `SearchInput`, and `react-paginate`-backed `Pagination` components maintain consistent NACK styling and responsive behavior across tables and views.
+- **Consistent Date Display**: List tables and customer views format timestamps in `D/M/Y H:I:S` (`DD/MM/YYYY HH:mm:ss`) via `formatDisplayDate` in [src/utils/date.js](./src/utils/date.js).
+
 ## Brand Theme (`nack-theme.css`)
 
 Centralized CSS custom properties in [src/styles/nack-theme.css](./src/styles/nack-theme.css) apply the NACK palette across both portals (supporting light & dark header/layout modes):
@@ -126,13 +134,13 @@ Centralized CSS custom properties in [src/styles/nack-theme.css](./src/styles/na
 
 ## Testing
 
-Unit tests (`npm test`, **14 tests across 5 suites**) cover:
-- [tests/frontend-utils.test.mjs](./tests/frontend-utils.test.mjs): API response normalization, pagination extraction, `422` validation mapping, RBAC permission resolution, and portal routing helpers.
+Unit tests (`npm test`, **15 tests across 6 suites**) cover:
+- [tests/frontend-utils.test.mjs](./tests/frontend-utils.test.mjs): API response normalization, pagination extraction, `422` validation mapping, RBAC permission resolution, portal routing helpers, and `DD/MM/YYYY HH:mm:ss` date formatting (`date.js`).
 - [tests/security.test.mjs](./tests/security.test.mjs): JWT format & expiration checks (`token.js`), URL scheme allowlisting, path-segment encoding, and HTML fallback escaping (`sanitize.js`).
 
 ## Docker
 
-A multi-stage [Dockerfile](./Dockerfile) (`node:22-alpine` build → `nginx:1.27-alpine`) and [nginx.conf](./nginx.conf) serve the production SPA bundle on port `80` (mapped to `3060` by default) and proxy `/api/` and `/uploads/` requests to the backend services. Start the full stack using the consolidated Compose file at `../infra/docker/docker-compose.yml`:
+A multi-stage [Dockerfile](./Dockerfile) (`node:22-alpine` build → `nginx:1.27-alpine`) and [nginx.conf](./nginx.conf) serve the production SPA bundle on port `80` (mapped to `3060` by default) and proxy `/api/` and `/uploads/` requests to the backend services. Start the full stack using the consolidated Compose file at `../infra/docker/docker-compose.yml` (which auto-loads `../infra/docker/.env` if created from `.env.docker.example`):
 
 ```bash
 docker compose -f ../infra/docker/docker-compose.yml up --build
