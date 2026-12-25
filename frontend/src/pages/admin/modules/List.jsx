@@ -14,6 +14,7 @@ import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
 // Services
 import moduleService, { normalizeModule } from "../../../services/moduleService";
 import { extractPagination, isApiSuccess } from "../../../utils/apiResponse";
+import { formatDisplayDate } from "../../../utils/helpers";
 
 // Hooks
 import useTableQueryState from "../../../hooks/useTableQueryState";
@@ -281,7 +282,7 @@ const ModuleList = () => {
                                                             <td>{m.url}</td>
                                                             <td>{m.icon}</td>
                                                             <td>{m.seq_no}</td>
-                                                            <td>{m.created_at}</td>
+                                                            <td>{formatDisplayDate(m.createdAt || m.created_at)}</td>
 
                                                             <td>
                                                                 <span

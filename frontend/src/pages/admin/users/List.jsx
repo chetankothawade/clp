@@ -27,6 +27,7 @@ import useTableQueryState from "../../../hooks/useTableQueryState";
 import useAccess from "../../../hooks/useAccess";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
 import { extractPagination, isApiSuccess } from "../../../utils/apiResponse";
+import { formatDisplayDate } from "../../../utils/helpers";
 
 const List = () => {
   const { t } = useTranslation();
@@ -288,7 +289,7 @@ const List = () => {
                               <td className="text-muted">{u.email}</td>
                               <td className="text-muted">{u.phone}</td>
                               <td className="text-muted text-uppercase">{u.role}</td>
-                              <td className="text-muted">{u.createdAt || u.created_at}</td>
+                              <td className="text-muted">{formatDisplayDate(u.createdAt || u.created_at)}</td>
 
                               <td>
                                 <span

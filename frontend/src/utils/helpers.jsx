@@ -39,20 +39,7 @@ export const formatString = (str = "") =>
 
 export const currentYear = new Date().getFullYear();
 
-export const formatDisplayDate = (value, locale) => {
-  if (!value) return "-";
-  try {
-    const resolvedLocale =
-      locale || i18n?.resolvedLanguage || i18n?.language || undefined;
-    return new Intl.DateTimeFormat(resolvedLocale, {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(value));
-  } catch {
-    return String(value);
-  }
-};
+export { formatDisplayDate } from "./date";
 
 export const formatCurrency = (value, currency = "INR", locale) => {
   const num = Number(value);

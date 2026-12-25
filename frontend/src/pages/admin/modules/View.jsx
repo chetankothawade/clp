@@ -8,6 +8,7 @@ import { SkeletonLayout, SkeletonDetails } from "../../../components/Skeleton";
 import { Row, Col, Card, Table, Button } from "react-bootstrap";
 import moduleService, { normalizeModule } from "../../../services/moduleService";
 import { isApiSuccess } from "../../../utils/apiResponse";
+import { formatDisplayDate } from "../../../utils/helpers";
 
 const ViewModule = () => {
   const { uuid } = useParams();
@@ -135,13 +136,13 @@ const ViewModule = () => {
 
                         <tr>
                           <th>Created At</th>
-                          <td>{module.created_at || "N/A"}</td>
+                          <td>{formatDisplayDate(module.createdAt || module.created_at)}</td>
                         </tr>
 
-                        {module.updated_at && (
+                        {(module.updatedAt || module.updated_at) && (
                           <tr>
                             <th>Updated At</th>
-                            <td>{module.updated_at || "N/A"}</td>
+                            <td>{formatDisplayDate(module.updatedAt || module.updated_at)}</td>
                           </tr>
                         )}
                       </tbody>

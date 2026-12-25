@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import LayoutWrapper from "../components/LayoutWrapper";
 import userService from "../../../services/userService";
 import { isApiSuccess } from "../../../utils/apiResponse";
+import { formatDisplayDate } from "../../../utils/helpers";
 
 import { Card, Table, Row, Col, Button, Badge } from "react-bootstrap";
 import { SkeletonLayout, SkeletonDetails } from "../../../components/Skeleton";
@@ -135,12 +136,12 @@ const View = () => {
 
                         <tr>
                           <th>{t("table.created_at")}</th>
-                          <td>{user.created_at || t("common.na")}</td>
+                          <td>{formatDisplayDate(user.createdAt || user.created_at)}</td>
                         </tr>
 
                         <tr>
                           <th>{t("table.updated_at")}</th>
-                          <td>{user.updated_at || t("common.na")}</td>
+                          <td>{formatDisplayDate(user.updatedAt || user.updated_at)}</td>
                         </tr>
 
                         <tr>

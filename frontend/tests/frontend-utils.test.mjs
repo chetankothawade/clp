@@ -16,6 +16,7 @@ import {
   isAdminRole,
   withPortalPrefix,
 } from "../src/utils/portal.js";
+import { formatDisplayDate } from "../src/utils/date.js";
 
 describe("apiResponse utilities", () => {
   it("recognizes backend success and legacy status flags", () => {
@@ -117,5 +118,14 @@ describe("portal routing utilities", () => {
     assert.equal(withPortalPrefix("/admin/module", "/admin"), "/admin/module");
     assert.equal(withPortalPrefix("/", "/admin"), "/admin/dashboard");
     assert.equal(withPortalPrefix("/dashboard", "/"), "/dashboard");
+  });
+});
+
+describe("date formatting utilities", () => {
+  it("formats dates in D/M/Y H:I:S (DD/MM/YYYY HH:mm:ss) format", () => {
+    const sample = new Date(2026, 11, 5, 9, 4, 7);
+    assert.equal(formatDisplayDate(sample), "05/12/2026 09:04:07");
+    assert.equal(formatDisplayDate(null), "-");
+    assert.equal(formatDisplayDate("not-a-date"), "not-a-date");
   });
 });
